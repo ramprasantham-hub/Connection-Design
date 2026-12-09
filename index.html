@@ -49,6 +49,13 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-body); fon
 header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-bottom: 16px; border-bottom: 2px solid var(--ink); }
 .brand h1 { font-family: var(--f-display); font-weight: 800; font-size: 1.9rem; letter-spacing: -0.01em; margin: 0; line-height: 1.1; text-wrap: balance; }
 .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+.units { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.seg { display: inline-flex; border: 1px solid var(--ink); }
+.seg button { font: 600 0.8rem var(--f-body); background: var(--panel); color: var(--ink); border: 0; padding: 5px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--ink); }
+.seg button.on { background: var(--ink); color: var(--bg); }
+.calc li.imp { color: var(--accent); }
+.unit-note { font-size: 0.8rem; color: var(--muted); margin: 0; }
 .code-tag { font-family: var(--f-mono); font-size: 0.78rem; border: 1px solid var(--ink); padding: 3px 8px; letter-spacing: 0.04em; white-space: nowrap; }
 
 nav.types { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin: 16px 0 18px; }
@@ -142,7 +149,13 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       <h1>CISC Connection Designer</h1>
       <p>Steel connection design to CSA S16 and the CISC Handbook, with every check shown step by step.</p>
     </div>
-    <span class="code-tag">CSA S16-19 · LSD · SI units</span>
+    <div class="units">
+      <div class="seg" role="group" aria-label="Units">
+        <button type="button" id="uSI" class="on" aria-pressed="true">Metric (SI)</button>
+        <button type="button" id="uIMP" aria-pressed="false">Imperial</button>
+      </div>
+      <span class="code-tag">CSA S16-19 · LSD</span>
+    </div>
   </header>
 
   <nav class="types" aria-label="Connection type" id="types">
@@ -305,13 +318,14 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 
       <section class="sheet">
         <h2 class="sec">Calculation sheet</h2>
+        <p class="unit-note" id="unitNote" hidden>CSA S16 is written in SI, so the step-by-step working stays in SI. The imperial equivalent of each result is shown in colour under it.</p>
         <div id="sheet" class="sheet"></div>
       </section>
     </main>
   </div>
 
   <footer>
-    <p>Method: limit states design to CSA S16-19. Bolt groups use the elastic method, which is conservative compared with the instantaneous centre tables in the CISC Handbook. Weld groups use an elastic line analysis with the directional strength increase of Cl. 13.13.2.2. Flange force in moment connections is M<sub>f</sub> divided by the distance between flange plate centroids.</p>
+    <p>Method: limit states design to CSA S16-19. Imperial mode converts inputs and results; all calculations run in SI. Bolt groups use the elastic method, which is conservative compared with the instantaneous centre tables in the CISC Handbook. Weld groups use an elastic line analysis with the directional strength increase of Cl. 13.13.2.2. Flange force in moment connections is M<sub>f</sub> divided by the distance between flange plate centroids.</p>
     <p>End plate and brace connections are currently available at W column flanges only. HSS beams are available on shear tabs. Not yet covered: local web buckling at copes, column panel zone shear, HSS column moment connections, beam flexural capacity with flange holes, stiffener design, and seismic (Clause 27) requirements.</p>
   </footer>
 </div>
@@ -403,8 +417,45 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 
   let TYPE = "shear";
 
+  // ---------- Units: everything is computed in SI; imperial is a display and input layer ----------
+  let UNITS = "si";
+  const U = {
+    len:    { si: "mm",   imp: "in",     k: 1 / 25.4,    dp: 3 },
+    force:  { si: "kN",   imp: "kip",    k: 0.224809,    dp: 2 },
+    moment: { si: "kN·m", imp: "kip·ft", k: 0.737562,    dp: 2 },
+  };
+  const qOf = txt => ({ "mm": "len", "kN": "force", "kN·m": "moment" })[txt.trim()];
+  document.querySelectorAll("label .u").forEach(sp => {
+    const q = qOf(sp.textContent), inp = sp.parentElement.querySelector("input");
+    if (q && inp) { inp.dataset.q = q; sp.dataset.q = q; }
+  });
+  const toSI = (val, q) => UNITS === "imp" && q ? val / U[q].k : val;
+  const imp = UNITS => UNITS === "imp";
+  // display helpers: take SI values (mm, N, N·mm)
+  const fL = mm => imp(UNITS) ? `${f(mm / 25.4, mm / 25.4 < 2 ? 3 : 2)}″` : f(mm, 0);
+  const fF = N => imp(UNITS) ? `${f(kN(N) * U.force.k, 1)} kip` : `${f(kN(N), 0)} kN`;
+  const fM = Nmm => imp(UNITS) ? `${f(Nmm / 1e6 * U.moment.k, 1)} kip·ft` : `${f(Nmm / 1e6, 0)} kN·m`;
+  function setUnits(u) {
+    if (u === UNITS) return;
+    document.querySelectorAll("input[data-q]").forEach(inp => {
+      const q = U[inp.dataset.q], cur = parseFloat(inp.value);
+      if (u === "imp") {
+        inp.dataset.si = cur; inp.value = +(cur * q.k).toFixed(q.dp); inp.dataset.shown = inp.value; inp.step = inp.dataset.q === "len" ? "0.0625" : "0.1";
+      } else {
+        inp.value = inp.dataset.shown === inp.value && inp.dataset.si ? inp.dataset.si : +(cur / q.k).toFixed(1); inp.step = "1";
+      }
+    });
+    UNITS = u;
+    document.querySelectorAll("label .u[data-q]").forEach(sp => { sp.textContent = U[sp.dataset.q][u]; });
+    $("uSI").classList.toggle("on", u === "si"); $("uIMP").classList.toggle("on", u === "imp");
+    $("uSI").setAttribute("aria-pressed", u === "si"); $("uIMP").setAttribute("aria-pressed", u === "imp");
+    $("unitNote").hidden = u !== "imp";
+    try { localStorage.setItem("cd-units", u); } catch (_) {}
+    run();
+  }
+
   function read() {
-    const v = id => parseFloat($(id).value);
+    const v = id => { const el = $(id); return toSI(parseFloat(el.value), el.dataset.q); };
     return {
       type: TYPE, Vf: v("Vf"), Mf: v("Mf"), col: $("face").value === "hss" ? hss($("col").value) : sec($("col").value), cst: STEEL[$("cst").value], face: $("face").value,
       bm: HSSB[$("bm").value] ? hssb($("bm").value) : sec($("bm").value), bst: STEEL[$("bst").value], bolt: $("bolt").value, grade: $("grade").value, thr: $("thr").checked,
@@ -612,7 +663,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       out.push({ g: GH, title: "Wall slenderness", clause: "Cl. 11.3, Table 1 class 3 limit (guidance)", kind: "detail", pass: bt <= lim, warnOnly: true, lines: [
         `(B − 4t)/t = (${col.B} − 4 × ${col.t}) / ${col.t} = ${f(bt,1)} ≤ 670/√F_y = ${f(lim,1)}   ${bt <= lim ? "OK" : "Review: wall may deform locally"}`,
       ]});
-      out.push({ g: GH, title: "Wall punching under the tab", clause: "Rational check: t_p F_y,p ≤ t F_u (no explicit S16 clause)", demand: I.tp * P.Fy, cap: col.t * I.cst.Fu, lines: [
+      out.push({ g: GH, title: "Wall punching under the tab", clause: "Rational check: t_p F_y,p ≤ t F_u (no explicit S16 clause)", demand: I.tp * P.Fy, cap: col.t * I.cst.Fu, perLen: true, lines: [
         { t: "txt", s: "Keeps the HSS wall from tearing before the tab yields." },
         { t: "res", s: `t_p F_y,p = ${I.tp} × ${P.Fy} = ${f(I.tp * P.Fy,0)} N/mm  vs  t F_u = ${col.t} × ${I.cst.Fu} = ${f(col.t * I.cst.Fu,0)} N/mm` },
       ]});
@@ -804,7 +855,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 
     const edgeYield = (N, V, L) => Math.hypot(N / (PHI.s * L * tg * Pg.Fy), V / (PHI.s * 0.66 * L * tg * Pg.Fy));
     const ec1 = edgeYield(Hc, Vc, I.Lgc), eb1 = edgeYield(Vb, Hb, I.Lgb);
-    out.push({ g: G3, title: "Gusset yielding along its edges", clause: "Cl. 13.2 and 13.4.1.1, √(sum of squares) interaction", demand: Math.max(ec1, eb1), cap: 1, lines: [
+    out.push({ g: G3, title: "Gusset yielding along its edges", clause: "Cl. 13.2 and 13.4.1.1, √(sum of squares) interaction", demand: Math.max(ec1, eb1), cap: 1, unitless: true, lines: [
       `Column edge: √[(H_c/φF_y L t)² + (V_c/φ0.66F_y L t)²] = ${f(ec1,3)}`,
       { t: "res", s: `Beam edge: √[(V_b/φF_y L t)² + (H_b/φ0.66F_y L t)²] = ${f(eb1,3)}` },
     ]});
@@ -1069,9 +1120,9 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 
     $("badge").className = "badge " + (hard.length ? "bad" : "ok");
     $("badge").textContent = hard.length ? (stiffOnly ? "Stiffeners required" : "Not adequate") : warns.length ? "Adequate, review notes" : "Adequate";
-    const kv = [["V<sub>f</sub>", f(I.Vf, 0) + " kN"]];
-    if (["moment", "endplate"].includes(I.type)) kv.push(["M<sub>f</sub>", f(I.Mf, 0) + " kN·m"], ["Flange force", f(kN(R.Ff), 0) + " kN"]);
-    if (I.type === "brace") kv.splice(0, 1, ["T<sub>f</sub>", f(I.Tf, 0) + " kN"], ["C<sub>f</sub>", f(I.Cf, 0) + " kN"]);
+    const kv = [["V<sub>f</sub>", fF(I.Vf * 1000)]];
+    if (["moment", "endplate"].includes(I.type)) kv.push(["M<sub>f</sub>", fM(I.Mf * 1e6)], ["Flange force", fF(R.Ff)]);
+    if (I.type === "brace") kv.splice(0, 1, ["T<sub>f</sub>", fF(I.Tf * 1000)], ["C<sub>f</sub>", fF(I.Cf * 1000)]);
     kv.push(["Max utilization", f(gov.ratio, 2)]);
     $("kv").innerHTML = kv.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
     $("gov").innerHTML = `Governed by <b>${gov.g.toLowerCase()}: ${gov.title.toLowerCase()}</b> (${gov.clause}).` +
@@ -1091,7 +1142,11 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
         : c.pass ? `<span class="pill ok">${c.kind ? "OK" : "Pass · " + f(c.ratio, 2)}</span>`
         : c.warnOnly ? `<span class="pill warn">Review</span>`
         : `<span class="pill bad">${c.stiff ? "Stiffen · " + f(c.ratio, 2) : c.kind ? "Fails" : "Fails · " + f(c.ratio, 2)}</span>`;
-      const lines = c.lines.map(l => typeof l === "string" ? `<li>${l}</li>` : `<li class="${l.t}">${l.s}</li>`).join("");
+      let lines = c.lines.map(l => typeof l === "string" ? `<li>${l}</li>` : `<li class="${l.t}">${l.s}</li>`).join("");
+      if (imp(UNITS) && !c.kind && !c.unitless) {
+        const fmt = c.moment ? fM : c.perLen ? (x => `${f(x * 5.71015 / 1000, 2)} kip/in`) : fF;
+        lines += `<li class="imp">Imperial: demand ${fmt(c.demand)}  vs  resistance ${fmt(c.cap)}</li>`;
+      }
       return head + `<details class="check" ${!c.pass || c.kind === "info" ? "open" : ""}><summary><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="ttl">${c.title}<small>${c.clause}</small></span>${pill}</summary><div class="calc"><ol>${lines}</ol></div></details>`;
     }).join("");
 
@@ -1136,13 +1191,13 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     // Whitmore section
     const w1 = off(P(sEnd), bg.Ww / 2), w2 = off(P(sEnd), -bg.Ww / 2);
     L.push(`<line x1="${X(w1[0])}" y1="${Y(w1[1])}" x2="${X(w2[0])}" y2="${Y(w2[1])}" stroke="var(--accent)" stroke-dasharray="5 3"/>`);
-    L.push(txt(X(w1[0]) + 4, Y(w1[1]) - 4, `Whitmore ${f(bg.Ww, 0)}`, `font-size="10" fill="var(--accent)"`));
+    L.push(txt(X(w1[0]) + 4, Y(w1[1]) - 4, `Whitmore ${fL(bg.Ww)}`, `font-size="10" fill="var(--accent)"`));
     L.push(`<circle cx="${X(WP[0])}" cy="${Y(WP[1])}" r="4" fill="var(--accent)"/>`);
     L.push(txt(X(WP[0]) + 6, Y(WP[1]) - 6, "WP", `font-size="10"`));
     L.push(txt(X(-col.d / 2), Y(minY) - 8, `COLUMN ${col.name}`, `text-anchor="middle"`));
     L.push(txt(X(maxX) - 4, Y(-bm.d) - 6, `BEAM ${bm.name}`, `text-anchor="end"`));
     L.push(txt(X(P(sOut)[0]) - 8, Y(P(sOut)[1]) - 10, `${br.name}`, `text-anchor="end"`));
-    L.push(txt(X(I.Lgb / 2), Y(I.Lgc / 3), `PL ${I.tg} gusset`, `font-size="10" fill="var(--accent)" text-anchor="middle"`));
+    L.push(txt(X(I.Lgb / 2), Y(I.Lgc / 3), `PL ${fL(I.tg)} gusset`, `font-size="10" fill="var(--accent)" text-anchor="middle"`));
     $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Elevation of ${br.name} brace on a gusset at the ${col.name} column and ${bm.name} beam">${L.join("")}</svg>`;
   }
 
@@ -1200,7 +1255,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     L.push(`<polygon points="${pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ")}" fill="var(--member2)" ${memStroke}/>`);
     L.push(rect(bx0 + (dc ? cl : 0), yT, bx1 - bx0 - (dc ? cl : 0), bm.t, "var(--plate)", memStroke));
     L.push(rect(bx0 + (dcb ? cl : 0), yB - bm.t, bx1 - bx0 - (dcb ? cl : 0), bm.t, "var(--plate)", memStroke));
-    if (dc) L.push(txt(X(bx0 + cl) + 4, Y(yT + dc) - 4, `cope ${dc}×${cl}`, `font-size="10" fill="var(--muted)"`));
+    if (dc) L.push(txt(X(bx0 + cl) + 4, Y(yT + dc) - 4, `cope ${fL(dc)}×${fL(cl)}`, `font-size="10" fill="var(--muted)"`));
     if (isWeb) L.push(rect(0, top, colW, bot - top, "none", memStroke) + `<line x1="${X(colW)}" y1="${Y(yT)}" x2="${X(colW)}" y2="${Y(yB)}" stroke="var(--ink)" stroke-width="1.2"/>`);
     L.push(`<path d="M${X(bx1)} ${Y(yT) - 20} l8 ${bm.d * sc / 3 + 8} l-12 ${bm.d * sc / 3 + 4} l8 ${bm.d * sc / 3 + 8}" fill="none" stroke="var(--muted)"/>`);
     L.push(txt(X(bx1) - 4, Y(yB) + 18, `BEAM ${bm.name}`, `text-anchor="end"`));
@@ -1213,7 +1268,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       rows.forEach(y => L.push(`<rect x="${X(face - col.t) - 6}" y="${Y(y) - r}" width="${(col.t + I.tep) * sc + 12}" height="${2 * r}" fill="var(--bolt)"/>`));
       [[-bm.d / 2, -1], [-bm.d / 2 + bm.t, 1], [bm.d / 2 - bm.t, -1], [bm.d / 2, 1]].forEach(([y, sg]) =>
         L.push(`<path d="M${X(bx0)} ${Y(y)} l6 ${sg * 6} l-6 0 z" fill="var(--accent)"/>`));
-      L.push(txt(X(bx0) + 10, Y(pt) - 6, `PL ${I.tep}×${I.bep} · 8-${I.bolt}${/^M/.test(I.bolt) ? "" : "″"} (4E)`, `fill="var(--accent)" font-size="10"`));
+      L.push(txt(X(bx0) + 10, Y(pt) - 6, `PL ${fL(I.tep)}×${fL(I.bep)} · 8-${I.bolt}${/^M/.test(I.bolt) ? "" : "″"} (4E)`, `fill="var(--accent)" font-size="10"`));
       $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Elevation of ${col.name} column with ${bm.name} beam on an extended end plate">${L.join("")}</svg>`;
       return;
     }
@@ -1232,7 +1287,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       }
       const dimY = Y(cy + h / 2) + 14;
       L.push(`<line x1="${X(face)}" y1="${dimY}" x2="${X(face + I.g1)}" y2="${dimY}" stroke="var(--muted)"/>`);
-      L.push(txt((X(face) + X(face + I.g1)) / 2, dimY + 12, `g1=${I.g1}`, `text-anchor="middle" font-size="10"`));
+      L.push(txt((X(face) + X(face + I.g1)) / 2, dimY + 12, `g1=${fL(I.g1)}`, `text-anchor="middle" font-size="10"`));
       L.push(txt(X(face + L1) + 8, Y(cy) + 4, `2L ${hName(I.ang).replace(/^L/, "")} · ${I.na}-${bTag} · ${I.att}`, `fill="var(--accent)" font-size="10"`));
       $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Elevation of ${col.name} with ${bm.name} beam on double angles">${L.join("")}</svg>`;
       return;
@@ -1260,14 +1315,14 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
         L.push(`<path d="M${X(face)} ${Y(wy)} l6 ${sgn * 6} l-6 0 z" fill="var(--accent)"/>`);
       });
       L.push(`<line x1="${X(face)}" y1="${Y(-bm.d / 2 - I.tfp) - 22}" x2="${X(face + Lp)}" y2="${Y(-bm.d / 2 - I.tfp) - 22}" stroke="var(--muted)"/>`);
-      L.push(txt((X(face) + X(face + Lp)) / 2, Y(-bm.d / 2 - I.tfp) - 28, `PL ${I.tfp}×${I.bfp}×${f(Lp, 0)} · ${2 * I.nr}-${I.bolt}${/^M/.test(I.bolt) ? "" : "″"} each flange`, `text-anchor="middle" fill="var(--accent)"`));
+      L.push(txt((X(face) + X(face + Lp)) / 2, Y(-bm.d / 2 - I.tfp) - 28, `PL ${fL(I.tfp)}×${fL(I.bfp)}×${fL(Lp)} · ${2 * I.nr}-${I.bolt}${/^M/.test(I.bolt) ? "" : "″"} each flange`, `text-anchor="middle" fill="var(--accent)"`));
     }
 
     // dims for tab
     const dimY = Y(cy + h / 2) + 14;
     L.push(`<line x1="${X(face)}" y1="${dimY}" x2="${X(bxl)}" y2="${dimY}" stroke="var(--muted)"/>`);
-    L.push(txt((X(face) + X(bxl)) / 2, dimY + 12, `a=${I.a}`, `text-anchor="middle" font-size="10"`));
-    L.push(txt(X(face + tabW) + 8, Y(cy) + 4, `PL ${I.tp} · h=${f(h, 0)} · ${I.n}-${I.bolt}${/^M/.test(I.bolt) ? "" : "″"}`, `fill="var(--accent)" font-size="10"`));
+    L.push(txt((X(face) + X(bxl)) / 2, dimY + 12, `a=${fL(I.a)}`, `text-anchor="middle" font-size="10"`));
+    L.push(txt(X(face + tabW) + 8, Y(cy) + 4, `PL ${fL(I.tp)} · h=${fL(h)} · ${I.n}-${I.bolt}${/^M/.test(I.bolt) ? "" : "″"}`, `fill="var(--accent)" font-size="10"`));
 
     $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Elevation of ${col.name} column with ${bm.name} beam framing into the ${({ flange: "column flange", web: "column web", hss: "HSS column", girder: "girder web" })[I.face]}">${L.join("")}</svg>`;
   }
@@ -1291,9 +1346,12 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     try { localStorage.setItem("cd-type", TYPE); } catch (_) {}
   });
   $("f").addEventListener("input", run);
+  $("uSI").addEventListener("click", () => setUnits("si"));
+  $("uIMP").addEventListener("click", () => setUnits("imp"));
   $("f").addEventListener("submit", e => e.preventDefault());
   try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace"].includes(t)) TYPE = t; } catch (_) {}
-  window.CD = { design, read, setType: t => { TYPE = t; applyType(); run(); } };
+  window.CD = { setUnits, design, read, setType: t => { TYPE = t; applyType(); run(); } };
   applyType(); run();
+  try { if (localStorage.getItem("cd-units") === "imp") setUnits("imp"); } catch (_) {}
 })();
 </script>

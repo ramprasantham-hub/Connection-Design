@@ -14,7 +14,9 @@ A browser-based steel connection design tool following CSA S16-19 (limit states 
 | Extended end plate (4E) | Moment + shear | W column flange |
 | Brace gusset (slotted HSS) | Axial | Gusset at W beam to W column flange (uniform force method) |
 
-Planned: beam and column splices, base plates, printable reports and imperial units.
+Planned: beam and column splices, base plates and printable reports.
+
+Units: switch between metric (SI) and imperial at the top of the page. Calculations always run in SI because CSA S16 is written in SI; imperial mode converts inputs, results and drawing dimensions.
 
 ## Running
 
