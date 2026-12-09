@@ -8,13 +8,13 @@ A browser-based steel connection design tool following CSA S16-19 (limit states 
 
 | Connection | Load | Supports |
 |---|---|---|
-| Shear tab | Shear | W column flange, W column web, HSS column, W girder (auto cope) |
+| Shear tab | Shear | W column flange, W column web, HSS column, W girder (auto cope); W or through-bolted rectangular HSS beams |
 | Double angle | Shear | W column flange, W column web, HSS column (welded), W girder |
-| Bolted flange plate | Moment + shear | W column flange |
+| Bolted flange plate | Moment + shear | W column flange, HSS column (wall checks per AISC K1 / CIDECT guidance) |
 | Extended end plate (4E) | Moment + shear | W column flange |
 | Brace gusset (slotted HSS) | Axial | Gusset at W beam to W column flange (uniform force method) |
 
-Planned: HSS members, beam and column splices, base plates, printable reports and imperial units.
+Planned: beam and column splices, base plates, printable reports and imperial units.
 
 ## Running
 
