@@ -164,7 +164,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     <button type="button" data-type="endplate">Extended end plate<small>Moment + shear</small></button>
     <button type="button" data-type="angle">Double angle<small>Shear</small></button>
     <button type="button" data-type="brace">Brace gusset<small>Axial</small></button>
-    <button type="button" disabled>Beam / column splice<small>Planned</small></button>
+    <button type="button" data-type="splice">Beam / column splice<small>Moment + shear + axial</small></button>
     <button type="button" disabled>Base plate<small>Planned</small></button>
   </nav>
 
@@ -175,7 +175,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   <div class="grid">
     <aside class="inputs">
       <form id="f" autocomplete="off">
-        <fieldset>
+        <fieldset data-for="shear moment endplate angle brace">
           <legend>Members</legend>
           <label class="full">Beam connects to<select id="face">
             <option value="flange">W column flange (strong axis)</option>
@@ -192,13 +192,13 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 
         <fieldset>
           <legend>Factored loads</legend>
-          <label data-for="shear moment endplate angle">Shear, V<sub>f</sub> <span class="u">kN</span><input id="Vf" type="number" step="1" min="0" value="180"></label>
-          <label data-for="moment endplate">Moment, M<sub>f</sub> <span class="u">kN·m</span><input id="Mf" type="number" step="1" min="0" value="150"></label>
-          <label data-for="brace">Tension, T<sub>f</sub> <span class="u">kN</span><input id="Tf" type="number" step="1" min="0" value="600"></label>
-          <label data-for="brace">Compression, C<sub>f</sub> <span class="u">kN</span><input id="Cf" type="number" step="1" min="0" value="500"></label>
+          <label data-for="shear moment endplate angle splice">Shear, V<sub>f</sub> <span class="u">kN</span><input id="Vf" type="number" step="1" min="0" value="180"></label>
+          <label data-for="moment endplate splice">Moment, M<sub>f</sub> <span class="u">kN·m</span><input id="Mf" type="number" step="1" min="0" value="150"></label>
+          <label data-for="brace splice" data-sp="col">Tension, T<sub>f</sub> <span class="u">kN</span><input id="Tf" type="number" step="1" min="0" value="600"></label>
+          <label data-for="brace splice" data-sp="col">Compression, C<sub>f</sub> <span class="u">kN</span><input id="Cf" type="number" step="1" min="0" value="500"></label>
         </fieldset>
 
-        <fieldset data-for="shear moment endplate angle">
+        <fieldset data-for="shear moment endplate angle splice">
           <legend>Bolts</legend>
           <label>Size<select id="bolt">
             <option value="3/4">3/4 in</option><option value="7/8">7/8 in</option><option value="1">1 in</option>
@@ -263,6 +263,27 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
           <label data-att="bolted">Support leg gauge, g<sub>2</sub> <span class="u">mm</span><input id="g2" type="number" step="1" value="55"></label>
           <label data-att="welded">Fillet weld, D <span class="u">mm</span><input id="Da" type="number" step="1" value="6"></label>
           <p class="hint">Gauges are measured from the angle heel. Bolts through the beam web are in double shear.</p>
+        </fieldset>
+
+        <fieldset data-for="splice">
+          <legend>Splice</legend>
+          <label>Member<select id="spk"><option value="beam">Beam splice</option><option value="col">Column splice</option></select></label>
+          <label>Steel<select id="spst" class="steel-w"></select></label>
+          <label class="full">Section (same both sides)<select id="sps"></select></label>
+          <label class="check full" data-sp="col"><input id="mill" type="checkbox" checked> Ends milled to bear (compression by contact)</label>
+          <label>Gap between ends <span class="u">mm</span><input id="sgap" type="number" step="1" value="10"></label>
+          <label>Plate steel<select id="spp" class="steel-p"></select></label>
+          <p class="hint">Flange plates on the outside of both flanges, two web plates. Flanges carry all the moment and axial force; the web carries the shear.</p>
+          <label>Flange plate t <span class="u">mm</span><input id="stf" type="number" step="1" value="16"></label>
+          <label>Flange plate width <span class="u">mm</span><input id="sbf" type="number" step="5" value="180"></label>
+          <label>Bolts per line, each side<input id="snr" type="number" step="1" min="1" max="8" value="3"></label>
+          <label>Pitch <span class="u">mm</span><input id="sp" type="number" step="1" value="75"></label>
+          <label>Gauge <span class="u">mm</span><input id="sg" type="number" step="1" value="100"></label>
+          <label>End distance <span class="u">mm</span><input id="se" type="number" step="1" value="40"></label>
+          <label>Web plate t, each <span class="u">mm</span><input id="stw" type="number" step="1" value="8"></label>
+          <label>Web bolts, each side<input id="snw" type="number" step="1" min="2" max="10" value="3"></label>
+          <label>Web bolt pitch <span class="u">mm</span><input id="spw" type="number" step="1" value="75"></label>
+          <label>Web end distance <span class="u">mm</span><input id="sew" type="number" step="1" value="40"></label>
         </fieldset>
 
         <fieldset data-for="brace">
@@ -401,7 +422,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   let UNITS = "si";
   const dispName = k => UNITS === "imp" && IMPN[k] ? IMPN[k] : k.replace(/x/g, "×");
   function relabelSections() {
-    ["col", "bm", "brc", "ang"].forEach(id => $(id).querySelectorAll("option").forEach(o => { o.textContent = dispName(o.value); }));
+    ["col", "bm", "brc", "ang", "sps"].forEach(id => $(id).querySelectorAll("option").forEach(o => { o.textContent = dispName(o.value); }));
   }
   const hss = k => { const [B, t] = HSS[k]; return { name: dispName(k), B, t, d: B, b: B, w: t, hss: true }; };
   const hssb = k => { const [H, Bw, t] = HSSB[k]; return { name: dispName(k), d: H, b: Bw, t, w: t, hss: true }; };
@@ -428,6 +449,8 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   $("face").addEventListener("input", fillSupport);
   $("col").addEventListener("input", () => { chosen[$("face").value] = $("col").value; });
   fillSupport();
+  $("sps").innerHTML = opts(Object.keys(W), wName); $("sps").value = "W410x54";
+  $("spk").addEventListener("input", () => { $("sps").value = $("spk").value === "col" ? "W310x97" : "W410x54"; relabelSections(); });
   $("brc").innerHTML = opts(Object.keys(HSS), hName); $("brc").value = "HSS152x152x9.5";
   $("brst").innerHTML = opts(["350WC", "A500C"], k => STEEL[k].name);
   $("ang").innerHTML = opts(Object.keys(ANG), hName); $("ang").value = "L89x89x9.5";
@@ -491,6 +514,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       bm: HSSB[$("bm").value] ? hssb($("bm").value) : sec($("bm").value), bst: STEEL[$("bst").value], bolt: $("bolt").value, grade: $("grade").value, thr: $("thr").checked,
       edge: $("edge").value, n: Math.max(1, Math.round(v("n"))), s: v("s"), tp: v("tp"), pst: STEEL[$("pst").value],
       lev: v("lev"), leh: v("leh"), a: v("a"), D: v("D"), Xu: v("Xu"), gap: v("gap"), ecc: $("ecc").value,
+      spk: $("spk").value, sps: sec($("sps").value), spst: STEEL[$("spst").value], mill: $("mill").checked, sgap: v("sgap"), spp: STEEL[$("spp").value], stf: v("stf"), sbf: v("sbf"), snr: Math.max(1, Math.round(v("snr"))), sp: v("sp"), sg: v("sg"), se: v("se"), stw: v("stw"), snw: Math.max(2, Math.round(v("snw"))), spw: v("spw"), sew: v("sew"),
       Tf: v("Tf"), Cf: v("Cf"), brc: hss($("brc").value), brst: STEEL[$("brst").value], th: v("ang_b"), Lwb: v("Lwb"), Dbr: v("Dbr"), tg: v("tg"), gst: STEEL[$("gst").value], Lgb: v("Lgb"), Lgc: v("Lgc"), Lavg: v("Lavg"), Dge: v("Dge"),
       ang: $("ang").value, ast: STEEL[$("ast").value], att: $("att").value, na: Math.max(2, Math.round(v("na"))), sa: v("sa"), leva: v("leva"), g1: v("g1"), g2: v("g2"), Da: v("Da"),
       tep: v("tep"), bep: v("bep"), gep: v("gep"), pf: v("pf"), de: v("de"), epst: STEEL[$("epst").value], Dfl: v("Dfl"), Dwe: v("Dwe"),
@@ -949,6 +973,112 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     return out;
   }
 
+  // ---------- Bolted beam or column splice ----------
+  function splice(I, B) {
+    const isCol = I.spk === "col", m = I.sps, S = I.spst, P = I.spp;
+    const G1 = "Flange splice", G2 = "Web splice", G0 = "Column bearing";
+    const d = B.d, dn = B.dn, nr = I.snr, nb = 2 * nr; // bolts on one side of the joint, one flange
+    const Mf = I.Mf * 1e6, Vf = I.Vf * 1000, Tf = isCol ? I.Tf * 1000 : 0, Cf = isCol ? I.Cf * 1000 : 0;
+    const arm = m.d + I.stf;
+    const Ft = Mf / arm + Tf / 2;
+    const Fc = Mf / arm + (isCol && !I.mill ? Cf / 2 : 0);
+    const Fmax = Math.max(Ft, Fc);
+    const out = [];
+    const minEdge = B.edge[I.edge], rolled = B.edge.cut;
+    const eP = (I.sbf - I.sg) / 2, eB = (m.b - I.sg) / 2;
+    const okF = I.sp >= 2.7 * d && I.sg >= 2.7 * d && eP >= minEdge && eB >= rolled && I.se >= minEdge && I.sbf <= m.b + 25 && I.sg >= m.w + 2 * d;
+    out.push({ g: G1, title: "Flange bolt layout", clause: "Cl. 22.3.1, 22.3.2 (Table 6)", kind: "detail", pass: okF, lines: [
+      `Pitch ${f(I.sp,0)} and gauge ${f(I.sg,0)} ≥ 2.7d = ${f(2.7 * d)} mm   ${I.sp >= 2.7 * d && I.sg >= 2.7 * d ? "OK" : "NG"}`,
+      `Plate side edge ${f(eP,1)} ≥ ${minEdge};  member flange edge ${f(eB,1)} ≥ ${rolled} (rolled);  end distance ${f(I.se,0)} ≥ ${minEdge}   ${eP >= minEdge && eB >= rolled && I.se >= minEdge ? "OK" : "NG"}`,
+      `Plate width ${f(I.sbf,0)} ≤ flange b + 25 = ${f(m.b + 25,0)};  gauge clears web for wrench (≥ w + 2d)   ${I.sbf <= m.b + 25 && I.sg >= m.w + 2 * d ? "OK" : "Review"}`,
+    ]});
+    out.push({ g: G1, title: "Flange forces", clause: "Flanges take all moment and axial force", kind: "info", pass: true, lines: [
+      `Lever arm d + t_fp = ${f(m.d,0)} + ${f(I.stf,0)} = ${f(arm,0)} mm`,
+      `Tension flange: M_f / arm${isCol ? " + T_f/2" : ""} = ${f(kN(Ft))} kN`,
+      `Compression flange: M_f / arm${isCol && !I.mill ? " + C_f/2" : ""} = ${f(kN(Fc))} kN${isCol && I.mill ? " (axial compression goes by bearing at the milled ends)" : ""}`,
+      { t: "res", s: `Design flange force F = ${f(kN(Fmax))} kN` },
+    ]});
+    const Brp = bearing(I.stf, d, P.Fu), Brf = bearing(m.t, d, S.Fu);
+    const Rb = Math.min(B.Vr, Brp, Brf);
+    out.push({ g: G1, title: "Flange bolts, each side of the joint", clause: "Cl. 13.12.1.2", demand: Fmax, cap: nb * Rb, lines: [
+      ...boltShearLines(B, I),
+      `Bearing: plate ${f(kN(Brp))} kN;  member flange (t = ${m.t}) ${f(kN(Brf))} kN per bolt`,
+      { t: "res", s: `V_r = ${nb} × ${f(kN(Rb))} = ${f(kN(nb * Rb))} kN` },
+    ]});
+    const Ag = I.sbf * I.stf, An = (I.sbf - 2 * dn) * I.stf;
+    const Trp = Math.min(PHI.s * Ag * P.Fy, PHI.u * An * P.Fu);
+    out.push({ g: G1, title: "Flange plate tension", clause: "Cl. 13.2(a)(i), (ii)", demand: Ft, cap: Trp, lines: [
+      `Yield φ A_g F_y = ${f(kN(PHI.s * Ag * P.Fy))} kN;  rupture φ_u (b − 2d_net) t F_u = ${f(kN(PHI.u * An * P.Fu))} kN`,
+      { t: "res", s: `T_r = ${f(kN(Trp))} kN` },
+    ]});
+    const Anf = (m.b - 2 * dn) * m.t, Trf = PHI.u * Anf * S.Fu;
+    out.push({ g: G1, title: "Member flange net section", clause: "Cl. 13.2(a)(ii) on the flange", demand: Ft, cap: Trf, lines: [
+      { t: "res", s: `T_r = φ_u (b − 2d_net) t F_u = ${PHI.u} × (${m.b} − 2 × ${f(dn,1)}) × ${m.t} × ${S.Fu} = ${f(kN(Trf))} kN` },
+      { t: "txt", s: "Holes in the tension flange also reduce the member's bending resistance at the splice. Check the member separately." },
+    ]});
+    if (Fc > 0) {
+      const Lu = I.sgap + 2 * I.se, r = I.stf / Math.sqrt(12), KL = 0.65 * Lu;
+      const lam = KL / r * Math.sqrt(P.Fy / (Math.PI ** 2 * E));
+      const Cr = PHI.s * Ag * P.Fy * Math.pow(1 + Math.pow(lam, 2 * 1.34), -1 / 1.34);
+      out.push({ g: G1, title: "Flange plate compression", clause: "Cl. 13.3.1 (n = 1.34), K = 0.65", demand: Fc, cap: Cr, lines: [
+        `Unbraced length between inner bolts = gap + 2 × end distance = ${f(Lu,0)} mm;  r = t/√12 = ${f(r,2)};  λ = ${f(lam,3)}`,
+        { t: "res", s: `C_r = ${f(kN(Cr))} kN` },
+      ]});
+    }
+    const Agv = 2 * (I.se + (nr - 1) * I.sp) * I.stf, AnIn = (I.sg - dn) * I.stf, AnOut = 2 * (eP - dn / 2) * I.stf;
+    const bsP = PHI.u * (Math.min(AnIn, AnOut) * P.Fu + 0.6 * Agv * (P.Fy + P.Fu) / 2);
+    const AgvB = 2 * (I.se + (nr - 1) * I.sp) * m.t, AnB = 2 * (eB - dn / 2) * m.t;
+    const bsB = PHI.u * (AnB * S.Fu + 0.6 * AgvB * (S.Fy + S.Fu) / 2);
+    out.push({ g: G1, title: "Block shear, plate and member flange", clause: "Cl. 13.11 (U_t = 1.0)", demand: Ft, cap: Math.min(bsP, bsB), lines: [
+      `Plate: T_r = ${f(kN(bsP))} kN;  member flange: T_r = ${f(kN(bsB))} kN`,
+      { t: "res", s: `T_r = ${f(kN(Math.min(bsP, bsB)))} kN` },
+    ]});
+
+    // web splice: two plates, double shear, eccentric to the joint centreline
+    const nw = I.snw, hw = 70 + (nw - 1) * I.spw, room = m.d - 2 * m.t - 30;
+    const ew = I.sgap / 2 + I.sew;
+    const okW = I.spw >= 2.7 * d && I.sew >= minEdge && hw <= room;
+    out.push({ g: G2, title: "Web plate layout", clause: "Cl. 22.3", kind: "detail", pass: okW, lines: [
+      `Plate depth = 2 × 35 + (n − 1)s = ${f(hw,0)} mm ≤ web flat ≈ ${f(room,0)} mm   ${hw <= room ? "OK" : "NG"}`,
+      `Pitch ${f(I.spw,0)} ≥ ${f(2.7 * d)};  end distance ${f(I.sew,0)} ≥ ${minEdge}   ${I.spw >= 2.7 * d && I.sew >= minEdge ? "OK" : "NG"}`,
+    ]});
+    const Rw = Math.min(2 * B.Vr, bearing(m.w, d, S.Fu), 2 * bearing(I.stw, d, P.Fu));
+    const ys = Array.from({ length: nw }, (_, i) => (i - (nw - 1) / 2) * I.spw);
+    const sumY2 = ys.reduce((a, y) => a + y * y, 0), ymax = (nw - 1) / 2 * I.spw;
+    const Rv = Vf / nw, Rh = sumY2 ? Vf * ew * ymax / sumY2 : 0, Rmax = Math.hypot(Rv, Rh);
+    const C = Rmax > 0 ? Vf / Rmax : nw;
+    out.push({ g: G2, title: "Web bolts, eccentric shear", clause: "Cl. 13.12.1.2; elastic method, double shear", demand: Vf, cap: C * Rw, lines: [
+      `Per bolt: min(2 × V_r ${f(kN(2 * B.Vr))}, web bearing ${f(kN(bearing(m.w, d, S.Fu)))}, two plates ${f(kN(2 * bearing(I.stw, d, P.Fu)))}) = ${f(kN(Rw))} kN`,
+      `e = gap/2 + end distance = ${f(ew,1)} mm from the joint centreline`,
+      `R_v = ${f(kN(Rv))} kN;  R_h = ${f(kN(Rh))} kN;  C = ${f(C,2)}`,
+      { t: "res", s: `V_r = C × ${f(kN(Rw))} = ${f(kN(C * Rw))} kN` },
+    ]});
+    const Vy = 2 * PHI.s * 0.66 * P.Fy * hw * I.stw, Vu = 2 * PHI.u * 0.6 * P.Fu * (hw - nw * dn) * I.stw;
+    out.push({ g: G2, title: "Web plates in shear", clause: "Cl. 13.4.1.1; net shear rupture", demand: Vf, cap: Math.min(Vy, Vu), lines: [
+      `Yield 2 × φ 0.66 F_y h t = ${f(kN(Vy))} kN;  rupture 2 × φ_u 0.6 F_u (h − n d_net) t = ${f(kN(Vu))} kN`,
+      { t: "res", s: `V_r = ${f(kN(Math.min(Vy, Vu)))} kN` },
+    ]});
+    const Mw = Vf * ew, Mrw = 2 * PHI.s * I.stw * hw * hw / 6 * P.Fy;
+    out.push({ g: G2, title: "Web plates in bending", clause: "Cl. 13.5, elastic", demand: Mw, cap: Mrw, moment: true, lines: [
+      { t: "res", s: `M = V_f e = ${f(Mw / 1e6,2)} kN·m;  M_r = 2 φ (t h²/6) F_y = ${f(Mrw / 1e6,2)} kN·m` },
+    ]});
+
+    if (isCol) {
+      const A = 2 * m.b * m.t + (m.d - 2 * m.t) * m.w;
+      if (I.mill) {
+        const Br = 1.5 * PHI.s * S.Fy * A;
+        out.push({ g: G0, title: "Bearing on milled ends", clause: "Cl. 13.10(a), B_r = 1.50 φ F_y A (verify)", demand: Cf, cap: Br, lines: [
+          `Contact area ≈ column area A = 2bt + (d − 2t)w = ${f(A,0)} mm²`,
+          { t: "res", s: `B_r = 1.50 × ${PHI.s} × ${S.Fy} × ${f(A,0)} = ${f(kN(Br))} kN` },
+        ]});
+      }
+      out.push({ g: G0, title: "Minimum splice strength", clause: "Review against S16 Cl. 21 and the seismic provisions where they apply", kind: "detail", pass: true, warnOnly: true, lines: [
+        { t: "txt", s: "Even when the ends bear, the splice must hold the columns in line and resist any net tension, accidental moment and shear. Many offices also design for a minimum fraction of the column's tensile resistance. Enter that as T_f if your practice requires it." },
+      ]});
+    }
+    return { checks: out, Ff: Fmax, ys, hw, ew };
+  }
+
   // ---------- Bolted flange plate moment ----------
   function flangePlate(I, B) {
     const G1 = "Flange plates", G2 = "Column";
@@ -1123,6 +1253,11 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   // ---------- Orchestration ----------
   function design(I) {
     const B = boltProps(I);
+    if (I.type === "splice") {
+      const sp = splice(I, B);
+      for (const c of sp.checks) { if (c.kind) continue; c.ratio = c.demand / c.cap; c.pass = c.ratio <= 1.0; }
+      return { I, B, checks: sp.checks, sp, Ff: sp.Ff };
+    }
     if (I.type === "brace") {
       const bg = braceGusset(I);
       for (const c of bg.checks) { if (c.kind) continue; c.ratio = c.demand / c.cap; c.pass = c.ratio <= 1.0; }
@@ -1151,7 +1286,8 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     $("badge").className = "badge " + (hard.length ? "bad" : "ok");
     $("badge").textContent = hard.length ? (stiffOnly ? "Stiffeners required" : "Not adequate") : warns.length ? "Adequate, review notes" : "Adequate";
     const kv = [["V<sub>f</sub>", fF(I.Vf * 1000)]];
-    if (["moment", "endplate"].includes(I.type)) kv.push(["M<sub>f</sub>", fM(I.Mf * 1e6)], ["Flange force", fF(R.Ff)]);
+    if (I.type === "splice" && I.spk === "col") kv.push(["T<sub>f</sub>", fF(I.Tf * 1000)], ["C<sub>f</sub>", fF(I.Cf * 1000)]);
+    if (["moment", "endplate", "splice"].includes(I.type)) kv.push(["M<sub>f</sub>", fM(I.Mf * 1e6)], ["Flange force", fF(R.Ff)]);
     if (I.type === "brace") kv.splice(0, 1, ["T<sub>f</sub>", fF(I.Tf * 1000)], ["C<sub>f</sub>", fF(I.Cf * 1000)]);
     kv.push(["Max utilization", f(gov.ratio, 2)]);
     $("kv").innerHTML = kv.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
@@ -1184,6 +1320,45 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   }
 
   // ---------- Drawing: elevation looking at the beam web ----------
+  function drawSplice({ I, B, sp }) {
+    const m = I.sps, isCol = I.spk === "col";
+    const Lp = I.sgap + 2 * (2 * I.se + (I.snr - 1) * I.sp);
+    const Lw = I.sgap + 2 * (2 * I.sew);
+    const half = Math.max(Lp, 2.2 * m.d) / 2 + 150;
+    const VW = 760, VH = 420;
+    const worldW = 2 * half, worldH = m.d + 2 * I.stf + 140;
+    const sc = Math.min((VW - 60) / worldW, (VH - 70) / worldH);
+    const X = x => VW / 2 + x * sc, Y = y => VH / 2 + y * sc;
+    const L = [], stroke = `stroke="var(--steel)" stroke-width="1.2"`;
+    const rect = (x, y, w, h, fill, extra = stroke) => `<rect x="${X(x)}" y="${Y(y)}" width="${w * sc}" height="${h * sc}" fill="${fill}" ${extra}/>`;
+    const txt = (x, y, s, o = "") => `<text x="${x}" y="${y}" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink)" ${o}>${s}</text>`;
+    const g2 = I.sgap / 2;
+    [[-half, -g2], [g2, half]].forEach(([a, b], i) => {
+      L.push(rect(a, -m.d / 2, b - a, m.d, i ? "var(--member2)" : "var(--member)"));
+      L.push(rect(a, -m.d / 2, b - a, m.t, "var(--plate)"));
+      L.push(rect(a, m.d / 2 - m.t, b - a, m.t, "var(--plate)"));
+    });
+    const r = Math.max(B.hole * sc / 2, 2.5);
+    [[-m.d / 2 - I.stf, -1], [m.d / 2, 1]].forEach(([y, sg]) => {
+      L.push(rect(-Lp / 2, y, Lp, I.stf, "var(--plate)", `stroke="var(--ink)" stroke-width="1.3"`));
+      for (const side of [-1, 1]) for (let i = 0; i < I.snr; i++) {
+        const x = side * (g2 + I.se + i * I.sp);
+        const yA = sg < 0 ? y - 5 / sc : y + I.stf + m.t + 5 / sc, yB = sg < 0 ? y + I.stf + m.t : y - m.t;
+        L.push(`<rect x="${X(x) - r}" y="${Math.min(Y(yA), Y(yB))}" width="${2 * r}" height="${Math.abs(Y(yA) - Y(yB))}" fill="var(--bolt)"/>`);
+      }
+    });
+    L.push(rect(-Lw / 2, -sp.hw / 2, Lw, sp.hw, "var(--plate)", `stroke="var(--ink)" stroke-width="1.3"`));
+    for (const side of [-1, 1]) sp.ys.forEach(y => L.push(`<circle cx="${X(side * (g2 + I.sew))}" cy="${Y(y)}" r="${r}" fill="var(--bolt)"/>`));
+    L.push(`<line x1="${X(0)}" y1="${Y(-m.d / 2 - I.stf) - 30}" x2="${X(0)}" y2="${Y(m.d / 2 + I.stf) + 30}" stroke="var(--accent)" stroke-dasharray="6 4"/>`);
+    const lab = isCol ? ["LOWER COLUMN", "UPPER COLUMN"] : ["BEAM", "BEAM"];
+    L.push(txt(X(-half) + 4, Y(-m.d / 2) - 30, `${lab[0]} ${m.name}`));
+    L.push(txt(X(half) - 4, Y(-m.d / 2) - 30, `${lab[1]} ${m.name}`, `text-anchor="end"`));
+    L.push(txt(X(0), Y(-m.d / 2 - I.stf) - 8, `PL ${fT(I.stf)}×${fL(I.sbf)}×${fL(Lp)} · ${4 * I.snr}-${/^M/.test(I.bolt) ? I.bolt : I.bolt + "″"} each flange`, `text-anchor="middle" fill="var(--accent)" font-size="10"`));
+    L.push(txt(X(Lw / 2) + 8, Y(0) + 4, `2 PL ${fT(I.stw)} web · ${2 * I.snw} bolts`, `fill="var(--accent)" font-size="10"`));
+    L.push(txt(X(0) + 4, Y(m.d / 2 + I.stf) + 44, "JOINT", `font-size="10" fill="var(--accent)"`));
+    $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Elevation of a bolted ${isCol ? "column" : "beam"} splice in ${m.name}">${L.join("")}</svg>`;
+  }
+
   function drawBrace({ I, bg }) {
     const col = I.col, bm = I.bm, br = I.brc;
     const th = I.th * Math.PI / 180, u = [Math.cos(th), Math.sin(th)], nrm = [-Math.sin(th), Math.cos(th)];
@@ -1233,6 +1408,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 
   function draw(R) {
     if (R.I.type === "brace") return drawBrace(R);
+    if (R.I.type === "splice") return drawSplice(R);
     drawShear(R);
   }
 
@@ -1369,7 +1545,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     const cur = $("face").value;
     if (cur !== "flange" && !(allow[cur] || []).includes(TYPE)) { $("face").value = "flange"; fillSupport(); }
   }
-  const run = () => { document.querySelectorAll("[data-att]").forEach(el => { el.hidden = el.dataset.att !== $("att").value; }); try { render(design(read())); } catch (e) { console.error(e); } };
+  const run = () => { document.querySelectorAll("[data-sp]").forEach(el => { const f = el.dataset.for ? el.dataset.for.split(" ") : ["splice"]; el.hidden = !f.includes(TYPE) || (TYPE === "splice" && $("spk").value !== "col"); }); document.querySelectorAll("[data-att]").forEach(el => { el.hidden = el.dataset.att !== $("att").value; }); try { render(design(read())); } catch (e) { console.error(e); } };
   $("types").addEventListener("click", e => {
     const b = e.target.closest("button[data-type]"); if (!b) return;
     TYPE = b.dataset.type; applyType(); run();
@@ -1379,7 +1555,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   $("uSI").addEventListener("click", () => setUnits("si"));
   $("uIMP").addEventListener("click", () => setUnits("imp"));
   $("f").addEventListener("submit", e => e.preventDefault());
-  try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace"].includes(t)) TYPE = t; } catch (_) {}
+  try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace", "splice"].includes(t)) TYPE = t; } catch (_) {}
   window.CD = { setUnits, design, read, setType: t => { TYPE = t; applyType(); run(); } };
   applyType(); run();
   try { if (localStorage.getItem("cd-units") === "imp") setUnits("imp"); } catch (_) {}
