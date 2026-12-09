@@ -171,7 +171,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     <button type="button" data-type="angle">Double angle<small>Shear</small></button>
     <button type="button" data-type="brace">Brace gusset<small>Axial</small></button>
     <button type="button" data-type="splice">Beam / column splice<small>Moment + shear + axial</small></button>
-    <button type="button" disabled>Base plate<small>Planned</small></button>
+    <button type="button" data-type="base">Base plate<small>Axial + shear</small></button>
   </nav>
 
   <div class="disclaimer" role="note">
@@ -198,10 +198,10 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 
         <fieldset>
           <legend>Factored loads</legend>
-          <label data-for="shear moment endplate angle splice">Shear, V<sub>f</sub> <span class="u">kN</span><input id="Vf" type="number" step="1" min="0" value="180"></label>
+          <label data-for="shear moment endplate angle splice base">Shear, V<sub>f</sub> <span class="u">kN</span><input id="Vf" type="number" step="1" min="0" value="180"></label>
           <label data-for="moment endplate splice">Moment, M<sub>f</sub> <span class="u">kN·m</span><input id="Mf" type="number" step="1" min="0" value="150"></label>
-          <label data-for="brace splice" data-sp="col">Tension, T<sub>f</sub> <span class="u">kN</span><input id="Tf" type="number" step="1" min="0" value="600"></label>
-          <label data-for="brace splice" data-sp="col">Compression, C<sub>f</sub> <span class="u">kN</span><input id="Cf" type="number" step="1" min="0" value="500"></label>
+          <label data-for="brace splice base" data-sp="col">Tension (uplift), T<sub>f</sub> <span class="u">kN</span><input id="Tf" type="number" step="1" min="0" value="600"></label>
+          <label data-for="brace splice base" data-sp="col">Compression, C<sub>f</sub> <span class="u">kN</span><input id="Cf" type="number" step="1" min="0" value="500"></label>
         </fieldset>
 
         <fieldset data-for="shear moment endplate angle splice">
@@ -292,6 +292,28 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
           <label>Web end distance <span class="u">mm</span><input id="sew" type="number" step="1" value="40"></label>
         </fieldset>
 
+        <fieldset data-for="base">
+          <legend>Base plate</legend>
+          <label>Column<select id="bpc"></select></label>
+          <label>Column steel<select id="bpcs" class="steel-w"></select></label>
+          <label>Plate length N (along d) <span class="u">mm</span><input id="bpN" type="number" step="5" value="450"></label>
+          <label>Plate width B <span class="u">mm</span><input id="bpB" type="number" step="5" value="400"></label>
+          <label>Thickness t<sub>p</sub> <span class="u">mm</span><input id="bpt" type="number" step="1" value="32"></label>
+          <label>Plate steel<select id="bpst" class="steel-p"></select></label>
+          <label>Concrete f′<sub>c</sub> <span class="u">MPa</span><input id="fc" type="number" step="1" value="25"></label>
+          <label>Column weld, D <span class="u">mm</span><input id="bpD" type="number" step="1" value="8"></label>
+          <label>Pier length <span class="u">mm</span><input id="pN" type="number" step="5" value="600"></label>
+          <label>Pier width <span class="u">mm</span><input id="pB" type="number" step="5" value="600"></label>
+          <label>Anchor rods (4)<select id="rod">
+            <option value="3/4">3/4 in</option><option value="7/8">7/8 in</option><option value="1">1 in</option><option value="1-1/4">1-1/4 in</option>
+            <option value="M20">M20</option><option value="M24">M24</option><option value="M30">M30</option>
+          </select></label>
+          <label>Rod grade<select id="rodg"><option value="36">F1554 Gr 36</option><option value="55">F1554 Gr 55</option><option value="105">F1554 Gr 105</option></select></label>
+          <label>Rod spacing along d <span class="u">mm</span><input id="rsx" type="number" step="5" value="200"></label>
+          <label>Rod spacing across <span class="u">mm</span><input id="rsz" type="number" step="5" value="200"></label>
+          <p class="hint">Concentrically loaded column base with four anchor rods. Moment bases are not covered yet.</p>
+        </fieldset>
+
         <fieldset data-for="brace">
           <legend>Brace and gusset</legend>
           <label class="full">Brace (square HSS, slotted)<select id="brc"></select></label>
@@ -365,7 +387,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 
   <footer>
     <p>Method: limit states design to CSA S16-19. Imperial mode converts inputs and results; all calculations run in SI. Bolt groups use the elastic method, which is conservative compared with the instantaneous centre tables in the CISC Handbook. Weld groups use an elastic line analysis with the directional strength increase of Cl. 13.13.2.2. Flange force in moment connections is M<sub>f</sub> divided by the distance between flange plate centroids.</p>
-    <p>End plate and brace connections are currently available at W column flanges only. HSS beams are available on shear tabs. Not yet covered: local web buckling at copes, column panel zone shear, HSS column moment connections, beam flexural capacity with flange holes, stiffener design, and seismic (Clause 27) requirements.</p>
+    <p>Base plates cover concentric axial load and shear on W columns; concrete breakout (CSA A23.3 Annex D) is not checked. End plate and brace connections are currently available at W column flanges only. HSS beams are available on shear tabs. Not yet covered: local web buckling at copes, column panel zone shear, HSS column moment connections, beam flexural capacity with flange holes, stiffener design, and seismic (Clause 27) requirements.</p>
   </footer>
 </div>
 
@@ -442,7 +464,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   let UNITS = "si";
   const dispName = k => UNITS === "imp" && IMPN[k] ? IMPN[k] : k.replace(/x/g, "×");
   function relabelSections() {
-    ["col", "bm", "brc", "ang", "sps"].forEach(id => $(id).querySelectorAll("option").forEach(o => { o.textContent = dispName(o.value); }));
+    ["col", "bm", "brc", "ang", "sps", "bpc"].forEach(id => $(id).querySelectorAll("option").forEach(o => { o.textContent = dispName(o.value); }));
   }
   const hss = k => { const [B, t] = HSS[k]; return { name: dispName(k), B, t, d: B, b: B, w: t, hss: true }; };
   const hssb = k => { const [H, Bw, t] = HSSB[k]; return { name: dispName(k), d: H, b: Bw, t, w: t, hss: true }; };
@@ -469,6 +491,8 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   $("face").addEventListener("input", fillSupport);
   $("col").addEventListener("input", () => { chosen[$("face").value] = $("col").value; });
   fillSupport();
+  $("bpc").innerHTML = opts(Object.keys(W), wName); $("bpc").value = "W310x97";
+  $("rod").value = "3/4";
   $("sps").innerHTML = opts(Object.keys(W), wName); $("sps").value = "W410x54";
   $("spk").addEventListener("input", () => { $("sps").value = $("spk").value === "col" ? "W310x97" : "W410x54"; relabelSections(); });
   $("brc").innerHTML = opts(Object.keys(HSS), hName); $("brc").value = "HSS152x152x9.5";
@@ -486,8 +510,9 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     len:    { si: "mm",   imp: "in",     k: 1 / 25.4,    dp: 3 },
     force:  { si: "kN",   imp: "kip",    k: 0.224809,    dp: 2 },
     moment: { si: "kN·m", imp: "kip·ft", k: 0.737562,    dp: 2 },
+    stress: { si: "MPa",  imp: "ksi",    k: 0.145038,    dp: 2 },
   };
-  const qOf = txt => ({ "mm": "len", "kN": "force", "kN·m": "moment" })[txt.trim()];
+  const qOf = txt => ({ "mm": "len", "kN": "force", "kN·m": "moment", "MPa": "stress" })[txt.trim()];
   const THK = ["tp", "tfp", "tep", "tg", "D", "Dfp", "Dfl", "Dwe", "Da", "Dbr", "Dge"];
   document.querySelectorAll("label .u").forEach(sp => {
     const q = qOf(sp.textContent), inp = sp.parentElement.querySelector("input");
@@ -534,6 +559,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       bm: HSSB[$("bm").value] ? hssb($("bm").value) : sec($("bm").value), bst: STEEL[$("bst").value], bolt: $("bolt").value, grade: $("grade").value, thr: $("thr").checked,
       edge: $("edge").value, n: Math.max(1, Math.round(v("n"))), s: v("s"), tp: v("tp"), pst: STEEL[$("pst").value],
       lev: v("lev"), leh: v("leh"), a: v("a"), D: v("D"), Xu: v("Xu"), gap: v("gap"), ecc: $("ecc").value,
+      bpc: sec($("bpc").value), cst: TYPE === "base" ? STEEL[$("bpcs").value] : STEEL[$("cst").value], bpN: v("bpN"), bpB: v("bpB"), bpt: v("bpt"), bpst: STEEL[$("bpst").value], fc: v("fc"), bpD: v("bpD"), pN: v("pN"), pB: v("pB"), rod: $("rod").value, rodg: $("rodg").value, rsx: v("rsx"), rsz: v("rsz"),
       spk: $("spk").value, sps: sec($("sps").value), spst: STEEL[$("spst").value], mill: $("mill").checked, sgap: v("sgap"), spp: STEEL[$("spp").value], stf: v("stf"), sbf: v("sbf"), snr: Math.max(1, Math.round(v("snr"))), sp: v("sp"), sg: v("sg"), se: v("se"), stw: v("stw"), snw: Math.max(2, Math.round(v("snw"))), spw: v("spw"), sew: v("sew"),
       Tf: v("Tf"), Cf: v("Cf"), brc: hss($("brc").value), brst: STEEL[$("brst").value], th: v("ang_b"), Lwb: v("Lwb"), Dbr: v("Dbr"), tg: v("tg"), gst: STEEL[$("gst").value], Lgb: v("Lgb"), Lgc: v("Lgc"), Lavg: v("Lavg"), Dge: v("Dge"),
       ang: $("ang").value, ast: STEEL[$("ast").value], att: $("att").value, na: Math.max(2, Math.round(v("na"))), sa: v("sa"), leva: v("leva"), g1: v("g1"), g2: v("g2"), Da: v("Da"),
@@ -993,6 +1019,103 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     return out;
   }
 
+  // ---------- Column base plate (concentric axial + shear) ----------
+  const RODS = {
+    "3/4": { d: 19.05, A: 285, imp: true }, "7/8": { d: 22.23, A: 388, imp: true }, "1": { d: 25.4, A: 507, imp: true },
+    "1-1/4": { d: 31.75, A: 792, imp: true }, "M20": { d: 20, A: 314 }, "M24": { d: 24, A: 452 }, "M30": { d: 30, A: 707 },
+  };
+  const ROD_FU = { "36": 400, "55": 517, "105": 862 };
+  function basePlate(I) {
+    const G1 = "Concrete and plate", G2 = "Anchor rods", G3 = "Column weld";
+    const col = I.bpc, P = I.bpst, Cs = I.cst, rod = RODS[I.rod], Fur = ROD_FU[I.rodg];
+    const N = I.bpN, Bp = I.bpB, tp = I.bpt, fc = I.fc;
+    const Cf = I.Cf * 1000, Tf = I.Tf * 1000, Vf = I.Vf * 1000;
+    const out = [];
+    const PHI_C = 0.65, PHI_AR = 0.67;
+    const hole = rod.d + 8, edge = 1.5 * rod.d + 10;
+    const eN = (N - I.rsx) / 2, eB = (Bp - I.rsz) / 2;
+    const clearF = (col.d / 2 - col.t) - I.rsx / 2, clearW = I.rsz / 2 - col.w / 2;
+    const rodsInside = I.rsx < col.d - 2 * col.t;
+    const okD = N >= col.d + 50 && Bp >= col.b + 50 && eN >= edge && eB >= edge && I.pN >= N && I.pB >= Bp && (rodsInside ? clearF >= rod.d + 15 && clearW >= rod.d + 15 : true);
+    out.push({ g: G1, title: "Plate, pier and rod layout", clause: "Detailing guidance (CISC base plate practice)", kind: "detail", pass: okD, lines: [
+      `Plate ${f(N,0)} × ${f(Bp,0)} ≥ column ${col.d} × ${col.b} plus 25 each side   ${N >= col.d + 50 && Bp >= col.b + 50 ? "OK" : "NG"}`,
+      `Rod holes d + 8 = ${f(hole,1)} mm;  edge distances ${f(eN,0)} and ${f(eB,0)} ≥ 1.5d + 10 = ${f(edge,0)} mm   ${eN >= edge && eB >= edge ? "OK" : "NG"}`,
+      rodsInside ? `Rods between the flanges: nut clearance to flange ${f(clearF,0)} and to web ${f(clearW,0)} ≥ d + 15 = ${f(rod.d + 15,0)} mm   ${clearF >= rod.d + 15 && clearW >= rod.d + 15 ? "OK" : "NG"}` : `Rods outside the column flanges`,
+      `Pier ${f(I.pN,0)} × ${f(I.pB,0)} at least as large as the plate   ${I.pN >= N && I.pB >= Bp ? "OK" : "NG"}`,
+    ]});
+
+    const A1 = N * Bp, A2 = I.pN * I.pB, ratio = Math.min(Math.sqrt(A2 / A1), 2);
+    const Br = 0.85 * PHI_C * fc * A1 * ratio;
+    out.push({ g: G1, title: "Concrete bearing", clause: "S16 Cl. 25.3 with CSA A23.3 Cl. 10.8 (φ_c = 0.65)", demand: Cf, cap: Br, lines: [
+      `A₁ = N B = ${f(A1,0)} mm²;  A₂ (pier) = ${f(A2,0)} mm²;  √(A₂/A₁) = ${f(Math.sqrt(A2 / A1),3)} ≤ 2 → ${f(ratio,3)}`,
+      { t: "res", s: `B_r = 0.85 φ_c f′_c A₁ √(A₂/A₁) = 0.85 × ${PHI_C} × ${fc} × ${f(A1,0)} × ${f(ratio,3)} = ${f(kN(Br))} kN` },
+    ]});
+
+    const m = (N - 0.95 * col.d) / 2, n = (Bp - 0.8 * col.b) / 2, np = Math.sqrt(col.d * col.b) / 4;
+    const l = Math.max(m, n, np);
+    const fp = Cf / A1;
+    const treq = l * Math.sqrt(2 * fp / (PHI.s * P.Fy));
+    out.push({ g: G1, title: "Plate bending under bearing", clause: "Cl. 13.5 plastic, cantilever method (CISC Handbook)", demand: treq, cap: tp, unitless: true, lines: [
+      `m = (N − 0.95d)/2 = ${f(m,1)};  n = (B − 0.8b)/2 = ${f(n,1)};  n′ = √(db)/4 = ${f(np,1)} mm  →  ℓ = ${f(l,1)} mm`,
+      `Bearing pressure f_p = C_f / A₁ = ${f(fp,2)} MPa`,
+      { t: "res", s: `t_req = ℓ √(2 f_p / φ F_y) = ${f(treq,1)} mm  vs  t_p = ${f(tp,1)} mm` },
+    ]});
+
+    const nr = 4, Ar = rod.A;
+    const Trr = PHI_AR * 0.85 * Ar * Fur, Vrr = PHI_AR * 0.6 * 0.7 * Ar * Fur;
+    const tPer = Tf / nr, vPer = Vf / nr;
+    out.push({ g: G2, title: "Anchor rod tension (uplift)", clause: "S16 Cl. 25.2 (T_r = φ_ar 0.85 A_r F_u, φ_ar = 0.67), verify", demand: tPer, cap: Trr, lines: [
+      `${nr} rods ${I.rod}${rod.imp ? "″" : ""} F1554 Gr ${I.rodg}: A_r = ${Ar} mm², F_u = ${Fur} MPa`,
+      { t: "res", s: `Per rod T_f = ${f(kN(tPer))} kN;  T_r = ${PHI_AR} × 0.85 × ${Ar} × ${Fur} = ${f(kN(Trr))} kN` },
+    ]});
+    const inter = Math.hypot(tPer / Trr, vPer / Vrr);
+    out.push({ g: G2, title: "Anchor rod shear with tension", clause: "Shear on rods, threads in shear plane; (T/T_r)² + (V/V_r)² ≤ 1", demand: inter, cap: 1, unitless: true, lines: [
+      `V_r per rod = φ_ar 0.6 × 0.7 A_r F_u = ${f(kN(Vrr))} kN;  V_f per rod = ${f(kN(vPer))} kN`,
+      { t: "res", s: `√[(${f(kN(tPer))}/${f(kN(Trr))})² + (${f(kN(vPer))}/${f(kN(Vrr))})²] = ${f(inter,3)}` },
+      { t: "txt", s: "Oversized holes let rods slip before bearing. Many designs take shear by friction under compression or with a shear lug instead. Concrete breakout and pull-out (CSA A23.3 Annex D) are not checked here." },
+    ]});
+    // plate bending from rod tension: 45° spread to nearest supporting element
+    const a = Math.max(rodsInside ? Math.min(clearF, clearW) : (I.rsx - col.d) / 2, 10);
+    const be = Math.min(2 * a, Bp / 2);
+    const Mu = tPer * a, tReqU = Math.sqrt(4 * Mu / (PHI.s * P.Fy * be));
+    out.push({ g: G2, title: "Plate bending from rod uplift", clause: "Cl. 13.5 plastic, 45° effective width (guidance)", demand: tReqU, cap: tp, unitless: true, lines: [
+      `Rod to nearest column element a = ${f(a,1)} mm;  effective width b_e = 2a ≤ B/2 = ${f(be,0)} mm`,
+      `M = T a = ${f(Mu / 1e6,2)} kN·m per rod`,
+      { t: "res", s: `t_req = √(4M / φ F_y b_e) = ${f(tReqU,1)} mm  vs  t_p = ${f(tp,1)} mm` },
+    ]});
+
+    const Lw = 2 * (2 * col.b - col.w) + 2 * (col.d - 2 * col.t);
+    const vw = Math.min(0.67 * PHI.w * 0.707 * I.bpD * I.Xu * 1.5, 0.67 * PHI.w * I.bpD * Math.min(P.Fu, Cs.Fu));
+    const LwWeb = 2 * (col.d - 2 * col.t), vwWeb = Math.min(0.67 * PHI.w * 0.707 * I.bpD * I.Xu, 0.67 * PHI.w * I.bpD * Math.min(P.Fu, Cs.Fu));
+    const uW = Math.hypot(Tf / (vw * Lw), Vf / (vwWeb * LwWeb));
+    out.push({ g: G3, title: "Column-to-plate fillet welds", clause: "Cl. 13.13.2.2; uplift on all welds, shear on web welds", demand: uW, cap: 1, unitless: true, lines: [
+      `All-round fillets L ≈ ${f(Lw,0)} mm, D = ${I.bpD} mm: transverse v_r = ${f(vw,0)} N/mm → T_r = ${f(kN(vw * Lw))} kN`,
+      `Web welds L = ${f(LwWeb,0)} mm (θ = 0°): V_r = ${f(kN(vwWeb * LwWeb))} kN`,
+      { t: "res", s: `√[(T_f/T_r)² + (V_f/V_r)²] = ${f(uW,3)}` },
+    ]});
+    return { checks: out, a, rodsInside };
+  }
+
+  function drawBase({ I }) {
+    const col = I.bpc, N = I.bpN, Bp = I.bpB, VW = 760, VH = 420;
+    const sc = Math.min((VW - 120) / Math.max(I.pN, N), (VH - 80) / Math.max(I.pB, Bp));
+    const X = x => VW / 2 + x * sc, Y = y => VH / 2 + y * sc;
+    const L = [], txt = (x, y, s, o = "") => `<text x="${x}" y="${y}" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink)" ${o}>${s}</text>`;
+    const r = (x0, y0, w, h, fill, ex = `stroke="var(--steel)" stroke-width="1.2"`) => `<rect x="${X(x0)}" y="${Y(y0)}" width="${w * sc}" height="${h * sc}" fill="${fill}" ${ex}/>`;
+    L.push(r(-I.pN / 2, -I.pB / 2, I.pN, I.pB, "none", `stroke="var(--muted)" stroke-dasharray="6 4"`));
+    L.push(r(-N / 2, -Bp / 2, N, Bp, "var(--plate)", `stroke="var(--ink)" stroke-width="1.3"`));
+    L.push(r(-col.d / 2, -col.b / 2, col.t, col.b, "var(--member)"));
+    L.push(r(col.d / 2 - col.t, -col.b / 2, col.t, col.b, "var(--member)"));
+    L.push(r(-col.d / 2 + col.t, -col.w / 2, col.d - 2 * col.t, col.w, "var(--member)"));
+    const rd = RODS[I.rod].d;
+    [-1, 1].forEach(sx => [-1, 1].forEach(sz => L.push(`<circle cx="${X(sx * I.rsx / 2)}" cy="${Y(sz * I.rsz / 2)}" r="${(rd + 8) / 2 * sc}" fill="var(--panel)" stroke="var(--ink)"/><circle cx="${X(sx * I.rsx / 2)}" cy="${Y(sz * I.rsz / 2)}" r="${rd / 2 * sc}" fill="var(--bolt)"/>`)));
+    L.push(txt(X(0), Y(-I.pB / 2) - 8, `PIER ${fL(I.pN)} × ${fL(I.pB)}`, `text-anchor="middle" fill="var(--muted)"`));
+    L.push(txt(X(N / 2) + 8, Y(-Bp / 2) + 12, `PL ${fT(I.bpt)} × ${fL(N)} × ${fL(Bp)}`, `fill="var(--accent)" font-size="10"`));
+    L.push(txt(X(N / 2) + 8, Y(-Bp / 2) + 26, `4 rods ${I.rod}${RODS[I.rod].imp ? "″" : ""} Gr ${I.rodg} @ ${fL(I.rsx)} × ${fL(I.rsz)}`, `fill="var(--accent)" font-size="10"`));
+    L.push(txt(X(0), Y(I.pB / 2) + 18, `PLAN · COLUMN ${col.name}`, `text-anchor="middle"`));
+    $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Plan of the base plate under ${col.name}">${L.join("")}</svg>`;
+  }
+
   // ---------- Bolted beam or column splice ----------
   function splice(I, B) {
     const isCol = I.spk === "col", m = I.sps, S = I.spst, P = I.spp;
@@ -1273,6 +1396,11 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   // ---------- Orchestration ----------
   function design(I) {
     const B = boltProps(I);
+    if (I.type === "base") {
+      const bp = basePlate(I);
+      for (const c of bp.checks) { if (c.kind) continue; c.ratio = c.demand / c.cap; c.pass = c.ratio <= 1.0; }
+      return { I, B, checks: bp.checks, bp };
+    }
     if (I.type === "splice") {
       const sp = splice(I, B);
       for (const c of sp.checks) { if (c.kind) continue; c.ratio = c.demand / c.cap; c.pass = c.ratio <= 1.0; }
@@ -1306,6 +1434,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     $("badge").className = "badge " + (hard.length ? "bad" : "ok");
     $("badge").textContent = hard.length ? (stiffOnly ? "Stiffeners required" : "Not adequate") : warns.length ? "Adequate, review notes" : "Adequate";
     const kv = [["V<sub>f</sub>", fF(I.Vf * 1000)]];
+    if (I.type === "base") kv.splice(0, 1, ["C<sub>f</sub>", fF(I.Cf * 1000)], ["T<sub>f</sub>", fF(I.Tf * 1000)], ["V<sub>f</sub>", fF(I.Vf * 1000)]);
     if (I.type === "splice" && I.spk === "col") kv.push(["T<sub>f</sub>", fF(I.Tf * 1000)], ["C<sub>f</sub>", fF(I.Cf * 1000)]);
     if (["moment", "endplate", "splice"].includes(I.type)) kv.push(["M<sub>f</sub>", fM(I.Mf * 1e6)], ["Flange force", fF(R.Ff)]);
     if (I.type === "brace") kv.splice(0, 1, ["T<sub>f</sub>", fF(I.Tf * 1000)], ["C<sub>f</sub>", fF(I.Cf * 1000)]);
@@ -1518,6 +1647,16 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     const boltLbl = `Bolt ${bt} ${I.grade}`;
     const weld = (x0, x1, y0, y1, z0, z1, label) => box(x0, x1, y0, y1, z0, z1, C.weld, label);
 
+    if (I.type === "base") {
+      const col = I.bpc, N = I.bpN, Bp = I.bpB, tp = I.bpt, rod = RODS[I.rod];
+      box(-I.pN / 2, I.pN / 2, -700, -25, -I.pB / 2, I.pB / 2, "#b9b4a8", `Concrete pier ${fL(I.pN)} × ${fL(I.pB)}, f′c ${I.fc} MPa`);
+      box(-N / 2, N / 2, -25, 0, -Bp / 2, Bp / 2, "#d8d2c4", "Grout bed");
+      box(-N / 2, N / 2, 0, tp, -Bp / 2, Bp / 2, C.pl, `Base plate PL ${fT(tp)} × ${fL(N)} × ${fL(Bp)}`);
+      wAlong("y", tp, tp + 1200, { x: 0, y: 0, z: 0 }, col, "x", C.sup, `Column ${col.name}`);
+      [-1, 1].forEach(sx => weld(sx * col.d / 2, sx * (col.d / 2 + I.bpD), tp, tp + I.bpD, -col.b / 2, col.b / 2, `Column fillet welds ${fT(I.bpD)} all round`));
+      [-1, 1].forEach(sx => [-1, 1].forEach(sz => bolt([sx * I.rsx / 2, tp - 200, sz * I.rsz / 2], "y", 500, rod.d, `Anchor rod ${I.rod}${rod.imp ? "″" : ""} ASTM F1554 Gr ${I.rodg}`)));
+      return;
+    }
     if (I.type === "splice") {
       const m = I.sps, isCol = I.spk === "col", gp = new THREE.Group(); g.add(gp);
       const g2 = I.sgap / 2, Lp = I.sgap + 2 * (2 * I.se + (I.snr - 1) * I.sp), Lw = I.sgap + 2 * (2 * I.sew);
@@ -1637,6 +1776,8 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     V3.R = R; show3D(R);
     if (R.I.type === "brace") return drawBrace(R);
     if (R.I.type === "splice") return drawSplice(R);
+    if (R.I.type === "base") { if (!V3.on) $("viewTitle").textContent = "Plan"; return drawBase(R); }
+    if (!V3.on) $("viewTitle").textContent = "Elevation";
     drawShear(R);
   }
 
@@ -1786,7 +1927,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     $("sketch").hidden = three; $("view3dWrap").hidden = !three;
     $("v2d").classList.toggle("on", !three); $("v3d").classList.toggle("on", three);
     $("v2d").setAttribute("aria-pressed", !three); $("v3d").setAttribute("aria-pressed", three);
-    $("viewTitle").textContent = three ? "3D model" : "Elevation";
+    $("viewTitle").textContent = three ? "3D model" : TYPE === "base" ? "Plan" : "Elevation";
     document.querySelectorAll(".legend > span").forEach(sp => { sp.hidden = sp.classList.contains("leg3d") ? !three : three; });
     try { localStorage.setItem("cd-view", three ? "3d" : "2d"); } catch (_) {}
     if (three && V3.R) { V3.key = null; show3D(V3.R); }
@@ -1796,7 +1937,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   $("reset3d").addEventListener("click", () => { if (V3.ready) fit3D(); });
   $("uIMP").addEventListener("click", () => setUnits("imp"));
   $("f").addEventListener("submit", e => e.preventDefault());
-  try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace", "splice"].includes(t)) TYPE = t; } catch (_) {}
+  try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace", "splice", "base"].includes(t)) TYPE = t; } catch (_) {}
   window.CD = { setUnits, design, read, setType: t => { TYPE = t; applyType(); run(); } };
   applyType(); run();
   try { if (localStorage.getItem("cd-units") === "imp") setUnits("imp"); } catch (_) {}
