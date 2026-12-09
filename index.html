@@ -1,0 +1,1222 @@
+<title>CISC Connection Designer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: calc-sheet. Sticky input panel left; drawing, utilization and step-by-step sheet right; stacks on phones. */
+:root {
+  --bg: #f3f4f5;
+  --panel: #ffffff;
+  --ink: #1b2228;
+  --muted: #5d6973;
+  --rule: #d5dadf;
+  --accent: #a8432a;      /* shop-primer red oxide */
+  --accent-soft: #f6e6e1;
+  --steel: #6f7f8c;
+  --member: #dfe4e8;      /* supporting member fill */
+  --member2: #cfd8df;     /* supported member fill */
+  --plate: #b9c4cd;
+  --bolt: #1b2228;
+  --ok: #2f7a4b;
+  --ok-soft: #e3f1e8;
+  --bad: #b3261e;
+  --bad-soft: #fbe6e4;
+  --warn: #8a6200;
+  --warn-soft: #fbf1d6;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14181c; --panel: #1c2227; --ink: #e4e8eb; --muted: #9aa6b0; --rule: #2e363d;
+    --accent: #e0795c; --accent-soft: #3a231c; --steel: #8b9aa6; --member: #262e35; --member2: #303a43; --plate: #4a5862; --bolt: #e4e8eb;
+    --ok: #6cc28d; --ok-soft: #173024; --bad: #f08a80; --bad-soft: #3a1c1a; --warn: #e2b54a; --warn-soft: #33290f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14181c; --panel: #1c2227; --ink: #e4e8eb; --muted: #9aa6b0; --rule: #2e363d;
+  --accent: #e0795c; --accent-soft: #3a231c; --steel: #8b9aa6; --member: #262e35; --member2: #303a43; --plate: #4a5862; --bolt: #e4e8eb;
+  --ok: #6cc28d; --ok-soft: #173024; --bad: #f08a80; --bad-soft: #3a1c1a; --warn: #e2b54a; --warn-soft: #33290f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-bottom: 16px; border-bottom: 2px solid var(--ink); }
+.brand h1 { font-family: var(--f-display); font-weight: 800; font-size: 1.9rem; letter-spacing: -0.01em; margin: 0; line-height: 1.1; text-wrap: balance; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+.code-tag { font-family: var(--f-mono); font-size: 0.78rem; border: 1px solid var(--ink); padding: 3px 8px; letter-spacing: 0.04em; white-space: nowrap; }
+
+nav.types { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin: 16px 0 18px; }
+nav.types button { font: 600 0.84rem var(--f-body); text-align: left; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); padding: 7px 10px; border-radius: 2px; cursor: pointer; display: flex; flex-direction: column; gap: 1px; }
+nav.types button small { font: 500 0.68rem var(--f-mono); color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+nav.types button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+nav.types button.on small { color: var(--bg); opacity: 0.75; }
+nav.types button:disabled { cursor: not-allowed; color: var(--muted); background: transparent; border-style: dashed; }
+
+.disclaimer { background: var(--warn-soft); color: var(--ink); border-left: 4px solid var(--warn); padding: 10px 14px; font-size: 0.88rem; margin-bottom: 20px; }
+.disclaimer strong { color: var(--warn); }
+
+.grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+aside.inputs { background: var(--panel); border: 1px solid var(--rule); padding: 16px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 24px); overflow-y: auto; }
+@media (max-width: 900px) { aside.inputs { position: static; max-height: none; } }
+fieldset { border: 0; margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1px dashed var(--rule); display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+fieldset:last-of-type { border-bottom: 0; margin-bottom: 0; }
+legend { font-family: var(--f-display); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); padding: 0; margin-bottom: 8px; }
+label { display: block; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+label.full { grid-column: 1 / -1; }
+label .u { font-family: var(--f-mono); font-size: 0.72rem; }
+label > input, label > select { display: block; margin-top: 3px; }
+input, select { font: 500 0.92rem var(--f-mono); color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 2px; padding: 6px 8px; width: 100%; min-width: 0; }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+label.check { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 0.85rem; }
+label.check > input { width: auto; margin-top: 0; }
+.hint { grid-column: 1 / -1; margin: 0; font-size: 0.76rem; color: var(--muted); }
+
+main.results { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.card { background: var(--panel); border: 1px solid var(--rule); }
+.verdict { padding: 18px 20px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 24px; align-items: center; }
+@media (max-width: 640px) { .verdict { grid-template-columns: minmax(0, 1fr); } }
+.badge { display: inline-flex; align-self: center; justify-self: start; font: 800 1rem var(--f-display); letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 12px; }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.bad { background: var(--bad-soft); color: var(--bad); }
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 0; }
+.kv div { display: flex; flex-direction: column; gap: 2px; }
+.kv dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.kv dd { margin: 0; font: 600 1.1rem var(--f-mono); font-variant-numeric: tabular-nums; }
+.gov { grid-column: 1 / -1; margin: 0; font-size: 0.88rem; color: var(--muted); }
+.gov b { color: var(--ink); }
+.drawing { padding: 12px 16px 8px; }
+.drawing h2 { margin: 0; }
+.drawing .svgbox { overflow-x: auto; }
+.drawing svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.76rem; color: var(--muted); padding-top: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 10px; border: 1px solid var(--steel); display: inline-block; }
+
+.bars { padding: 14px 20px; display: grid; gap: 8px; }
+h2.sec { font: 700 0.78rem var(--f-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+.group-h { font: 700 0.72rem var(--f-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin: 6px 0 0; }
+.bar { display: grid; grid-template-columns: minmax(0, 230px) minmax(0, 1fr) 56px; gap: 10px; align-items: center; font-size: 0.85rem; }
+@media (max-width: 520px) { .bar { grid-template-columns: minmax(0, 1fr) 56px; } .bar .track { grid-column: 1 / -1; grid-row: 2; } }
+.bar .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track { height: 10px; background: var(--bg); border: 1px solid var(--rule); position: relative; overflow: hidden; }
+.track i { position: absolute; inset: 0 auto 0 0; background: var(--ok); }
+.track i.over { background: var(--bad); }
+.track::after { content: ""; position: absolute; top: -2px; bottom: -2px; left: 80%; width: 1px; background: var(--ink); opacity: 0.5; }
+.bar .r { font: 600 0.85rem var(--f-mono); text-align: right; font-variant-numeric: tabular-nums; }
+.bar .r.over { color: var(--bad); }
+.bars .note { font-size: 0.75rem; color: var(--muted); margin: 0; }
+
+.sheet { display: flex; flex-direction: column; gap: 10px; }
+.check { background: var(--panel); border: 1px solid var(--rule); }
+.check > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 16px; }
+.check > summary::-webkit-details-marker { display: none; }
+.check .num { font: 600 0.8rem var(--f-mono); color: var(--muted); }
+.check .ttl { font-weight: 600; min-width: 0; }
+.check .ttl small { display: block; font-weight: 400; color: var(--muted); font-size: 0.78rem; font-family: var(--f-mono); }
+.pill { font: 700 0.72rem var(--f-display); letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; white-space: nowrap; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.calc { border-top: 1px solid var(--rule); padding: 12px 16px 14px 60px; overflow-x: auto; }
+@media (max-width: 520px) { .calc { padding-left: 16px; } }
+.calc ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.calc li { font: 400 0.84rem/1.55 var(--f-mono); white-space: pre-wrap; }
+.calc li.res { font-weight: 600; border-top: 1px dotted var(--rule); padding-top: 6px; margin-top: 4px; }
+.calc li.txt { font-family: var(--f-body); color: var(--muted); }
+
+footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 0.8rem; color: var(--muted); display: grid; gap: 6px; max-width: 90ch; }
+@media (prefers-reduced-motion: no-preference) { .track i { transition: width 0.25s ease; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>CISC Connection Designer</h1>
+      <p>Steel connection design to CSA S16 and the CISC Handbook, with every check shown step by step.</p>
+    </div>
+    <span class="code-tag">CSA S16-19 · LSD · SI units</span>
+  </header>
+
+  <nav class="types" aria-label="Connection type" id="types">
+    <button type="button" data-type="shear" class="on">Shear tab<small>Shear</small></button>
+    <button type="button" data-type="moment">Bolted flange plate<small>Moment + shear</small></button>
+    <button type="button" data-type="endplate">Extended end plate<small>Moment + shear</small></button>
+    <button type="button" data-type="angle">Double angle<small>Shear</small></button>
+    <button type="button" data-type="brace">Brace gusset<small>Axial</small></button>
+    <button type="button" disabled>Beam / column splice<small>Planned</small></button>
+    <button type="button" disabled>Base plate<small>Planned</small></button>
+  </nav>
+
+  <div class="disclaimer" role="note">
+    <strong>Prototype for checking, not design sign-off.</strong> Results are not verified and must be reviewed and sealed by a licensed professional engineer. Confirm every clause, section property, table value and resistance factor against the current CSA S16 and CISC Handbook of Steel Construction before use.
+  </div>
+
+  <div class="grid">
+    <aside class="inputs">
+      <form id="f" autocomplete="off">
+        <fieldset>
+          <legend>Members</legend>
+          <label class="full">Beam connects to<select id="face">
+            <option value="flange">W column flange (strong axis)</option>
+            <option value="web">W column web (weak axis)</option>
+            <option value="hss">HSS column wall</option>
+            <option value="girder">W girder web (beam to beam)</option>
+          </select></label>
+          <label><span id="colLbl">Column</span> (supporting)<select id="col"></select></label>
+          <label>Steel<select id="cst"></select></label>
+          <label>Beam (supported)<select id="bm"></select></label>
+          <label>Beam steel<select id="bst" class="steel-w"></select></label>
+          <p class="hint">W and HSS dimensions are built in for common CISC sizes. Verify against the Handbook. Girder and beam tops are flush.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Factored loads</legend>
+          <label data-for="shear moment endplate angle">Shear, V<sub>f</sub> <span class="u">kN</span><input id="Vf" type="number" step="1" min="0" value="180"></label>
+          <label data-for="moment endplate">Moment, M<sub>f</sub> <span class="u">kN·m</span><input id="Mf" type="number" step="1" min="0" value="150"></label>
+          <label data-for="brace">Tension, T<sub>f</sub> <span class="u">kN</span><input id="Tf" type="number" step="1" min="0" value="600"></label>
+          <label data-for="brace">Compression, C<sub>f</sub> <span class="u">kN</span><input id="Cf" type="number" step="1" min="0" value="500"></label>
+        </fieldset>
+
+        <fieldset data-for="shear moment endplate angle">
+          <legend>Bolts</legend>
+          <label>Size<select id="bolt">
+            <option value="3/4">3/4 in</option><option value="7/8">7/8 in</option><option value="1">1 in</option>
+            <option value="M20">M20</option><option value="M22">M22</option><option value="M24">M24</option>
+          </select></label>
+          <label>Grade<select id="grade">
+            <option value="A325">A325 / F3125</option><option value="A490">A490 / F3125</option>
+          </select></label>
+          <label class="check full"><input id="thr" type="checkbox" checked> Threads intercepted by shear plane</label>
+          <label class="full">Edge type<select id="edge">
+            <option value="cut">Gas cut, rolled or sawn</option><option value="sheared">Sheared</option>
+          </select></label>
+        </fieldset>
+
+        <fieldset data-for="shear moment">
+          <legend>Shear tab (web)</legend>
+          <label>Number of bolts, n<input id="n" type="number" step="1" min="2" max="12" value="4"></label>
+          <label>Pitch, s <span class="u">mm</span><input id="s" type="number" step="1" value="75"></label>
+          <label>Thickness, t<sub>p</sub> <span class="u">mm</span><input id="tp" type="number" step="1" value="10"></label>
+          <label>Plate steel<select id="pst" class="steel-p"></select></label>
+          <label>Top/bottom edge, l<sub>ev</sub> <span class="u">mm</span><input id="lev" type="number" step="1" value="35"></label>
+          <label>Side edge, l<sub>eh</sub> <span class="u">mm</span><input id="leh" type="number" step="1" value="40"></label>
+          <label>Weld to bolt line, a <span class="u">mm</span><input id="a" type="number" step="1" value="75"></label>
+          <label>Fillet weld, D <span class="u">mm</span><input id="D" type="number" step="1" value="8"></label>
+        </fieldset>
+
+        <fieldset data-for="moment">
+          <legend>Flange plates (top and bottom)</legend>
+          <label>Thickness, t<sub>fp</sub> <span class="u">mm</span><input id="tfp" type="number" step="1" value="20"></label>
+          <label>Width, b<sub>fp</sub> <span class="u">mm</span><input id="bfp" type="number" step="1" value="200"></label>
+          <label>Bolts per line, n<sub>r</sub><input id="nr" type="number" step="1" min="1" max="10" value="4"></label>
+          <label>Pitch along beam <span class="u">mm</span><input id="sf" type="number" step="1" value="75"></label>
+          <label>Gauge, g <span class="u">mm</span><input id="g" type="number" step="1" value="100"></label>
+          <label>Plate end distance <span class="u">mm</span><input id="lep" type="number" step="1" value="40"></label>
+          <label>Column face to 1st bolt <span class="u">mm</span><input id="L1" type="number" step="1" value="60"></label>
+          <label>Fillet weld to column <span class="u">mm</span><input id="Dfp" type="number" step="1" value="12"></label>
+          <p class="hint">Two lines of bolts per flange in single shear. Plate welded across its width with fillets top and bottom.</p>
+        </fieldset>
+
+        <fieldset data-for="endplate">
+          <legend>Extended end plate (4 bolts per flange)</legend>
+          <label>Thickness, t<sub>p</sub> <span class="u">mm</span><input id="tep" type="number" step="1" value="25"></label>
+          <label>Width, b<sub>p</sub> <span class="u">mm</span><input id="bep" type="number" step="1" value="200"></label>
+          <label>Gauge, g <span class="u">mm</span><input id="gep" type="number" step="1" value="100"></label>
+          <label>Flange to bolt, p<sub>f</sub> <span class="u">mm</span><input id="pf" type="number" step="1" value="45"></label>
+          <label>Outer bolt to plate edge <span class="u">mm</span><input id="de" type="number" step="1" value="40"></label>
+          <label>Plate steel<select id="epst" class="steel-p"></select></label>
+          <label>Flange fillet weld <span class="u">mm</span><input id="Dfl" type="number" step="1" value="10"></label>
+          <label>Web fillet weld <span class="u">mm</span><input id="Dwe" type="number" step="1" value="6"></label>
+          <p class="hint">Unstiffened 4-bolt extended end plate (4E), the same at both flanges so moment can reverse. Plate yield lines follow the Murray yield-line model.</p>
+        </fieldset>
+
+        <fieldset data-for="angle">
+          <legend>Double angles</legend>
+          <label class="full">Angle size (each side of web)<select id="ang"></select></label>
+          <label>Angle steel<select id="ast" class="steel-p"></select></label>
+          <label>To support<select id="att"><option value="bolted">Bolted</option><option value="welded">Welded</option></select></label>
+          <label>Number of bolts, n<input id="na" type="number" step="1" min="2" max="12" value="4"></label>
+          <label>Pitch, s <span class="u">mm</span><input id="sa" type="number" step="1" value="75"></label>
+          <label>Top/bottom edge <span class="u">mm</span><input id="leva" type="number" step="1" value="35"></label>
+          <label>Beam leg gauge, g<sub>1</sub> <span class="u">mm</span><input id="g1" type="number" step="1" value="50"></label>
+          <label data-att="bolted">Support leg gauge, g<sub>2</sub> <span class="u">mm</span><input id="g2" type="number" step="1" value="55"></label>
+          <label data-att="welded">Fillet weld, D <span class="u">mm</span><input id="Da" type="number" step="1" value="6"></label>
+          <p class="hint">Gauges are measured from the angle heel. Bolts through the beam web are in double shear.</p>
+        </fieldset>
+
+        <fieldset data-for="brace">
+          <legend>Brace and gusset</legend>
+          <label class="full">Brace (square HSS, slotted)<select id="brc"></select></label>
+          <label>Brace steel<select id="brst"></select></label>
+          <label>Angle from horizontal <span class="u">deg</span><input id="ang_b" type="number" step="1" min="20" max="70" value="45"></label>
+          <label>Weld length, each of 4 <span class="u">mm</span><input id="Lwb" type="number" step="5" value="250"></label>
+          <label>Brace fillet weld, D <span class="u">mm</span><input id="Dbr" type="number" step="1" value="8"></label>
+          <label>Gusset thickness <span class="u">mm</span><input id="tg" type="number" step="1" value="16"></label>
+          <label>Gusset steel<select id="gst" class="steel-p"></select></label>
+          <label>Edge on beam, L<sub>b</sub> <span class="u">mm</span><input id="Lgb" type="number" step="5" value="500"></label>
+          <label>Edge on column, L<sub>c</sub> <span class="u">mm</span><input id="Lgc" type="number" step="5" value="450"></label>
+          <label>Gusset free length, L<sub>avg</sub> <span class="u">mm</span><input id="Lavg" type="number" step="5" value="150"></label>
+          <label>Gusset edge welds, D <span class="u">mm</span><input id="Dge" type="number" step="1" value="8"></label>
+          <p class="hint">Gusset welded to the column flange and the beam bottom flange. Interface forces use the uniform force method with the work point at the beam and column centrelines. L<sub>avg</sub> is the average of the Thornton buckling lengths.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Weld and details</legend>
+          <label>Electrode<select id="Xu">
+            <option value="490">E49XX</option><option value="550">E55XX</option><option value="430">E43XX</option>
+          </select></label>
+          <label>Beam setback <span class="u">mm</span><input id="gap" type="number" step="1" value="13"></label>
+          <label class="full">Eccentricity on tab weld<select id="ecc">
+            <option value="a">Full, M = V·a (rigid support)</option><option value="0">None (flexible support)</option>
+          </select></label>
+        </fieldset>
+      </form>
+    </aside>
+
+    <main class="results">
+      <section class="card" aria-live="polite">
+        <div class="verdict">
+          <span id="badge" class="badge ok">Adequate</span>
+          <dl class="kv" id="kv"></dl>
+          <p class="gov" id="gov"></p>
+        </div>
+      </section>
+
+      <section class="card drawing">
+        <h2 class="sec">Elevation</h2>
+        <div class="svgbox" id="sketch"></div>
+        <div class="legend">
+          <span><i style="background:var(--member)"></i>Supporting member (column or girder)</span>
+          <span><i style="background:var(--member2)"></i>Supported member (beam)</span>
+          <span><i style="background:var(--plate)"></i>Connection plates</span>
+          <span><i style="background:transparent;border-color:var(--accent);border-style:dashed"></i>Fillet welds</span>
+        </div>
+      </section>
+
+      <section class="card bars" id="bars"></section>
+
+      <section class="sheet">
+        <h2 class="sec">Calculation sheet</h2>
+        <div id="sheet" class="sheet"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>Method: limit states design to CSA S16-19. Bolt groups use the elastic method, which is conservative compared with the instantaneous centre tables in the CISC Handbook. Weld groups use an elastic line analysis with the directional strength increase of Cl. 13.13.2.2. Flange force in moment connections is M<sub>f</sub> divided by the distance between flange plate centroids.</p>
+    <p>Moment and brace connections are currently available at W column flanges only. Not yet covered: local web buckling at copes, column panel zone shear, HSS column moment connections, beam flexural capacity with flange holes, stiffener design, and seismic (Clause 27) requirements.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // ---------- Data ----------
+  // W shapes: d, bf (b), tf (t), tw (w) in mm. Values for common CISC sizes; verify against the Handbook.
+  const W = {
+    "W200x46": [203, 203, 11.0, 7.2], "W200x59": [210, 205, 14.2, 9.1],
+    "W250x49": [247, 202, 11.0, 7.4], "W250x67": [257, 204, 15.7, 8.9], "W250x89": [260, 256, 17.3, 10.7],
+    "W310x39": [310, 165, 9.7, 5.8], "W310x60": [303, 203, 13.1, 7.5], "W310x97": [308, 305, 15.4, 9.9],
+    "W360x33": [349, 127, 8.5, 5.8], "W360x39": [353, 128, 10.7, 6.5], "W360x51": [355, 171, 11.6, 7.2],
+    "W360x79": [354, 205, 16.8, 9.4], "W360x101": [357, 255, 18.3, 10.5], "W360x122": [363, 257, 21.7, 13.0],
+    "W410x46": [403, 140, 11.2, 7.0], "W410x54": [403, 177, 10.9, 7.5], "W410x67": [410, 179, 14.4, 8.8],
+    "W460x52": [450, 152, 10.8, 7.6], "W460x68": [459, 154, 15.4, 9.1], "W460x74": [457, 190, 14.5, 9.0], "W460x97": [466, 193, 19.0, 11.4],
+    "W530x66": [525, 165, 11.4, 8.9], "W530x82": [528, 209, 13.3, 9.5], "W530x101": [537, 210, 17.4, 10.9],
+    "W610x101": [603, 228, 14.9, 10.5], "W610x125": [612, 229, 19.6, 11.9],
+  };
+  // Square HSS: B, t (design wall thickness) in mm. Verify against the Handbook.
+  const HSS = {
+    "HSS152x152x6.4": [152, 6.4], "HSS152x152x9.5": [152, 9.5], "HSS178x178x9.5": [178, 9.5],
+    "HSS203x203x6.4": [203, 6.4], "HSS203x203x9.5": [203, 9.5], "HSS203x203x12.7": [203, 12.7],
+    "HSS254x254x9.5": [254, 9.5], "HSS254x254x12.7": [254, 12.7], "HSS305x305x9.5": [305, 9.5], "HSS305x305x12.7": [305, 12.7],
+  };
+  // Angles: [leg on beam web, outstanding leg, t] in mm. LLO = long leg outstanding.
+  const ANG = {
+    "L76x76x7.9": [76, 76, 7.9], "L89x89x7.9": [89, 89, 7.9], "L89x89x9.5": [89, 89, 9.5],
+    "L102x102x7.9": [102, 102, 7.9], "L102x102x9.5": [102, 102, 9.5],
+    "L102x89x9.5 LLO": [89, 102, 9.5], "L127x89x9.5 LLO": [89, 127, 9.5],
+  };
+  const BOLTS = {
+    "3/4": { d: 19.05, Ab: 285, hole: 20.6, edge: { sheared: 32, cut: 25 }, imp: true },
+    "7/8": { d: 22.23, Ab: 388, hole: 23.8, edge: { sheared: 38, cut: 28 }, imp: true },
+    "1":   { d: 25.4,  Ab: 507, hole: 27.0, edge: { sheared: 44, cut: 32 }, imp: true },
+    "M20": { d: 20, Ab: 314, hole: 22, edge: { sheared: 34, cut: 26 }, imp: false },
+    "M22": { d: 22, Ab: 380, hole: 24, edge: { sheared: 38, cut: 28 }, imp: false },
+    "M24": { d: 24, Ab: 452, hole: 27, edge: { sheared: 42, cut: 30 }, imp: false },
+  };
+  const BOLT_FU = { A325: { imp: 825, met: 830 }, A490: { imp: 1035, met: 1040 } };
+  const STEEL = {
+    "345WM": { name: "CSA G40.21 345WM", Fy: 345, Fu: 450 }, "350W": { name: "CSA G40.21 350W", Fy: 350, Fu: 450 },
+    "300W": { name: "CSA G40.21 300W", Fy: 300, Fu: 450 }, "A992": { name: "ASTM A992", Fy: 345, Fu: 450 },
+    "A572": { name: "ASTM A572 Gr 50", Fy: 345, Fu: 450 }, "A36": { name: "ASTM A36", Fy: 250, Fu: 400 },
+    "350WC": { name: "CSA G40.21 350W Cl. C", Fy: 350, Fu: 450 }, "A500C": { name: "ASTM A500 Gr C", Fy: 345, Fu: 427 },
+  };
+  const PHI = { s: 0.90, u: 0.75, b: 0.80, br: 0.80, w: 0.67, bi: 0.80 };
+  const E = 200000;
+
+  const $ = id => document.getElementById(id);
+  const f = (x, dp = 1) => Number.isFinite(x) ? x.toLocaleString("en-CA", { minimumFractionDigits: dp, maximumFractionDigits: dp }) : "–";
+  const kN = N => N / 1000;
+  const hss = k => { const [B, t] = HSS[k]; return { name: k.replace(/x/g, "×"), B, t, d: B, b: B, w: t, hss: true }; };
+  const sec = k => { const [d, b, t, w] = W[k]; return { name: k.replace("x", "×"), d, b, t, w }; };
+
+  // populate selects
+  const opts = (keys, label = k => k) => keys.map(k => `<option value="${k}">${label(k)}</option>`).join("");
+  const wName = k => k.replace("x", "×"), hName = k => k.replace(/x/g, "×");
+  const SUP_DEFAULT = { flange: "W310x97", web: "W310x97", hss: "HSS254x254x12.7", girder: "W610x101" };
+  const chosen = { ...SUP_DEFAULT };
+  let lastKind = null;
+  function fillSupport() {
+    const face = $("face").value, kind = face === "hss" ? "hss" : "w";
+    if (kind !== lastKind) {
+      $("col").innerHTML = kind === "hss" ? opts(Object.keys(HSS), hName) : opts(Object.keys(W), wName);
+      $("cst").innerHTML = kind === "hss" ? opts(["350WC", "A500C"], k => STEEL[k].name) : opts(["345WM", "350W", "A992"], k => STEEL[k].name);
+      $("cst").value = kind === "hss" ? "350WC" : "345WM";
+      lastKind = kind;
+    }
+    $("col").value = chosen[face];
+    $("colLbl").textContent = face === "girder" ? "Girder" : "Column";
+  }
+  $("face").addEventListener("input", fillSupport);
+  $("col").addEventListener("input", () => { chosen[$("face").value] = $("col").value; });
+  fillSupport();
+  $("brc").innerHTML = opts(Object.keys(HSS), hName); $("brc").value = "HSS152x152x9.5";
+  $("brst").innerHTML = opts(["350WC", "A500C"], k => STEEL[k].name);
+  $("ang").innerHTML = opts(Object.keys(ANG), hName); $("ang").value = "L89x89x9.5";
+  $("bm").innerHTML = opts(Object.keys(W), wName); $("bm").value = "W410x54";
+  document.querySelectorAll(".steel-w").forEach(el => { el.innerHTML = opts(["345WM", "350W", "A992"], k => STEEL[k].name); el.value = "345WM"; });
+  document.querySelectorAll(".steel-p").forEach(el => { el.innerHTML = opts(["350W", "300W", "A572", "A36"], k => STEEL[k].name); el.value = "350W"; });
+
+  let TYPE = "shear";
+
+  function read() {
+    const v = id => parseFloat($(id).value);
+    return {
+      type: TYPE, Vf: v("Vf"), Mf: v("Mf"), col: $("face").value === "hss" ? hss($("col").value) : sec($("col").value), cst: STEEL[$("cst").value], face: $("face").value,
+      bm: sec($("bm").value), bst: STEEL[$("bst").value], bolt: $("bolt").value, grade: $("grade").value, thr: $("thr").checked,
+      edge: $("edge").value, n: Math.max(1, Math.round(v("n"))), s: v("s"), tp: v("tp"), pst: STEEL[$("pst").value],
+      lev: v("lev"), leh: v("leh"), a: v("a"), D: v("D"), Xu: v("Xu"), gap: v("gap"), ecc: $("ecc").value,
+      Tf: v("Tf"), Cf: v("Cf"), brc: hss($("brc").value), brst: STEEL[$("brst").value], th: v("ang_b"), Lwb: v("Lwb"), Dbr: v("Dbr"), tg: v("tg"), gst: STEEL[$("gst").value], Lgb: v("Lgb"), Lgc: v("Lgc"), Lavg: v("Lavg"), Dge: v("Dge"),
+      ang: $("ang").value, ast: STEEL[$("ast").value], att: $("att").value, na: Math.max(2, Math.round(v("na"))), sa: v("sa"), leva: v("leva"), g1: v("g1"), g2: v("g2"), Da: v("Da"),
+      tep: v("tep"), bep: v("bep"), gep: v("gep"), pf: v("pf"), de: v("de"), epst: STEEL[$("epst").value], Dfl: v("Dfl"), Dwe: v("Dwe"),
+      tfp: v("tfp"), bfp: v("bfp"), nr: Math.max(1, Math.round(v("nr"))), sf: v("sf"), g: v("g"), lep: v("lep"), L1: v("L1"), Dfp: v("Dfp"),
+    };
+  }
+
+  // shared bolt numbers
+  function boltProps(I) {
+    const B = BOLTS[I.bolt];
+    const Fub = BOLT_FU[I.grade][B.imp ? "imp" : "met"];
+    const VrFull = 0.60 * PHI.b * 1 * B.Ab * Fub;
+    const Vr = I.thr ? 0.70 * VrFull : VrFull;
+    return { ...B, Fub, VrFull, Vr, dn: B.hole + 2 };
+  }
+  const bearing = (t, d, Fu) => 3 * PHI.br * t * d * Fu;
+  const boltShearLines = (B, I) => [
+    `Bolt shear, one plane: V_r = 0.60 φ_b m A_b F_u = 0.60 × ${PHI.b} × 1 × ${B.Ab} × ${B.Fub} = ${f(kN(B.VrFull))} kN`,
+    I.thr ? `Threads intercepted: V_r = 0.70 × ${f(kN(B.VrFull))} = ${f(kN(B.Vr))} kN per bolt` : `Threads excluded: V_r = ${f(kN(B.Vr))} kN per bolt`,
+  ];
+
+  // ---------- Shear tab ----------
+  // where connection material can sit on the beam web (y from beam mid-depth, down positive)
+  function webZone(I) {
+    const bm = I.bm, col = I.col, isG = I.face === "girder";
+    const c5 = x => Math.ceil(x / 5) * 5;
+    let zTop = -bm.d / 2 + bm.t + 15, zBot = bm.d / 2 - bm.t - 15;
+    let cope = null;
+    if (isG) {
+      const dc = c5(col.t + 20), c = c5((col.b - col.w) / 2 - I.gap + 15);
+      const clash = bm.d > col.d - col.t - 10;
+      const dcb = clash ? c5(bm.d - (col.d - col.t) + 20) : 0;
+      cope = { dc, c, dcb };
+      zTop = Math.max(-bm.d / 2 + dc + 10, -bm.d / 2 + col.t + 10);
+      zBot = Math.min(dcb ? bm.d / 2 - dcb - 10 : zBot, -bm.d / 2 + col.d - col.t - 10);
+    }
+    const cy = (zTop + zBot) / 2, room = zBot - zTop;
+    return { cope, cy, room };
+  }
+
+  // coped beam checks for beam-to-girder connections with one vertical line of bolts in the web
+  function copedBeam(I, B, cope, cy, h, leEnd, Vf, n, s, lev) {
+    const bm = I.bm, Wb = I.bst, dn = B.dn, minEdge = B.edge[I.edge];
+    const out = [];
+    const GC = "Coped beam", { dc, c, dcb } = cope;
+    const leTop = (cy - h / 2 + lev) - (-bm.d / 2 + dc);
+    const okG = dc <= bm.d / 2 && (!dcb || dcb <= 0.2 * bm.d) && c <= 2 * bm.d && leTop >= minEdge;
+    out.push({ g: GC, title: "Cope geometry", clause: "Detailing; cope sized to clear girder flange", kind: "detail", pass: okG, lines: [
+      `Top cope depth d_c = girder t + 20, rounded = ${dc} mm ≤ d/2 = ${f(bm.d / 2,0)}   ${dc <= bm.d / 2 ? "OK" : "NG"}`,
+      `Cope length c = (b_g − w_g)/2 − setback + 15, rounded = ${c} mm ≤ 2d   ${c <= 2 * bm.d ? "OK" : "NG"}`,
+      dcb ? `Bottom cope needed: beam deeper than girder flange clearance, d_cb = ${dcb} mm (≤ 0.2d preferred)   ${dcb <= 0.2 * bm.d ? "OK" : "Review"}` : `No bottom cope needed`,
+      `Cope edge to top bolt = ${f(leTop,0)} mm ≥ ${minEdge}   ${leTop >= minEdge ? "OK" : "NG"}`,
+    ]});
+    const Agv = (leTop + (n - 1) * s) * bm.w, An = (leEnd - dn / 2) * bm.w;
+    const TrB = PHI.u * (0.6 * An * Wb.Fu + 0.6 * Agv * (Wb.Fy + Wb.Fu) / 2);
+    out.push({ g: GC, title: "Beam web block shear", clause: "Cl. 13.11 (U_t = 0.6, one line of bolts)", demand: Vf, cap: TrB, lines: [
+      `A_gv = (cope edge to top bolt + (n − 1)s) w = (${f(leTop,0)} + ${(n - 1) * s}) × ${bm.w} = ${f(Agv,0)} mm²`,
+      `A_n = (bolt line to beam end − d_net/2) w = (${f(leEnd,0)} − ${f(dn / 2,1)}) × ${bm.w} = ${f(An,0)} mm²`,
+      { t: "res", s: `T_r = φ_u [U_t A_n F_u + 0.6 A_gv (F_y + F_u)/2] = ${f(kN(TrB))} kN` },
+    ]});
+    const hw = bm.d - dc - dcb;
+    const Vrw = PHI.s * 0.66 * Wb.Fy * bm.w * hw;
+    out.push({ g: GC, title: "Reduced web shear yielding", clause: "Cl. 13.4.1.1", demand: Vf, cap: Vrw, lines: [
+      { t: "res", s: `V_r = φ 0.66 F_y w (d − d_c − d_cb) = ${PHI.s} × 0.66 × ${Wb.Fy} × ${bm.w} × ${f(hw,0)} = ${f(kN(Vrw))} kN` },
+    ]});
+    let S, Sdesc;
+    if (dcb) { S = bm.w * hw * hw / 6; Sdesc = `Rectangle: S = w h²/6, h = ${f(hw,0)} mm`; }
+    else {
+      const hwt = bm.d - dc - bm.t, A1 = bm.b * bm.t, A2 = bm.w * hwt;
+      const yb = (A1 * bm.t / 2 + A2 * (bm.t + hwt / 2)) / (A1 + A2);
+      const Ix = bm.b * bm.t ** 3 / 12 + A1 * (yb - bm.t / 2) ** 2 + bm.w * hwt ** 3 / 12 + A2 * (bm.t + hwt / 2 - yb) ** 2;
+      S = Ix / Math.max(yb, bm.t + hwt - yb);
+      Sdesc = `Tee (web ${f(hwt,0)} × ${bm.w} + flange ${bm.b} × ${bm.t}): ȳ = ${f(yb,1)} mm from bottom, I = ${f(Ix / 1e6,2)} × 10⁶ mm⁴`;
+    }
+    const e = c + I.gap, Mc = Vf * e, Mrc = PHI.s * S * Wb.Fy;
+    out.push({ g: GC, title: "Flexure at the cope", clause: "Cl. 13.5 elastic; local web buckling at cope not yet checked", demand: Mc, cap: Mrc, moment: true, lines: [
+      `e = c + setback = ${f(e,0)} mm;  M = V_f e = ${f(Mc / 1e6,2)} kN·m`,
+      Sdesc,
+      { t: "res", s: `M_r = φ S_net F_y = ${PHI.s} × ${f(S / 1e3,1)}e3 × ${Wb.Fy} = ${f(Mrc / 1e6,2)} kN·m` },
+    ]});
+    return out;
+  }
+
+  function shearTab(I, B) {
+    const P = I.pst, Wb = I.bst, bm = I.bm, col = I.col;
+    const d = B.d, dn = B.dn, n = I.n;
+    const h = 2 * I.lev + (n - 1) * I.s;
+    const Vf = I.Vf * 1000;
+    const G = "Shear tab";
+    const out = [];
+    const supT = I.face === "flange" || I.face === "hss" ? col.t : col.w, supFu = I.cst.Fu;
+    const isG = I.face === "girder", isW = I.face === "web";
+    const c5 = x => Math.ceil(x / 5) * 5;
+
+    const { cope, cy, room } = webZone(I);
+
+    const minPitch = 2.7 * d, minEdge = B.edge[I.edge], maxEdge = Math.min(12 * I.tp, 150);
+    const leEnd = I.a - I.gap;
+    const fitsWeb = !isW || bm.b <= col.d - 2 * col.t - 10;
+    const clearFlange = !isW || I.a + I.gap >= (col.b - col.w) / 2 + 15;
+    const ok1 = I.s >= minPitch && I.lev >= minEdge && I.leh >= minEdge && Math.max(I.lev, I.leh) <= maxEdge && h <= room && leEnd >= minEdge && fitsWeb && clearFlange;
+    out.push({ g: G, title: "Bolt spacing, edge distances and fit", clause: "Cl. 22.3.1, 22.3.2 (Table 6), 22.3.4", kind: "detail", pass: ok1, lines: [
+      `Pitch s = ${f(I.s,0)} mm ${I.s >= minPitch ? "≥" : "<"} 2.7d = ${f(minPitch)} mm   ${I.s >= minPitch ? "OK" : "NG"}`,
+      `Min edge (${I.edge === "sheared" ? "sheared" : "gas cut / rolled"}) = ${minEdge} mm;  l_ev = ${f(I.lev,0)}, l_eh = ${f(I.leh,0)}   ${I.lev >= minEdge && I.leh >= minEdge ? "OK" : "NG"}`,
+      `Max edge = min(12 t_p, 150) = ${f(maxEdge,0)} mm   ${Math.max(I.lev, I.leh) <= maxEdge ? "OK" : "NG"}`,
+      `Beam web end distance = a − setback = ${f(leEnd,0)} mm ≥ ${minEdge}   ${leEnd >= minEdge ? "OK" : "NG"}`,
+      `Tab depth h = 2 l_ev + (n − 1)s = ${f(h,0)} mm ${h <= room ? "≤" : ">"} available web depth ${f(room,0)} mm${isG ? " (below cope, between girder flanges)" : ""}   ${h <= room ? "OK" : "NG"}`,
+      ...(isW ? [`Beam flange b = ${f(bm.b,0)} mm fits between column flanges, clear ${f(col.d - 2 * col.t,0)} mm − 10   ${fitsWeb ? "OK" : "NG"}`] : []),
+      ...(isW ? [`Bolts clear column flange tips: a + setback = ${f(I.a + I.gap,0)} ≥ (b − w)/2 + 15 = ${f((col.b - col.w) / 2 + 15,0)} mm   ${clearFlange ? "OK" : "NG"}`] : []),
+    ]});
+
+    const ductT = d / 2 + 2;
+    out.push({ g: G, title: "Tab thickness for rotation", clause: "Detailing guidance; verify against CISC Handbook shear tab method", kind: "detail", pass: I.tp <= ductT, warnOnly: true, lines: [
+      { t: "txt", s: "A thin tab lets the connection rotate by bearing deformation at the holes instead of bolt fracture." },
+      `t_p = ${f(I.tp,0)} mm  ≤  d/2 + 2 = ${f(ductT)} mm   ${I.tp <= ductT ? "OK" : "Review"}`,
+    ]});
+
+    const Brp = bearing(I.tp, d, P.Fu), Brw = bearing(bm.w, d, Wb.Fu);
+    const Rb = Math.min(B.Vr, Brp, Brw);
+    const ys = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * I.s);
+    const sumY2 = ys.reduce((a, y) => a + y * y, 0), ymax = (n - 1) / 2 * I.s;
+    const Rv = Vf / n, Rh = sumY2 > 0 ? Vf * I.a * ymax / sumY2 : 0, Rmax = Math.hypot(Rv, Rh);
+    const C = Rmax > 0 ? Vf / Rmax : n;
+    out.push({ g: G, title: "Bolt group, eccentric shear", clause: "Cl. 13.12.1.2; elastic method", demand: Vf, cap: C * Rb, lines: [
+      ...boltShearLines(B, I),
+      `Bearing: plate 3φ_br t d F_u = ${f(kN(Brp))} kN;  beam web (w = ${bm.w}) = ${f(kN(Brw))} kN per bolt`,
+      `Governing per bolt = ${f(kN(Rb))} kN`,
+      `e = a = ${f(I.a,0)} mm;  Σy² = ${f(sumY2,0)} mm²;  y_max = ${f(ymax,1)} mm`,
+      `R_v = V_f/n = ${f(kN(Rv))} kN;  R_h = V_f e y_max / Σy² = ${f(kN(Rh))} kN;  R_max = ${f(kN(Rmax))} kN`,
+      { t: "res", s: `C = V_f / R_max = ${f(C,2)};  V_r = C × ${f(kN(Rb))} = ${f(kN(C * Rb))} kN` },
+    ]});
+
+    const Ag = h * I.tp, Vry = PHI.s * 0.66 * P.Fy * Ag;
+    out.push({ g: G, title: "Tab shear yielding", clause: "Cl. 13.4.1.1 (F_s = 0.66 F_y)", demand: Vf, cap: Vry, lines: [
+      { t: "res", s: `V_r = φ 0.66 F_y h t_p = ${PHI.s} × 0.66 × ${P.Fy} × ${f(h,0)} × ${f(I.tp,1)} = ${f(kN(Vry))} kN` },
+    ]});
+
+    const Agv = (I.lev + (n - 1) * I.s) * I.tp, Ant = (I.leh - dn / 2) * I.tp;
+    const Tr = PHI.u * (0.6 * Ant * P.Fu + 0.6 * Agv * (P.Fy + P.Fu) / 2);
+    out.push({ g: G, title: "Tab block shear", clause: "Cl. 13.11", demand: Vf, cap: Tr, lines: [
+      { t: "txt", s: "Shear plane down the bolt line from the top edge; tension plane from the bottom bolt to the free edge." },
+      `A_gv = ${f(Agv,0)} mm²;  A_n = (l_eh − d_net/2) t_p = ${f(Ant,0)} mm² (d_net = d_h + 2 = ${f(dn,1)});  U_t = 0.6`,
+      { t: "res", s: `T_r = φ_u [U_t A_n F_u + 0.6 A_gv (F_y + F_u)/2] = ${f(kN(Tr))} kN` },
+    ]});
+
+    const Mf = Vf * I.a, Zg = I.tp * h * h / 4;
+    const Zn = Zg - dn * I.tp * ys.reduce((a, y) => a + Math.abs(y), 0);
+    const Mr = Math.min(PHI.s * Zg * P.Fy, PHI.u * Zn * P.Fu);
+    out.push({ g: G, title: "Tab flexure at the bolt line", clause: "Cl. 13.5 with net-section rupture", demand: Mf, cap: Mr, moment: true, lines: [
+      `M = V_f a = ${f(Mf / 1e6, 2)} kN·m`,
+      `Gross: φ Z F_y = ${PHI.s} × ${f(Zg / 1e3,1)}e3 × ${P.Fy} = ${f(PHI.s * Zg * P.Fy / 1e6, 2)} kN·m`,
+      `Net: φ_u Z_net F_u = ${PHI.u} × ${f(Zn / 1e3,1)}e3 × ${P.Fu} = ${f(PHI.u * Zn * P.Fu / 1e6, 2)} kN·m`,
+      { t: "res", s: `M_r = ${f(Mr / 1e6, 2)} kN·m` },
+    ]});
+
+    const L = h, Mw = I.ecc === "a" ? Vf * I.a : 0;
+    const fv = Vf / (2 * L), fm = Mw * (L / 2) / (2 * L ** 3 / 12), fr = Math.hypot(fv, fm);
+    const th = Math.atan2(fm, fv), k = 1 + 0.5 * Math.pow(Math.sin(th), 1.5);
+    const vw = 0.67 * PHI.w * 0.707 * I.D * I.Xu * k;
+    const vbase = 0.67 * PHI.w * I.D * Math.min(P.Fu, supFu);
+    const vr = Math.min(vw, vbase);
+    out.push({ g: G, title: `Tab welds to ${({ flange: "column flange", web: "column web", hss: "HSS wall", girder: "girder web" })[I.face]}`, clause: "Cl. 13.13.2.2", demand: fr, cap: vr, perLen: true, lines: [
+      `Two fillets, L = ${f(L,0)} mm, D = ${f(I.D,0)} mm;  f_v = V_f/2L = ${f(fv,1)} N/mm;  f_m = ${f(fm,1)} N/mm`,
+      `f_r = ${f(fr,1)} N/mm at θ = ${f(th * 180 / Math.PI,1)}°`,
+      `Weld metal: 0.67 φ_w (0.707D) X_u (1 + 0.5 sin^1.5 θ) = ${f(vw,1)} N/mm`,
+      `Base metal: 0.67 φ_w D F_u,min = ${f(vbase,1)} N/mm`,
+      { t: "res", s: `v_r = ${f(vr,1)} N/mm` },
+    ]});
+
+    const need = PHI.s * P.Fy * I.tp, have = 2 * 0.67 * PHI.w * 0.707 * I.D * I.Xu * 1.5;
+    const supTear = 0.67 * PHI.w * supT * supFu; // support element shear rupture per mm, one face
+    out.push({ g: G, title: "Weld develops tab; support thickness", clause: "Detailing guidance", kind: "detail", pass: have >= need && supTear * 2 >= have * 0.5, warnOnly: true, lines: [
+      `Tab yield φ F_y t_p = ${f(need,0)} N/mm vs two transverse welds ${f(have,0)} N/mm   ${have >= need ? "OK" : "Review"}`,
+      `D_min ≈ ${f(need / (2 * 0.67 * PHI.w * 0.707 * I.Xu * 1.5),1)} mm. Support ${I.face} thickness ${f(supT,1)} mm`,
+    ]});
+    if (isG) out.push(...copedBeam(I, B, cope, cy, h, leEnd, Vf, n, I.s, I.lev));
+
+    if (I.face === "hss") {
+      const GH = "HSS column wall", lim = 670 / Math.sqrt(I.cst.Fy), bt = (col.B - 4 * col.t) / col.t;
+      out.push({ g: GH, title: "Wall slenderness", clause: "Cl. 11.3, Table 1 class 3 limit (guidance)", kind: "detail", pass: bt <= lim, warnOnly: true, lines: [
+        `(B − 4t)/t = (${col.B} − 4 × ${col.t}) / ${col.t} = ${f(bt,1)} ≤ 670/√F_y = ${f(lim,1)}   ${bt <= lim ? "OK" : "Review: wall may deform locally"}`,
+      ]});
+      out.push({ g: GH, title: "Wall punching under the tab", clause: "Rational check: t_p F_y,p ≤ t F_u (no explicit S16 clause)", demand: I.tp * P.Fy, cap: col.t * I.cst.Fu, lines: [
+        { t: "txt", s: "Keeps the HSS wall from tearing before the tab yields." },
+        { t: "res", s: `t_p F_y,p = ${I.tp} × ${P.Fy} = ${f(I.tp * P.Fy,0)} N/mm  vs  t F_u = ${col.t} × ${I.cst.Fu} = ${f(col.t * I.cst.Fu,0)} N/mm` },
+      ]});
+    }
+    return { checks: out, h, ys, cy, cope };
+  }
+
+  // ---------- Double angle ----------
+  function doubleAngle(I, B) {
+    const G = "Double angles", Gs = "Support";
+    const [L1, L2, ta] = ANG[I.ang];
+    const P = I.ast, Wb = I.bst, bm = I.bm, col = I.col, C = I.cst;
+    const d = B.d, dn = B.dn, n = I.na, s = I.sa, lev = I.leva;
+    const h = 2 * lev + (n - 1) * s;
+    const Vf = I.Vf * 1000;
+    const bolted = I.att === "bolted";
+    const isG = I.face === "girder", isW = I.face === "web", isH = I.face === "hss";
+    const supT = I.face === "flange" || isH ? col.t : col.w;
+    const { cope, cy, room } = webZone(I);
+    const out = [];
+
+    const minEdge = B.edge[I.edge], toeEdge = B.edge.cut;
+    const leEnd = I.g1 - I.gap, toe1 = L1 - I.g1, toe2 = L2 - I.g2;
+    const span = 2 * L2 + bm.w;
+    const avail = I.face === "flange" ? col.b : isH ? col.B - 2 * col.t : col.d - 2 * col.t - 30;
+    const okL = s >= 2.7 * d && lev >= minEdge && toe1 >= toeEdge && (!bolted || toe2 >= toeEdge) && leEnd >= minEdge && h <= room && span <= avail
+      && (!isW || bm.b <= col.d - 2 * col.t - 10) && !(isH && bolted);
+    out.push({ g: G, title: "Bolt layout and fit", clause: "Cl. 22.3.1, 22.3.2 (Table 6)", kind: "detail", pass: okL, lines: [
+      `Pitch s = ${s} ≥ 2.7d = ${f(2.7 * d)} mm   ${s >= 2.7 * d ? "OK" : "NG"}`,
+      `Top/bottom edge ${lev} ≥ ${minEdge} mm   ${lev >= minEdge ? "OK" : "NG"}`,
+      `Beam leg: bolt to toe L₁ − g₁ = ${f(toe1,0)} ≥ ${toeEdge} (rolled);  bolt to beam end g₁ − setback = ${f(leEnd,0)} ≥ ${minEdge}   ${toe1 >= toeEdge && leEnd >= minEdge ? "OK" : "NG"}`,
+      ...(bolted ? [`Support leg: bolt to toe L₂ − g₂ = ${f(toe2,0)} ≥ ${toeEdge}   ${toe2 >= toeEdge ? "OK" : "NG"}`] : []),
+      `Angle length h = 2 × ${lev} + ${n - 1} × ${s} = ${f(h,0)} mm ≤ available web depth ${f(room,0)} mm   ${h <= room ? "OK" : "NG"}`,
+      `Width across outstanding legs 2L₂ + w = ${f(span,0)} ≤ ${f(avail,0)} mm available on the support   ${span <= avail ? "OK" : "NG"}`,
+      ...(isW ? [`Beam flange b = ${bm.b} fits between column flanges   ${bm.b <= col.d - 2 * col.t - 10 ? "OK" : "NG"}`] : []),
+      ...(isH && bolted ? ["Bolting to an HSS wall needs blind bolts or through-bolts. Switch to welded.   NG"] : []),
+    ]});
+    out.push({ g: G, title: "Angle thickness for rotation", clause: "Detailing guidance; thin outstanding legs let the end rotate", kind: "detail", pass: ta <= 16 && L2 >= 75, warnOnly: true, lines: [
+      `t = ${ta} mm ≤ 16 mm and outstanding leg ${L2} ≥ 75 mm   ${ta <= 16 && L2 >= 75 ? "OK" : "Review"}`,
+    ]});
+
+    const Vr2 = 2 * B.Vr, Brw = bearing(bm.w, d, Wb.Fu), Bra = 2 * bearing(ta, d, P.Fu);
+    const Rb = Math.min(Vr2, Brw, Bra);
+    out.push({ g: G, title: "Bolts through beam web (double shear)", clause: "Cl. 13.12.1.2; small eccentricity neglected (verify for long legs)", demand: Vf, cap: n * Rb, lines: [
+      ...boltShearLines(B, I),
+      `Two shear planes: 2 × ${f(kN(B.Vr))} = ${f(kN(Vr2))} kN per bolt`,
+      `Bearing: beam web (w = ${bm.w}) ${f(kN(Brw))} kN;  two angles ${f(kN(Bra))} kN per bolt`,
+      { t: "res", s: `V_r = n × min = ${n} × ${f(kN(Rb))} = ${f(kN(n * Rb))} kN` },
+    ]});
+
+    const Vy = 2 * PHI.s * 0.66 * P.Fy * h * ta;
+    out.push({ g: G, title: "Angle shear yielding", clause: "Cl. 13.4.1.1", demand: Vf, cap: Vy, lines: [
+      { t: "res", s: `V_r = 2 × φ 0.66 F_y h t = 2 × ${PHI.s} × 0.66 × ${P.Fy} × ${f(h,0)} × ${ta} = ${f(kN(Vy))} kN` },
+    ]});
+
+    const Agv = (lev + (n - 1) * s) * ta;
+    const bs = toe => 2 * PHI.u * (0.6 * (toe - dn / 2) * ta * P.Fu + 0.6 * Agv * (P.Fy + P.Fu) / 2);
+    const bs1 = bs(toe1), bs2 = bolted ? bs(toe2) : Infinity;
+    out.push({ g: G, title: "Angle block shear", clause: "Cl. 13.11 (U_t = 0.6, one line of bolts)", demand: Vf, cap: Math.min(bs1, bs2), lines: [
+      `Per angle A_gv = (${lev} + ${(n - 1) * s}) × ${ta} = ${f(Agv,0)} mm²`,
+      `Beam leg: A_n = (L₁ − g₁ − d_net/2) t = ${f((toe1 - dn / 2) * ta,0)} mm²  →  two angles T_r = ${f(kN(bs1))} kN`,
+      ...(bolted ? [`Support leg: A_n = (L₂ − g₂ − d_net/2) t = ${f((toe2 - dn / 2) * ta,0)} mm²  →  two angles T_r = ${f(kN(bs2))} kN`] : []),
+      { t: "res", s: `T_r = ${f(kN(Math.min(bs1, bs2)))} kN` },
+    ]});
+
+    if (bolted) {
+      const Ra = Math.min(B.Vr, bearing(ta, d, P.Fu));
+      const shared = isW || isG; // bolts on each side share holes through a web
+      const Brs = bearing(supT, d, C.Fu);
+      const capA = 2 * n * Ra, capS = (shared ? n : 2 * n) * Brs;
+      out.push({ g: Gs, title: "Bolts to support", clause: "Cl. 13.12.1.2", demand: Vf, cap: Math.min(capA, capS), lines: [
+        `${2 * n} bolts in single shear: min(V_r ${f(kN(B.Vr))}, angle bearing ${f(kN(bearing(ta, d, P.Fu)))}) = ${f(kN(Ra))} kN each → ${f(kN(capA))} kN`,
+        shared ? `Support web bearing (t = ${supT}): bolts from both sides share ${n} holes → ${n} × ${f(kN(Brs))} = ${f(kN(capS))} kN`
+               : `Column flange bearing (t = ${supT}): ${2 * n} × ${f(kN(Brs))} = ${f(kN(capS))} kN`,
+        { t: "res", s: `V_r = ${f(kN(Math.min(capA, capS)))} kN` },
+      ]});
+    } else {
+      const e = L2, Lw = h;
+      const fr = Vf / (2 * Lw * Lw) * Math.sqrt(Lw * Lw + 20.25 * e * e);
+      const vw = 0.67 * PHI.w * 0.707 * I.Da * I.Xu;
+      const vbase = 0.67 * PHI.w * I.Da * Math.min(P.Fu, C.Fu);
+      const vsup = (isW || isG ? 0.5 : 1) * 0.67 * PHI.w * supT * C.Fu;
+      const vr = Math.min(vw, vbase, vsup);
+      out.push({ g: Gs, title: "Welds of outstanding legs to support", clause: "Cl. 13.13.2.2; elastic method, bearing at bottom of angles", demand: fr, cap: vr, perLen: true, lines: [
+        `One fillet along each toe, L = ${f(Lw,0)} mm, e = outstanding leg = ${e} mm (returns ignored)`,
+        `f_r = V_f / (2L²) × √(L² + 20.25 e²) = ${f(fr,1)} N/mm`,
+        `Weld metal (θ = 0°, conservative): 0.67 φ_w (0.707D) X_u = ${f(vw,1)} N/mm`,
+        `Base metal: 0.67 φ_w D F_u,min = ${f(vbase,1)} N/mm`,
+        `Support ${isW || isG ? "web shared by welds on both faces" : "element"}: ${isW || isG ? "½ × " : ""}0.67 φ_w t F_u = ${f(vsup,1)} N/mm`,
+        { t: "res", s: `v_r = ${f(vr,1)} N/mm` },
+      ]});
+    }
+
+    if (isG) out.push(...copedBeam(I, B, cope, cy, h, leEnd, Vf, n, s, lev));
+    if (isH) {
+      const lim = 670 / Math.sqrt(C.Fy), bt = (col.B - 4 * col.t) / col.t;
+      out.push({ g: "HSS column wall", title: "Wall slenderness", clause: "Cl. 11.3, Table 1 class 3 limit (guidance)", kind: "detail", pass: bt <= lim, warnOnly: true, lines: [
+        `(B − 4t)/t = ${f(bt,1)} ≤ 670/√F_y = ${f(lim,1)}   ${bt <= lim ? "OK" : "Review"}`,
+      ]});
+    }
+    const ys = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * s);
+    return { checks: out, h, ys, cy, cope };
+  }
+
+  // ---------- Brace gusset (slotted HSS, welded corner gusset) ----------
+  function braceGusset(I) {
+    const G1 = "Brace", G2 = "Gusset", G3 = "Gusset interfaces";
+    const br = I.brc, Pb = I.brst, Pg = I.gst, bm = I.bm, col = I.col, Bs = I.bst, Cs = I.cst;
+    const Tf = I.Tf * 1000, Cf = I.Cf * 1000, Pmax = Math.max(Tf, Cf);
+    const tg = I.tg, Lw = I.Lwb, Bw = br.B;
+    const out = [];
+
+    // brace
+    const Ag = 4 * br.t * (br.B - br.t);
+    out.push({ g: G1, title: "Brace gross section yield", clause: "Cl. 13.2(a)(i)", demand: Tf, cap: PHI.s * Ag * Pb.Fy, lines: [
+      `A_g = 4t(B − t) = 4 × ${br.t} × (${br.B} − ${br.t}) = ${f(Ag,0)} mm²`,
+      { t: "res", s: `T_r = φ A_g F_y = ${PHI.s} × ${f(Ag,0)} × ${Pb.Fy} = ${f(kN(PHI.s * Ag * Pb.Fy))} kN` },
+    ]});
+    const slot = tg + 3, An = Ag - 2 * slot * br.t;
+    const ratio = Lw / Bw, U = ratio >= 2 ? 1.0 : ratio >= 1.5 ? 0.87 : ratio >= 1 ? 0.75 : 0;
+    const Tru = PHI.u * U * An * Pb.Fu;
+    out.push({ g: G1, title: "Brace net section at the slot", clause: "Cl. 13.2(a)(iii) with shear lag of Cl. 12.3.3.3", demand: Tf, cap: Tru, lines: [
+      `Slot width = t_g + 3 = ${slot} mm through two walls: A_n = ${f(Ag,0)} − 2 × ${slot} × ${br.t} = ${f(An,0)} mm²`,
+      `Weld length / weld spacing L/w = ${Lw} / ${Bw} = ${f(ratio,2)}  →  U = ${U}${U === 0 ? " (L < w is not allowed)" : ""}`,
+      { t: "res", s: `T_r = φ_u U A_n F_u = ${PHI.u} × ${U} × ${f(An,0)} × ${Pb.Fu} = ${f(kN(Tru))} kN` },
+    ]});
+
+    const vw = 0.67 * PHI.w * 0.707 * I.Dbr * I.Xu;
+    const vHss = 0.67 * PHI.w * br.t * Pb.Fu;           // HSS wall along each weld
+    const vGus = 0.5 * 0.67 * PHI.w * tg * Pg.Fu;       // gusset shared by welds on both faces
+    const vr = Math.min(vw, vHss, vGus);
+    out.push({ g: G1, title: "Brace-to-gusset welds", clause: "Cl. 13.13.2.2 (θ = 0°, longitudinal)", demand: Pmax, cap: 4 * Lw * vr, lines: [
+      `Four fillets of L = ${Lw} mm, D = ${I.Dbr} mm`,
+      `Weld metal 0.67 φ_w (0.707D) X_u = ${f(vw,0)} N/mm;  HSS wall 0.67 φ_w t F_u = ${f(vHss,0)} N/mm;  gusset ½ × 0.67 φ_w t_g F_u = ${f(vGus,0)} N/mm`,
+      { t: "res", s: `V_r = 4 × ${Lw} × ${f(vr,0)} = ${f(kN(4 * Lw * vr))} kN` },
+    ]});
+
+    // gusset
+    const Ww = Bw + 2 * Lw * Math.tan(Math.PI / 6);
+    out.push({ g: G2, title: "Whitmore section yield (tension)", clause: "Cl. 13.2(a)(i) on Whitmore width", demand: Tf, cap: PHI.s * Ww * tg * Pg.Fy, lines: [
+      `W_w = B + 2 L tan 30° = ${Bw} + 2 × ${Lw} × 0.577 = ${f(Ww,0)} mm`,
+      { t: "res", s: `T_r = φ W_w t_g F_y = ${PHI.s} × ${f(Ww,0)} × ${tg} × ${Pg.Fy} = ${f(kN(PHI.s * Ww * tg * Pg.Fy))} kN` },
+    ]});
+    const r = tg / Math.sqrt(12), KL = 0.65 * I.Lavg, lam = KL / r * Math.sqrt(Pg.Fy / (Math.PI ** 2 * E));
+    const Cr = PHI.s * Ww * tg * Pg.Fy * Math.pow(1 + Math.pow(lam, 2 * 1.34), -1 / 1.34);
+    out.push({ g: G2, title: "Gusset buckling (compression)", clause: "Cl. 13.3.1 on Whitmore width, Thornton method, K = 0.65", demand: Cf, cap: Cr, lines: [
+      `KL/r = 0.65 × ${I.Lavg} / ${f(r,2)} = ${f(KL / r,1)};  λ = ${f(lam,3)}`,
+      { t: "res", s: `C_r = φ W_w t_g F_y (1 + λ^2n)^(−1/n) = ${f(kN(Cr))} kN` },
+    ]});
+    const Agv = 2 * Lw * tg, Ant = Bw * tg;
+    const bs = PHI.u * (1.0 * Ant * Pg.Fu + 0.6 * Agv * (Pg.Fy + Pg.Fu) / 2);
+    out.push({ g: G2, title: "Gusset block shear (tear-out)", clause: "Cl. 13.11 (U_t = 1.0)", demand: Tf, cap: bs, lines: [
+      `Shear along both weld lines A_gv = 2 × ${Lw} × ${tg} = ${f(Agv,0)} mm²;  tension across the end A_n = ${Bw} × ${tg} = ${f(Ant,0)} mm²`,
+      { t: "res", s: `T_r = φ_u [U_t A_n F_u + 0.6 A_gv (F_y + F_u)/2] = ${f(kN(bs))} kN` },
+    ]});
+
+    // uniform force method
+    const thv = (90 - I.th) * Math.PI / 180;             // angle from vertical
+    const tn = Math.tan(thv), eb = bm.d / 2, ec = col.d / 2;
+    const beta = I.Lgc / 2, alpha = eb * tn - ec + beta * tn;
+    const rr = Math.hypot(alpha + ec, beta + eb);
+    const Hc = ec / rr * Pmax, Vc = beta / rr * Pmax, Hb = alpha / rr * Pmax, Vb = eb / rr * Pmax;
+    const misfit = alpha - I.Lgb / 2;
+    out.push({ g: G3, title: "Interface forces (uniform force method)", clause: "AISC/CISC UFM, concentric work point", kind: "info", pass: true, lines: [
+      `θ from vertical = ${f(90 - I.th,1)}°;  e_b = d_b/2 = ${f(eb,1)};  e_c = d_c/2 = ${f(ec,1)} mm`,
+      `β = L_c/2 = ${f(beta,0)} mm;  α = e_b tanθ − e_c + β tanθ = ${f(alpha,0)} mm (L_b/2 = ${f(I.Lgb / 2,0)}${Math.abs(misfit) > 25 ? `, off by ${f(misfit,0)} mm: extra moment on beam edge not included` : ""})`,
+      `r = √((α + e_c)² + (β + e_b)²) = ${f(rr,0)} mm;  P = max(T_f, C_f) = ${f(kN(Pmax))} kN`,
+      { t: "res", s: `Column edge: H_c = ${f(kN(Hc))} kN, V_c = ${f(kN(Vc))} kN.  Beam edge: H_b = ${f(kN(Hb))} kN, V_b = ${f(kN(Vb))} kN` },
+    ]});
+
+    const edgeWeld = (normal, shear, L, Fus, tSup, name) => {
+      const fr = Math.hypot(normal, shear) / (2 * L);
+      const th = Math.atan2(Math.abs(normal), Math.abs(shear));
+      const k = 1 + 0.5 * Math.pow(Math.sin(th), 1.5);
+      const vwm = 0.67 * PHI.w * 0.707 * I.Dge * I.Xu * k;
+      const vb = 0.67 * PHI.w * I.Dge * Math.min(Pg.Fu, Fus);
+      const vg = 0.5 * 0.67 * PHI.w * tg * Pg.Fu;
+      const v = Math.min(vwm, vb, vg);
+      return { fr, v, lines: [
+        `Fillets both sides, L = ${L} mm, D = ${I.Dge} mm;  f_r = √(N² + V²)/2L = ${f(fr,0)} N/mm at θ = ${f(th * 180 / Math.PI,1)}°`,
+        `Weld metal ${f(vwm,0)} N/mm;  base metal on ${name} ${f(vb,0)} N/mm;  gusset ½ × 0.67 φ_w t_g F_u = ${f(vg,0)} N/mm`,
+        { t: "res", s: `v_r = ${f(v,0)} N/mm   (no 1.25 ductility increase applied)` },
+      ]};
+    };
+    const wc = edgeWeld(Hc, Vc, I.Lgc, Cs.Fu, col.t, "column flange");
+    out.push({ g: G3, title: "Gusset-to-column welds", clause: "Cl. 13.13.2.2", demand: wc.fr, cap: wc.v, perLen: true, lines: wc.lines });
+    const wb = edgeWeld(Vb, Hb, I.Lgb, Bs.Fu, bm.t, "beam flange");
+    out.push({ g: G3, title: "Gusset-to-beam welds", clause: "Cl. 13.13.2.2", demand: wb.fr, cap: wb.v, perLen: true, lines: wb.lines });
+
+    const edgeYield = (N, V, L) => Math.hypot(N / (PHI.s * L * tg * Pg.Fy), V / (PHI.s * 0.66 * L * tg * Pg.Fy));
+    const ec1 = edgeYield(Hc, Vc, I.Lgc), eb1 = edgeYield(Vb, Hb, I.Lgb);
+    out.push({ g: G3, title: "Gusset yielding along its edges", clause: "Cl. 13.2 and 13.4.1.1, √(sum of squares) interaction", demand: Math.max(ec1, eb1), cap: 1, lines: [
+      `Column edge: √[(H_c/φF_y L t)² + (V_c/φ0.66F_y L t)²] = ${f(ec1,3)}`,
+      { t: "res", s: `Beam edge: √[(V_b/φF_y L t)² + (H_b/φ0.66F_y L t)²] = ${f(eb1,3)}` },
+    ]});
+
+    const Brb = PHI.bi * bm.w * (I.Lgb + 10 * bm.t) * Bs.Fy;
+    out.push({ g: G3, title: "Beam web local yielding", clause: "Cl. 21.3(a) form, bearing length = L_b", demand: Vb, cap: Brb, stiff: true, lines: [
+      { t: "res", s: `B_r = φ_bi w_b (L_b + 10 t_b) F_y = ${PHI.bi} × ${bm.w} × (${I.Lgb} + 10 × ${bm.t}) × ${Bs.Fy} = ${f(kN(Brb))} kN` },
+    ]});
+    const Brc = PHI.bi * col.w * (I.Lgc + 10 * col.t) * Cs.Fy;
+    out.push({ g: G3, title: "Column web local yielding", clause: "Cl. 21.3(a) form, bearing length = L_c", demand: Hc, cap: Brc, stiff: true, lines: [
+      { t: "res", s: `B_r = φ_bi w_c (L_c + 10 t_c) F_y = ${PHI.bi} × ${col.w} × (${I.Lgc} + 10 × ${col.t}) × ${Cs.Fy} = ${f(kN(Brc))} kN` },
+    ]});
+    out.push({ g: G3, title: "Not yet included", clause: "Review separately", kind: "detail", pass: false, warnOnly: true, lines: [
+      { t: "txt", s: `Beam-to-column connection force from the UFM (V_b = ${f(kN(Vb))} kN plus beam shear), seismic (Clause 27) detailing and the 2t hinge clearance, and the misfit moment if the gusset edges differ from α and β.` },
+    ]});
+    return { checks: out, Ww, alpha, beta };
+  }
+
+  // ---------- Bolted flange plate moment ----------
+  function flangePlate(I, B) {
+    const G1 = "Flange plates", G2 = "Column";
+    const bm = I.bm, col = I.col, P = I.pst, Wb = I.bst, C = I.cst;
+    const d = B.d, dn = B.dn, nr = I.nr, nb = 2 * nr;
+    const arm = bm.d + I.tfp;
+    const Mf = I.Mf * 1e6, Ff = Mf / arm;
+    const out = [];
+
+    const minEdge = B.edge[I.edge], minEdgeR = B.edge.cut;
+    const eP = (I.bfp - I.g) / 2, eB = (bm.b - I.g) / 2, leb = I.L1 - I.gap;
+    const ok = I.sf >= 2.7 * d && I.g >= 2.7 * d && eP >= minEdge && eB >= minEdgeR && I.lep >= minEdge && leb >= minEdgeR && I.g >= bm.w + 2 * d;
+    out.push({ g: G1, title: "Flange bolt layout", clause: "Cl. 22.3.1, 22.3.2 (Table 6)", kind: "detail", pass: ok, lines: [
+      `Pitch ${f(I.sf,0)} and gauge ${f(I.g,0)} ≥ 2.7d = ${f(2.7 * d)} mm   ${I.sf >= 2.7 * d && I.g >= 2.7 * d ? "OK" : "NG"}`,
+      `Plate side edge (b_fp − g)/2 = ${f(eP,1)} mm ≥ ${minEdge}   ${eP >= minEdge ? "OK" : "NG"}`,
+      `Beam flange edge (b − g)/2 = ${f(eB,1)} mm ≥ ${minEdgeR} (rolled)   ${eB >= minEdgeR ? "OK" : "NG"}`,
+      `Plate end distance ${f(I.lep,0)} ≥ ${minEdge};  beam end to 1st bolt L1 − setback = ${f(leb,0)} ≥ ${minEdgeR}   ${I.lep >= minEdge && leb >= minEdgeR ? "OK" : "NG"}`,
+      `Gauge clears web for wrench: g ≥ w + 2d = ${f(bm.w + 2 * d,0)} mm   ${I.g >= bm.w + 2 * d ? "OK" : "Review"}`,
+    ]});
+
+    out.push({ g: G1, title: "Flange force", clause: "From M_f", kind: "info", pass: true, lines: [
+      { t: "res", s: `F_f = M_f / (d + t_fp) = ${f(I.Mf,1)} × 10⁶ / (${f(bm.d,0)} + ${f(I.tfp,0)}) = ${f(kN(Ff))} kN tension and compression` },
+    ]});
+
+    const Brp = bearing(I.tfp, d, P.Fu), Brf = bearing(bm.t, d, Wb.Fu);
+    const Rb = Math.min(B.Vr, Brp, Brf);
+    out.push({ g: G1, title: "Flange bolts, shear and bearing", clause: "Cl. 13.12.1.2", demand: Ff, cap: nb * Rb, lines: [
+      ...boltShearLines(B, I),
+      `Bearing: plate ${f(kN(Brp))} kN;  beam flange (t = ${bm.t}) ${f(kN(Brf))} kN per bolt`,
+      { t: "res", s: `V_r = n × min = ${nb} × ${f(kN(Rb))} = ${f(kN(nb * Rb))} kN` },
+    ]});
+
+    const Ag = I.bfp * I.tfp, An = (I.bfp - 2 * dn) * I.tfp;
+    const Try = PHI.s * Ag * P.Fy, Tru = PHI.u * An * P.Fu;
+    out.push({ g: G1, title: "Tension plate: yield and rupture", clause: "Cl. 13.2(a)(i), (ii)", demand: Ff, cap: Math.min(Try, Tru), lines: [
+      `Gross yield: φ A_g F_y = ${PHI.s} × ${f(Ag,0)} × ${P.Fy} = ${f(kN(Try))} kN`,
+      `Net rupture: φ_u A_n F_u = ${PHI.u} × (${f(I.bfp,0)} − 2 × ${f(dn,1)}) × ${f(I.tfp,0)} × ${P.Fu} = ${f(kN(Tru))} kN`,
+      { t: "res", s: `T_r = ${f(kN(Math.min(Try, Tru)))} kN` },
+    ]});
+
+    const r = I.tfp / Math.sqrt(12), KL = 0.65 * I.L1;
+    const lam = KL / r * Math.sqrt(P.Fy / (Math.PI ** 2 * E));
+    const Cr = PHI.s * Ag * P.Fy * Math.pow(1 + Math.pow(lam, 2 * 1.34), -1 / 1.34);
+    out.push({ g: G1, title: "Compression plate buckling", clause: "Cl. 13.3.1 (n = 1.34)", demand: Ff, cap: Cr, lines: [
+      `Unbraced length = column face to first bolt = ${f(I.L1,0)} mm;  K = 0.65;  r = t/√12 = ${f(r,2)} mm`,
+      `λ = (KL/r) √(F_y / π²E) = ${f(lam,3)}`,
+      { t: "res", s: `C_r = φ A F_y (1 + λ^2n)^(−1/n) = ${f(kN(Cr))} kN` },
+    ]});
+
+    const Agv = 2 * (I.lep + (nr - 1) * I.sf) * I.tfp;
+    const AnIn = (I.g - dn) * I.tfp, AnOut = 2 * (eP - dn / 2) * I.tfp;
+    const bsP = PHI.u * (1.0 * Math.min(AnIn, AnOut) * P.Fu + 0.6 * Agv * (P.Fy + P.Fu) / 2);
+    const AgvB = 2 * (leb + (nr - 1) * I.sf) * bm.t, AnB = 2 * (eB - dn / 2) * bm.t;
+    const bsB = PHI.u * (1.0 * AnB * Wb.Fu + 0.6 * AgvB * (Wb.Fy + Wb.Fu) / 2);
+    out.push({ g: G1, title: "Block shear, plate and beam flange", clause: "Cl. 13.11 (U_t = 1.0)", demand: Ff, cap: Math.min(bsP, bsB), lines: [
+      `Plate: A_gv = ${f(Agv,0)} mm²;  A_n = min(inner ${f(AnIn,0)}, outer ${f(AnOut,0)}) mm²  →  T_r = ${f(kN(bsP))} kN`,
+      `Beam flange (outer blocks): A_gv = ${f(AgvB,0)} mm²;  A_n = ${f(AnB,0)} mm²  →  T_r = ${f(kN(bsB))} kN`,
+      { t: "res", s: `T_r = ${f(kN(Math.min(bsP, bsB)))} kN` },
+    ]});
+
+    const vw = 0.67 * PHI.w * 0.707 * I.Dfp * I.Xu * 1.5;
+    const vbase = 0.67 * PHI.w * I.Dfp * Math.min(P.Fu, C.Fu);
+    const Vw = 2 * I.bfp * Math.min(vw, vbase);
+    out.push({ g: G1, title: "Flange plate welds to column", clause: "Cl. 13.13.2.2 (θ = 90°)", demand: Ff, cap: Vw, lines: [
+      `Two fillets across width, L = 2 × ${f(I.bfp,0)} mm, D = ${f(I.Dfp,0)} mm`,
+      `Weld metal: 0.67 φ_w (0.707D) X_u × 1.5 = ${f(vw,1)} N/mm;  base metal: 0.67 φ_w D F_u = ${f(vbase,1)} N/mm`,
+      { t: "res", s: `V_r = ${f(kN(Vw))} kN   (complete joint penetration welds are a common alternative)` },
+    ]});
+
+    // column checks
+    const hc = col.d - 2 * col.t;
+    const Br1 = PHI.bi * col.w * (I.tfp + 10 * col.t) * C.Fy;
+    const Br2 = PHI.bi * 640000 * col.w ** 3 / hc;
+    out.push({ g: G2, title: "Column web opposite compression flange", clause: "Cl. 21.3(a); stiffeners required if exceeded", demand: Ff, cap: Math.min(Br1, Br2), stiff: true, lines: [
+      `Yielding: φ_bi w_c (t_b + 10 t_c) F_yc = ${PHI.bi} × ${col.w} × (${f(I.tfp,0)} + 10 × ${col.t}) × ${C.Fy} = ${f(kN(Br1))} kN`,
+      `Crippling: φ_bi 640 000 w_c³ / h_c = ${PHI.bi} × 640 000 × ${col.w}³ / ${f(hc,1)} = ${f(kN(Br2))} kN`,
+      { t: "res", s: `B_r = ${f(kN(Math.min(Br1, Br2)))} kN` },
+    ]});
+    const Tr = 7 * PHI.s * col.t ** 2 * C.Fy;
+    out.push({ g: G2, title: "Column flange opposite tension flange", clause: "Cl. 21.3(b); stiffeners required if exceeded", demand: Ff, cap: Tr, stiff: true, lines: [
+      { t: "res", s: `T_r = 7 φ t_c² F_yc = 7 × ${PHI.s} × ${col.t}² × ${C.Fy} = ${f(kN(Tr))} kN` },
+    ]});
+    return { checks: out, Ff };
+  }
+
+  // ---------- Extended end plate (4E) ----------
+  function endPlate(I, B) {
+    const G1 = "End plate", G2 = "Column";
+    const bm = I.bm, col = I.col, P = I.epst, Wb = I.bst, C = I.cst;
+    const d = B.d, dn = B.dn, tp = I.tep, bp = I.bep, g = I.gep, pf = I.pf;
+    const Mf = I.Mf * 1e6, Vf = I.Vf * 1000;
+    const Ff = Mf / (bm.d - bm.t);
+    const out = [];
+    const minEdge = B.edge[I.edge];
+
+    const okL = g >= 2.7 * d && (bp - g) / 2 >= minEdge && I.de >= minEdge && pf >= d + 13 && bp <= bm.b + 25 && bp <= col.b;
+    out.push({ g: G1, title: "Plate and bolt layout", clause: "Cl. 22.3.1, 22.3.2 (Table 6)", kind: "detail", pass: okL, lines: [
+      `Gauge g = ${g} ≥ 2.7d = ${f(2.7 * d)} mm   ${g >= 2.7 * d ? "OK" : "NG"}`,
+      `Side edge (b_p − g)/2 = ${f((bp - g) / 2,1)} and outer edge ${I.de} ≥ ${minEdge} mm   ${(bp - g) / 2 >= minEdge && I.de >= minEdge ? "OK" : "NG"}`,
+      `p_f = ${pf} ≥ d + 13 = ${f(d + 13,0)} mm for wrench clearance   ${pf >= d + 13 ? "OK" : "Review"}`,
+      `b_p = ${bp} ≤ beam b + 25 = ${f(bm.b + 25,0)} and ≤ column b = ${col.b} mm   ${bp <= bm.b + 25 && bp <= col.b ? "OK" : "Review"}`,
+    ]});
+
+    out.push({ g: G1, title: "Flange force", clause: "From M_f", kind: "info", pass: true, lines: [
+      { t: "res", s: `F_f = M_f / (d − t_b) = ${f(I.Mf,1)} × 10⁶ / (${bm.d} − ${bm.t}) = ${f(kN(Ff))} kN` },
+    ]});
+
+    const h0 = bm.d - bm.t / 2 + pf, h1 = bm.d - 1.5 * bm.t - pf;
+    const Tr = 0.75 * PHI.b * B.Ab * B.Fub;
+    const MrB = 2 * Tr * (h0 + h1);
+    out.push({ g: G1, title: "Bolt tension, no prying", clause: "Cl. 13.12.1.3; requires thick-plate behaviour", demand: Mf, cap: MrB, moment: true, lines: [
+      `T_r = 0.75 φ_b A_b F_u = 0.75 × ${PHI.b} × ${B.Ab} × ${B.Fub} = ${f(kN(Tr))} kN per bolt`,
+      `h_0 = d − t_b/2 + p_f = ${f(h0,1)} mm;  h_1 = d − 3t_b/2 − p_f = ${f(h1,1)} mm`,
+      { t: "res", s: `M_r = 2 T_r (h_0 + h_1) = ${f(MrB / 1e6, 1)} kN·m` },
+    ]});
+
+    let sY = 0.5 * Math.sqrt(bp * g);
+    const pfi = Math.min(pf, sY);
+    const Y = bp / 2 * (h1 * (1 / pfi + 1 / sY) + h0 * (1 / pf) - 0.5) + 2 / g * (h1 * (pfi + sY));
+    const MrP = PHI.s * P.Fy * tp * tp * Y;
+    out.push({ g: G1, title: "End plate flexure (yield lines)", clause: "Cl. 13.5 φ with Murray 4E yield-line mechanism", demand: Mf, cap: MrP, moment: true, lines: [
+      `s = ½√(b_p g) = ${f(sY,1)} mm;  p_f,i = min(p_f, s) = ${f(pfi,1)} mm`,
+      `Y = b_p/2 [h_1(1/p_f,i + 1/s) + h_0(1/p_f,o) − ½] + (2/g)[h_1(p_f,i + s)] = ${f(Y,0)} mm`,
+      { t: "res", s: `M_r = φ F_y t_p² Y = ${PHI.s} × ${P.Fy} × ${tp}² × ${f(Y,0)} = ${f(MrP / 1e6, 1)} kN·m` },
+      { t: "txt", s: MrP >= 1.11 * MrB ? "Plate is thick relative to bolts (M_r,plate ≥ 1.11 M_r,bolt), so prying can be neglected." : "Plate is thin relative to bolts: prying forces develop. Bolt check without prying may be unconservative; thicken the plate or verify with a prying analysis." },
+    ]});
+    out.push({ g: G1, title: "Thick-plate condition for no prying", clause: "Detailing guidance", kind: "detail", pass: MrP >= 1.11 * MrB, warnOnly: true, lines: [
+      `M_r,plate = ${f(MrP / 1e6,1)} ≥ 1.11 M_r,bolt = ${f(1.11 * MrB / 1e6,1)} kN·m   ${MrP >= 1.11 * MrB ? "OK" : "Review"}`,
+    ]});
+
+    const Vy = PHI.s * 0.66 * P.Fy * bp * tp, Vu = PHI.u * 0.6 * P.Fu * (bp - 2 * dn) * tp;
+    out.push({ g: G1, title: "Plate shear at the beam flange", clause: "Cl. 13.4.1.1; net shear rupture", demand: Ff / 2, cap: Math.min(Vy, Vu), lines: [
+      `Demand F_f/2 = ${f(kN(Ff / 2))} kN on each shear plane`,
+      `Yield φ 0.66 F_y b_p t_p = ${f(kN(Vy))} kN;  rupture φ_u 0.6 F_u (b_p − 2d_net) t_p = ${f(kN(Vu))} kN`,
+      { t: "res", s: `V_r = ${f(kN(Math.min(Vy, Vu)))} kN` },
+    ]});
+
+    const Rb = Math.min(B.Vr, bearing(tp, d, P.Fu), bearing(I.face === "flange" ? col.t : col.w, d, C.Fu));
+    out.push({ g: G1, title: "Bolt shear at compression side", clause: "Cl. 13.12.1.2", demand: Vf, cap: 4 * Rb, lines: [
+      ...boltShearLines(B, I),
+      { t: "res", s: `Four compression-side bolts take shear: V_r = 4 × ${f(kN(Rb))} = ${f(kN(4 * Rb))} kN` },
+    ]});
+
+    const Lfl = 2 * bm.b - bm.w;
+    const vfl = Math.min(0.67 * PHI.w * 0.707 * I.Dfl * I.Xu * 1.5, 0.67 * PHI.w * I.Dfl * Math.min(P.Fu, Wb.Fu));
+    out.push({ g: G1, title: "Beam flange to plate welds", clause: "Cl. 13.13.2.2 (θ = 90°)", demand: Ff, cap: vfl * Lfl, lines: [
+      `Fillets both sides of flange, L ≈ 2b − w = ${f(Lfl,0)} mm, D = ${I.Dfl} mm;  v_r = ${f(vfl,0)} N/mm`,
+      { t: "res", s: `V_r = ${f(kN(vfl * Lfl))} kN` },
+    ]});
+    const Lw = 2 * (bm.d - 2 * bm.t);
+    const vwe = Math.min(0.67 * PHI.w * 0.707 * I.Dwe * I.Xu, 0.67 * PHI.w * I.Dwe * Math.min(P.Fu, Wb.Fu));
+    out.push({ g: G1, title: "Beam web to plate welds (shear)", clause: "Cl. 13.13.2.2 (θ = 0°)", demand: Vf, cap: vwe * Lw, lines: [
+      `Fillets both sides of web, L = 2(d − 2t) = ${f(Lw,0)} mm, D = ${I.Dwe} mm;  v_r = ${f(vwe,0)} N/mm`,
+      { t: "res", s: `V_r = ${f(kN(vwe * Lw))} kN` },
+    ]});
+
+    const hc = col.d - 2 * col.t, tb = bm.t + 2 * tp;
+    const Br1 = PHI.bi * col.w * (tb + 10 * col.t) * C.Fy, Br2 = PHI.bi * 640000 * col.w ** 3 / hc;
+    out.push({ g: G2, title: "Column web opposite compression flange", clause: "Cl. 21.3(a); stiffeners required if exceeded", demand: Ff, cap: Math.min(Br1, Br2), stiff: true, lines: [
+      `Bearing length t_b = beam flange + 2 t_p = ${f(tb,0)} mm (dispersion through end plate)`,
+      `Yielding ${f(kN(Br1))} kN;  crippling φ_bi 640 000 w³/h_c = ${f(kN(Br2))} kN`,
+      { t: "res", s: `B_r = ${f(kN(Math.min(Br1, Br2)))} kN` },
+    ]});
+    const Tc = 7 * PHI.s * col.t ** 2 * C.Fy;
+    out.push({ g: G2, title: "Column flange opposite tension flange", clause: "Cl. 21.3(b); stiffeners required if exceeded", demand: Ff, cap: Tc, stiff: true, lines: [
+      { t: "res", s: `T_r = 7 φ t_c² F_yc = ${f(kN(Tc))} kN  (a column-flange yield-line check is more accurate for bolted end plates)` },
+    ]});
+    return { checks: out, Ff };
+  }
+
+  // ---------- Orchestration ----------
+  function design(I) {
+    const B = boltProps(I);
+    if (I.type === "brace") {
+      const bg = braceGusset(I);
+      for (const c of bg.checks) { if (c.kind) continue; c.ratio = c.demand / c.cap; c.pass = c.ratio <= 1.0; }
+      return { I, B, checks: bg.checks, bg };
+    }
+    const st = I.type === "endplate" ? { checks: [] } : I.type === "angle" ? doubleAngle(I, B) : shearTab(I, B);
+    let checks = st.checks, fp = null;
+    if (I.type === "moment") { fp = flangePlate(I, B); checks = [...fp.checks, ...st.checks]; }
+    if (I.type === "endplate") { fp = endPlate(I, B); checks = fp.checks; }
+    for (const c of checks) {
+      if (c.kind) continue;
+      c.ratio = c.demand / c.cap;
+      c.pass = c.ratio <= 1.0;
+    }
+    return { I, B, checks, h: st.h, ys: st.ys, cy: st.cy, cope: st.cope, Ff: fp?.Ff };
+  }
+
+  function render(R) {
+    const { checks, I } = R;
+    const strength = checks.filter(c => !c.kind);
+    const gov = strength.reduce((a, c) => (c.ratio > a.ratio ? c : a));
+    const hard = checks.filter(c => !c.pass && !c.warnOnly);
+    const warns = checks.filter(c => !c.pass && c.warnOnly);
+    const stiffOnly = hard.length > 0 && hard.every(c => c.stiff);
+
+    $("badge").className = "badge " + (hard.length ? "bad" : "ok");
+    $("badge").textContent = hard.length ? (stiffOnly ? "Stiffeners required" : "Not adequate") : warns.length ? "Adequate, review notes" : "Adequate";
+    const kv = [["V<sub>f</sub>", f(I.Vf, 0) + " kN"]];
+    if (["moment", "endplate"].includes(I.type)) kv.push(["M<sub>f</sub>", f(I.Mf, 0) + " kN·m"], ["Flange force", f(kN(R.Ff), 0) + " kN"]);
+    if (I.type === "brace") kv.splice(0, 1, ["T<sub>f</sub>", f(I.Tf, 0) + " kN"], ["C<sub>f</sub>", f(I.Cf, 0) + " kN"]);
+    kv.push(["Max utilization", f(gov.ratio, 2)]);
+    $("kv").innerHTML = kv.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+    $("gov").innerHTML = `Governed by <b>${gov.g.toLowerCase()}: ${gov.title.toLowerCase()}</b> (${gov.clause}).` +
+      (warns.length ? ` ${warns.length} detailing note${warns.length > 1 ? "s" : ""} to review.` : "");
+
+    let last = "";
+    $("bars").innerHTML = `<h2 class="sec">Utilization by limit state</h2>` + strength.map(c => {
+      const head = c.g !== last ? `<p class="group-h">${c.g}</p>` : ""; last = c.g;
+      const w = Math.min(c.ratio / 1.25, 1) * 100, over = c.ratio > 1;
+      return head + `<div class="bar"><span class="name" title="${c.title}">${c.title}</span><span class="track"><i class="${over ? "over" : ""}" style="width:${w.toFixed(1)}%"></i></span><span class="r ${over ? "over" : ""}">${f(c.ratio, 2)}</span></div>`;
+    }).join("") + `<p class="note">Tick marks 1.00. Bars cap at 1.25.</p>`;
+
+    last = "";
+    $("sheet").innerHTML = checks.map((c, i) => {
+      const head = c.g !== last ? `<p class="group-h">${c.g}</p>` : ""; last = c.g;
+      const pill = c.kind === "info" ? `<span class="pill ok">Load</span>`
+        : c.pass ? `<span class="pill ok">${c.kind ? "OK" : "Pass · " + f(c.ratio, 2)}</span>`
+        : c.warnOnly ? `<span class="pill warn">Review</span>`
+        : `<span class="pill bad">${c.stiff ? "Stiffen · " + f(c.ratio, 2) : c.kind ? "Fails" : "Fails · " + f(c.ratio, 2)}</span>`;
+      const lines = c.lines.map(l => typeof l === "string" ? `<li>${l}</li>` : `<li class="${l.t}">${l.s}</li>`).join("");
+      return head + `<details class="check" ${!c.pass || c.kind === "info" ? "open" : ""}><summary><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="ttl">${c.title}<small>${c.clause}</small></span>${pill}</summary><div class="calc"><ol>${lines}</ol></div></details>`;
+    }).join("");
+
+    draw(R);
+  }
+
+  // ---------- Drawing: elevation looking at the beam web ----------
+  function drawBrace({ I, bg }) {
+    const col = I.col, bm = I.bm, br = I.brc;
+    const th = I.th * Math.PI / 180, u = [Math.cos(th), Math.sin(th)], nrm = [-Math.sin(th), Math.cos(th)];
+    const WP = [-col.d / 2, -bm.d / 2];                                   // x right from column face, y down from beam bottom
+    const far = (I.Lgb - WP[0]) * u[0] + (I.Lgc - WP[1]) * u[1];           // projection of gusset corner on brace line
+    const sTip = far + 20, sEnd = sTip - I.Lwb - 20, sOut = sTip + 2.2 * I.Lwb;
+    const P = s => [WP[0] + s * u[0], WP[1] + s * u[1]];
+    const off = (p, k) => [p[0] + k * nrm[0], p[1] + k * nrm[1]];
+    const minX = -col.d - 30, maxX = Math.max(I.Lgb + 120, P(sOut)[0]), minY = -bm.d - 60, maxY = Math.max(I.Lgc + 80, P(sOut)[1]);
+    const VW = 760, VH = 460, sc = Math.min((VW - 60) / (maxX - minX), (VH - 50) / (maxY - minY));
+    const X = x => 30 + (x - minX) * sc, Y = y => 30 + (y - minY) * sc;
+    const pt = p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`;
+    const L = [], stroke = `stroke="var(--steel)" stroke-width="1.2"`;
+    const txt = (x, y, s, o = "") => `<text x="${x}" y="${y}" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink)" ${o}>${s}</text>`;
+    // column (flange elevation) and beam
+    L.push(`<rect x="${X(-col.d)}" y="${Y(minY)}" width="${col.d * sc}" height="${(maxY - minY) * sc}" fill="var(--member)" ${stroke}/>`);
+    [-col.d, -col.t].forEach(x => L.push(`<rect x="${X(x)}" y="${Y(minY)}" width="${col.t * sc}" height="${(maxY - minY) * sc}" fill="var(--plate)" ${stroke}/>`));
+    L.push(`<rect x="${X(0)}" y="${Y(-bm.d)}" width="${(maxX - 0) * sc}" height="${bm.d * sc}" fill="var(--member2)" ${stroke}/>`);
+    [-bm.d, -bm.t].forEach(y => L.push(`<rect x="${X(0)}" y="${Y(y)}" width="${(maxX - 0) * sc}" height="${bm.t * sc}" fill="var(--plate)" ${stroke}/>`));
+    // gusset following the brace
+    const tipA = off(P(sTip), br.B / 2 + 30), tipB = off(P(sTip), -(br.B / 2 + 30));
+    const g = [[0, 0], [I.Lgb, 0], tipB[0] > tipA[0] ? tipB : tipA, tipB[0] > tipA[0] ? tipA : tipB, [0, I.Lgc]];
+    L.push(`<polygon points="${g.map(pt).join(" ")}" fill="var(--plate)" stroke="var(--ink)" stroke-width="1.3"/>`);
+    for (let x = 0; x < I.Lgb - 1; x += 8 / sc) L.push(`<path d="M${X(x)} ${Y(0)} l3 5 l3 -5" fill="none" stroke="var(--accent)" stroke-width="1.1"/>`);
+    for (let y = 0; y < I.Lgc - 1; y += 8 / sc) L.push(`<path d="M${X(0)} ${Y(y)} l5 3 l-5 3" fill="none" stroke="var(--accent)" stroke-width="1.1"/>`);
+    // work lines
+    L.push(`<line x1="${X(WP[0])}" y1="${Y(minY)}" x2="${X(WP[0])}" y2="${Y(maxY)}" stroke="var(--muted)" stroke-dasharray="8 4 2 4"/>`);
+    L.push(`<line x1="${X(minX)}" y1="${Y(WP[1])}" x2="${X(maxX)}" y2="${Y(WP[1])}" stroke="var(--muted)" stroke-dasharray="8 4 2 4"/>`);
+    L.push(`<line x1="${X(WP[0])}" y1="${Y(WP[1])}" x2="${X(P(sOut)[0])}" y2="${Y(P(sOut)[1])}" stroke="var(--muted)" stroke-dasharray="8 4 2 4"/>`);
+    // brace
+    const b = [off(P(sEnd), br.B / 2), off(P(sOut), br.B / 2), off(P(sOut), -br.B / 2), off(P(sEnd), -br.B / 2)];
+    L.push(`<polygon points="${b.map(pt).join(" ")}" fill="var(--member2)" fill-opacity="0.9" ${stroke}/>`);
+    [br.B / 2 - br.t, -(br.B / 2 - br.t)].forEach(k => L.push(`<line x1="${X(off(P(sEnd), k)[0])}" y1="${Y(off(P(sEnd), k)[1])}" x2="${X(off(P(sOut), k)[0])}" y2="${Y(off(P(sOut), k)[1])}" stroke="var(--steel)" stroke-dasharray="4 3"/>`));
+    [br.B / 2, -br.B / 2].forEach(k => { const a = off(P(sEnd), k), c = off(P(sEnd + I.Lwb), k); L.push(`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(c[0])}" y2="${Y(c[1])}" stroke="var(--accent)" stroke-width="3"/>`); });
+    // Whitmore section
+    const w1 = off(P(sEnd), bg.Ww / 2), w2 = off(P(sEnd), -bg.Ww / 2);
+    L.push(`<line x1="${X(w1[0])}" y1="${Y(w1[1])}" x2="${X(w2[0])}" y2="${Y(w2[1])}" stroke="var(--accent)" stroke-dasharray="5 3"/>`);
+    L.push(txt(X(w1[0]) + 4, Y(w1[1]) - 4, `Whitmore ${f(bg.Ww, 0)}`, `font-size="10" fill="var(--accent)"`));
+    L.push(`<circle cx="${X(WP[0])}" cy="${Y(WP[1])}" r="4" fill="var(--accent)"/>`);
+    L.push(txt(X(WP[0]) + 6, Y(WP[1]) - 6, "WP", `font-size="10"`));
+    L.push(txt(X(-col.d / 2), Y(minY) - 8, `COLUMN ${col.name}`, `text-anchor="middle"`));
+    L.push(txt(X(maxX) - 4, Y(-bm.d) - 6, `BEAM ${bm.name}`, `text-anchor="end"`));
+    L.push(txt(X(P(sOut)[0]) - 8, Y(P(sOut)[1]) - 10, `${br.name}`, `text-anchor="end"`));
+    L.push(txt(X(I.Lgb / 2), Y(I.Lgc / 3), `PL ${I.tg} gusset`, `font-size="10" fill="var(--accent)" text-anchor="middle"`));
+    $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Elevation of ${br.name} brace on a gusset at the ${col.name} column and ${bm.name} beam">${L.join("")}</svg>`;
+  }
+
+  function draw(R) {
+    if (R.I.type === "brace") return drawBrace(R);
+    drawShear(R);
+  }
+
+  function drawShear({ I, B, h, ys, cy, cope }) {
+    const col = I.col, bm = I.bm, mom = I.type === "moment";
+    const isWeb = I.face === "web", isG = I.face === "girder", isH = I.face === "hss";
+    const VW = 760, VH = 420;
+    const colW = isWeb || isG ? col.b : col.d;
+    const beamLen = Math.max(1.5 * bm.d, mom ? I.L1 + (I.nr - 1) * I.sf + I.lep + 180 : 0, I.a + I.leh + 220);
+    const worldW = colW + beamLen + 40, worldH = Math.max(bm.d, isG ? col.d : 0) + 2 * (mom ? I.tfp : 0) + (I.type === "endplate" ? 2 * (I.pf + I.de) : 0) + 260;
+    const sc = Math.min((VW - 120) / worldW, (VH - 70) / worldH);
+    const yMid = isG ? (col.d - bm.d) / 2 : 0; // centre the view when the girder is deeper
+    const X = x => 60 + x * sc, Y = y => VH / 2 + (y - yMid) * sc; // y=0 at beam mid-depth, positive down
+    const L = [];
+    const rect = (x, y, w, hh, fill, extra = "") => `<rect x="${X(x)}" y="${Y(y)}" width="${w * sc}" height="${hh * sc}" fill="${fill}" ${extra}/>`;
+    const txt = (x, y, s, o = "") => `<text x="${x}" y="${y}" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink)" ${o}>${s}</text>`;
+    const top = yMid - worldH / 2 + 10, bot = yMid + worldH / 2 - 10;
+    const face = isWeb || isG ? colW / 2 + col.w / 2 : colW; // x of support face
+    const memStroke = `stroke="var(--steel)" stroke-width="1.2"`;
+    const gTop = -bm.d / 2; // girder top, flush with beam top
+
+    // supporting member
+    if (isG) {
+      L.push(rect(0, gTop, col.b, col.t, "var(--member)", memStroke));
+      L.push(rect(colW / 2 - col.w / 2, gTop + col.t, col.w, col.d - 2 * col.t, "var(--member)", memStroke));
+      L.push(rect(0, gTop + col.d - col.t, col.b, col.t, "var(--member)", memStroke));
+      L.push(txt(X(colW / 2), Y(gTop) - 8, `GIRDER ${col.name}`, `text-anchor="middle"`));
+    } else {
+      L.push(rect(0, top, colW, bot - top, "var(--member)", memStroke));
+      if (isWeb) {
+        [colW / 2 - col.w / 2, face].forEach(x => L.push(`<line x1="${X(x)}" y1="${Y(top)}" x2="${X(x)}" y2="${Y(bot)}" stroke="var(--steel)" stroke-dasharray="5 4"/>`));
+      } else if (isH) {
+        [col.t, colW - col.t].forEach(x => L.push(`<line x1="${X(x)}" y1="${Y(top)}" x2="${X(x)}" y2="${Y(bot)}" stroke="var(--steel)" stroke-dasharray="5 4"/>`));
+      } else {
+        L.push(rect(0, top, col.t, bot - top, "var(--plate)", `stroke="var(--steel)"`));
+        L.push(rect(colW - col.t, top, col.t, bot - top, "var(--plate)", `stroke="var(--steel)"`));
+        if (mom || I.type === "endplate") (mom ? [-bm.d / 2 - I.tfp / 2, bm.d / 2 + I.tfp / 2] : [-bm.d / 2 + bm.t / 2, bm.d / 2 - bm.t / 2]).forEach(y => L.push(rect(col.t, y - (mom ? I.tfp : bm.t) / 2, colW - 2 * col.t, mom ? I.tfp : bm.t, "none", `stroke="var(--steel)" stroke-dasharray="4 3"`)));
+      }
+      L.push(txt(X(colW / 2), Y(top) - 8, `COLUMN ${col.name}`, `text-anchor="middle"`));
+    }
+
+    // supported beam, with copes cut out as a polygon
+    const ep = I.type === "endplate";
+    const bx0 = face + (ep ? I.tep : I.gap), bx1 = face + beamLen;
+    const dc = cope ? cope.dc : 0, dcb = cope ? cope.dcb : 0, cl = cope ? cope.c : 0;
+    const yT = -bm.d / 2, yB = bm.d / 2;
+    const pts = [[bx0 + (dc ? cl : 0), yT], [bx1, yT], [bx1, yB], [bx0 + (dcb ? cl : 0), yB]];
+    if (dcb) pts.push([bx0 + cl, yB - dcb], [bx0, yB - dcb]); else pts.push([bx0, yB]);
+    if (dc) pts.push([bx0, yT + dc], [bx0 + cl, yT + dc]); else pts.push([bx0, yT]);
+    L.push(`<polygon points="${pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ")}" fill="var(--member2)" ${memStroke}/>`);
+    L.push(rect(bx0 + (dc ? cl : 0), yT, bx1 - bx0 - (dc ? cl : 0), bm.t, "var(--plate)", memStroke));
+    L.push(rect(bx0 + (dcb ? cl : 0), yB - bm.t, bx1 - bx0 - (dcb ? cl : 0), bm.t, "var(--plate)", memStroke));
+    if (dc) L.push(txt(X(bx0 + cl) + 4, Y(yT + dc) - 4, `cope ${dc}×${cl}`, `font-size="10" fill="var(--muted)"`));
+    if (isWeb) L.push(rect(0, top, colW, bot - top, "none", memStroke) + `<line x1="${X(colW)}" y1="${Y(yT)}" x2="${X(colW)}" y2="${Y(yB)}" stroke="var(--ink)" stroke-width="1.2"/>`);
+    L.push(`<path d="M${X(bx1)} ${Y(yT) - 20} l8 ${bm.d * sc / 3 + 8} l-12 ${bm.d * sc / 3 + 4} l8 ${bm.d * sc / 3 + 8}" fill="none" stroke="var(--muted)"/>`);
+    L.push(txt(X(bx1) - 4, Y(yB) + 18, `BEAM ${bm.name}`, `text-anchor="end"`));
+
+    const r = Math.max(B.hole * sc / 2, 2.5);
+    if (ep) {
+      const ext = I.pf + I.de, pt = -bm.d / 2 - ext;
+      L.push(rect(face, pt, I.tep, bm.d + 2 * ext, "var(--plate)", `stroke="var(--ink)" stroke-width="1.3"`));
+      const rows = [-bm.d / 2 - I.pf, -bm.d / 2 + bm.t + I.pf, bm.d / 2 - bm.t - I.pf, bm.d / 2 + I.pf];
+      rows.forEach(y => L.push(`<rect x="${X(face - col.t) - 6}" y="${Y(y) - r}" width="${(col.t + I.tep) * sc + 12}" height="${2 * r}" fill="var(--bolt)"/>`));
+      [[-bm.d / 2, -1], [-bm.d / 2 + bm.t, 1], [bm.d / 2 - bm.t, -1], [bm.d / 2, 1]].forEach(([y, sg]) =>
+        L.push(`<path d="M${X(bx0)} ${Y(y)} l6 ${sg * 6} l-6 0 z" fill="var(--accent)"/>`));
+      L.push(txt(X(bx0) + 10, Y(pt) - 6, `PL ${I.tep}×${I.bep} · 8-${I.bolt}${/^M/.test(I.bolt) ? "" : "″"} (4E)`, `fill="var(--accent)" font-size="10"`));
+      $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Elevation of ${col.name} column with ${bm.name} beam on an extended end plate">${L.join("")}</svg>`;
+      return;
+    }
+
+    const bTag = /^M/.test(I.bolt) ? I.bolt : I.bolt + "″";
+    if (I.type === "angle") {
+      const [L1, L2, ta] = ANG[I.ang], t0 = cy - h / 2;
+      L.push(rect(face, t0, L1, h, "var(--plate)", `stroke="var(--ink)" stroke-width="1.3"`));
+      L.push(rect(face, t0, ta, h, "var(--steel)", `stroke="var(--ink)" stroke-width="1"`));
+      ys.forEach(y => L.push(`<circle cx="${X(face + I.g1)}" cy="${Y(cy + y)}" r="${r}" fill="var(--bolt)"/>`));
+      if (I.att === "bolted") {
+        const thick = I.face === "flange" ? col.t : col.w;
+        ys.forEach(y => L.push(`<rect x="${X(face - thick) - 6}" y="${Y(cy + y) - r}" width="${(thick + ta) * sc + 12}" height="${2 * r}" fill="var(--bolt)"/>`));
+      } else {
+        for (let y = t0; y < t0 + h - 1; y += 7 / sc) L.push(`<path d="M${X(face)} ${Y(y)} l-5 3 l5 3" fill="none" stroke="var(--accent)" stroke-width="1.1"/>`);
+      }
+      const dimY = Y(cy + h / 2) + 14;
+      L.push(`<line x1="${X(face)}" y1="${dimY}" x2="${X(face + I.g1)}" y2="${dimY}" stroke="var(--muted)"/>`);
+      L.push(txt((X(face) + X(face + I.g1)) / 2, dimY + 12, `g1=${I.g1}`, `text-anchor="middle" font-size="10"`));
+      L.push(txt(X(face + L1) + 8, Y(cy) + 4, `2L ${hName(I.ang).replace(/^L/, "")} · ${I.na}-${bTag} · ${I.att}`, `fill="var(--accent)" font-size="10"`));
+      $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Elevation of ${col.name} with ${bm.name} beam on double angles">${L.join("")}</svg>`;
+      return;
+    }
+
+    // shear tab
+    const tabW = I.a + I.leh, t0 = cy - h / 2;
+    L.push(rect(face, t0, tabW, h, "var(--plate)", `stroke="var(--ink)" stroke-width="1.3"`));
+    const bxl = face + I.a;
+    ys.forEach(y => L.push(`<circle cx="${X(bxl)}" cy="${Y(cy + y)}" r="${r}" fill="var(--bolt)"/>`));
+    for (let y = t0; y < t0 + h - 1; y += 7 / sc) L.push(`<path d="M${X(face)} ${Y(y)} l-5 3 l5 3" fill="none" stroke="var(--accent)" stroke-width="1.1"/>`);
+
+    // flange plates
+    if (mom) {
+      const Lp = I.L1 + (I.nr - 1) * I.sf + I.lep;
+      [[-bm.d / 2 - I.tfp, -1], [bm.d / 2, 1]].forEach(([y, sgn]) => {
+        L.push(rect(face, y, Lp, I.tfp, "var(--plate)", `stroke="var(--ink)" stroke-width="1.3"`));
+        for (let i = 0; i < I.nr; i++) {
+          const x = face + I.L1 + i * I.sf;
+          const yA = sgn < 0 ? y - 6 / sc : y + I.tfp + bm.t + 6 / sc;
+          const yB = sgn < 0 ? y + I.tfp + bm.t : y - bm.t;
+          L.push(`<rect x="${X(x) - r}" y="${Math.min(Y(yA), Y(yB))}" width="${2 * r}" height="${Math.abs(Y(yA) - Y(yB))}" fill="var(--bolt)"/>`);
+        }
+        const wy = sgn < 0 ? y : y + I.tfp;
+        L.push(`<path d="M${X(face)} ${Y(wy)} l6 ${sgn * 6} l-6 0 z" fill="var(--accent)"/>`);
+      });
+      L.push(`<line x1="${X(face)}" y1="${Y(-bm.d / 2 - I.tfp) - 22}" x2="${X(face + Lp)}" y2="${Y(-bm.d / 2 - I.tfp) - 22}" stroke="var(--muted)"/>`);
+      L.push(txt((X(face) + X(face + Lp)) / 2, Y(-bm.d / 2 - I.tfp) - 28, `PL ${I.tfp}×${I.bfp}×${f(Lp, 0)} · ${2 * I.nr}-${I.bolt}${/^M/.test(I.bolt) ? "" : "″"} each flange`, `text-anchor="middle" fill="var(--accent)"`));
+    }
+
+    // dims for tab
+    const dimY = Y(cy + h / 2) + 14;
+    L.push(`<line x1="${X(face)}" y1="${dimY}" x2="${X(bxl)}" y2="${dimY}" stroke="var(--muted)"/>`);
+    L.push(txt((X(face) + X(bxl)) / 2, dimY + 12, `a=${I.a}`, `text-anchor="middle" font-size="10"`));
+    L.push(txt(X(face + tabW) + 8, Y(cy) + 4, `PL ${I.tp} · h=${f(h, 0)} · ${I.n}-${I.bolt}${/^M/.test(I.bolt) ? "" : "″"}`, `fill="var(--accent)" font-size="10"`));
+
+    $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Elevation of ${col.name} column with ${bm.name} beam framing into the ${({ flange: "column flange", web: "column web", hss: "HSS column", girder: "girder web" })[I.face]}">${L.join("")}</svg>`;
+  }
+
+  // ---------- Wiring ----------
+  function applyType() {
+    document.querySelectorAll("[data-for]").forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(TYPE); });
+    document.querySelectorAll("#types button[data-type]").forEach(b => b.classList.toggle("on", b.dataset.type === TYPE));
+    ["web", "hss", "girder"].forEach(v => { $("face").querySelector(`option[value="${v}"]`).disabled = !["shear", "angle"].includes(TYPE); });
+    $("face").querySelector('option[value="flange"]').textContent = TYPE === "brace" ? "W column flange (gusset at beam-column joint)" : "W column flange (strong axis)";
+    if (!["shear", "angle"].includes(TYPE) && $("face").value !== "flange") { $("face").value = "flange"; fillSupport(); }
+  }
+  const run = () => { document.querySelectorAll("[data-att]").forEach(el => { el.hidden = el.dataset.att !== $("att").value; }); try { render(design(read())); } catch (e) { console.error(e); } };
+  $("types").addEventListener("click", e => {
+    const b = e.target.closest("button[data-type]"); if (!b) return;
+    TYPE = b.dataset.type; applyType(); run();
+    try { localStorage.setItem("cd-type", TYPE); } catch (_) {}
+  });
+  $("f").addEventListener("input", run);
+  $("f").addEventListener("submit", e => e.preventDefault());
+  try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace"].includes(t)) TYPE = t; } catch (_) {}
+  window.CD = { design, read, setType: t => { TYPE = t; applyType(); run(); } };
+  applyType(); run();
+})();
+</script>
