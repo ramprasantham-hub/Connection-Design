@@ -15,10 +15,10 @@ A browser-based steel connection design tool following CSA S16-19 (limit states 
 | Beam and column splices | Moment + shear (+ axial for columns) | Bolted flange and web plates, milled-end bearing |
 | Brace gusset (slotted HSS) | Axial | Gusset at W beam to W column flange (uniform force method) |
 
-Planned: 3D viewer, base plates and printable reports.
+Planned: base plates and printable reports.
 
 Units: switch between metric (SI) and imperial at the top of the page. Calculations always run in SI because CSA S16 is written in SI; imperial mode converts inputs, results and drawing dimensions.
 
 ## Running
 
-It is a single static page with no build step. Open `index.html` in a browser, or serve the folder with GitHub Pages.
+It is a single static page with no build step. The 3D view loads Three.js r128 from a CDN. Open `index.html` in a browser, or serve the folder with GitHub Pages.

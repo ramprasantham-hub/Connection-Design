@@ -101,6 +101,12 @@ main.results { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 .gov b { color: var(--ink); }
 .drawing { padding: 12px 16px 8px; }
 .drawing h2 { margin: 0; }
+.dhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+#view3dWrap { position: relative; }
+#view3d { height: 440px; border: 1px solid var(--rule); touch-action: none; cursor: grab; }
+#view3d:active { cursor: grabbing; }
+.pick { position: absolute; left: 10px; top: 8px; right: 110px; margin: 0; font: 500 0.8rem var(--f-mono); color: var(--ink); background: color-mix(in srgb, var(--panel) 85%, transparent); padding: 4px 8px; pointer-events: none; }
+.reset3d { position: absolute; right: 10px; top: 8px; font: 600 0.78rem var(--f-body); background: var(--panel); color: var(--ink); border: 1px solid var(--rule); padding: 4px 10px; cursor: pointer; }
 .drawing .svgbox { overflow-x: auto; }
 .drawing svg { display: block; width: 100%; min-width: 520px; height: auto; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.76rem; color: var(--muted); padding-top: 6px; }
@@ -325,13 +331,25 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       </section>
 
       <section class="card drawing">
-        <h2 class="sec">Elevation</h2>
+        <div class="dhead">
+          <h2 class="sec" id="viewTitle">Elevation</h2>
+          <div class="seg" role="group" aria-label="View">
+            <button type="button" id="v2d" class="on" aria-pressed="true">2D elevation</button>
+            <button type="button" id="v3d" aria-pressed="false">3D model</button>
+          </div>
+        </div>
         <div class="svgbox" id="sketch"></div>
+        <div id="view3dWrap" hidden>
+          <div id="view3d"></div>
+          <p id="pick" class="pick"></p>
+          <button type="button" id="reset3d" class="reset3d">Reset view</button>
+        </div>
         <div class="legend">
           <span><i style="background:var(--member)"></i>Supporting member (column or girder)</span>
           <span><i style="background:var(--member2)"></i>Supported member (beam)</span>
           <span><i style="background:var(--plate)"></i>Connection plates</span>
           <span><i style="background:transparent;border-color:var(--accent);border-style:dashed"></i>Fillet welds</span>
+          <span class="leg3d" hidden>3D colours: supporting member dark grey, supported member light grey, plates and angles orange, welds red, bolts black</span>
         </div>
       </section>
 
@@ -351,6 +369,8 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   </footer>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 (() => {
   // ---------- Data ----------
@@ -1406,7 +1426,215 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Elevation of ${br.name} brace on a gusset at the ${col.name} column and ${bm.name} beam">${L.join("")}</svg>`;
   }
 
+  // ---------- 3D model (Three.js) ----------
+  // World axes in mm: x along the beam (away from the support face), y up, z across the beam.
+  const V3 = { on: false, ready: false, R: null };
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#999"; }
+  function init3D() {
+    if (V3.ready) return true;
+    if (!window.THREE || !THREE.OrbitControls) return false;
+    const box = $("view3d");
+    V3.renderer = new THREE.WebGLRenderer({ antialias: true });
+    V3.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    box.appendChild(V3.renderer.domElement);
+    V3.scene = new THREE.Scene();
+    V3.camera = new THREE.PerspectiveCamera(35, 1, 10, 100000);
+    V3.controls = new THREE.OrbitControls(V3.camera, V3.renderer.domElement);
+    V3.controls.enableDamping = true;
+    V3.scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.9));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(1, 2, 1.5); V3.scene.add(sun);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(-1.5, -0.5, -1); V3.scene.add(fill);
+    V3.group = new THREE.Group(); V3.scene.add(V3.group);
+    V3.ray = new THREE.Raycaster(); V3.ptr = new THREE.Vector2();
+    let down = null;
+    V3.renderer.domElement.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
+    V3.renderer.domElement.addEventListener("pointerup", e => {
+      if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return; // a drag, not a click
+      const r = V3.renderer.domElement.getBoundingClientRect();
+      V3.ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+      V3.ray.setFromCamera(V3.ptr, V3.camera);
+      const hit = V3.ray.intersectObjects(V3.group.children, true)[0];
+      select3D(hit ? hit.object : null);
+    });
+    new ResizeObserver(size3D).observe(box);
+    const loop = () => { requestAnimationFrame(loop); if (V3.on) { V3.controls.update(); V3.renderer.render(V3.scene, V3.camera); } };
+    loop();
+    V3.ready = true;
+    return true;
+  }
+  function size3D() {
+    const box = $("view3d"), w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    V3.renderer.setSize(w, h, false); V3.renderer.domElement.style.width = "100%"; V3.renderer.domElement.style.height = "100%";
+    V3.camera.aspect = w / h; V3.camera.updateProjectionMatrix();
+  }
+  function select3D(obj) {
+    if (V3.sel) V3.sel.material.emissive.setHex(0x000000);
+    V3.sel = obj;
+    if (obj) obj.material.emissive.setHex(0x553311);
+    $("pick").textContent = obj ? obj.userData.label : "Click a part to identify it. Drag to rotate, scroll or pinch to zoom, right-drag to pan.";
+  }
+  function build3D(R) {
+    const g = V3.group;
+    while (g.children.length) { const c = g.children.pop(); c.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+    V3.scene.background = new THREE.Color(css("--panel"));
+    const C = { sup: "#7d8a96", mem: "#c9d2da", pl: "#d39a5a", bolt: "#2b3238", weld: "#c0392b" }; // column steel grey, beam light grey, plates primer orange
+    const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: new THREE.Color(c), metalness: 0.25, roughness: 0.6, ...o });
+    const add = (mesh, label, parent = g) => { mesh.userData.label = label; parent.add(mesh); return mesh; };
+    const box = (x0, x1, y0, y1, z0, z1, c, label, parent) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)), mat(c));
+      m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return add(m, label, parent);
+    };
+    const bolt = (p, axis, len, dia, label, parent) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(dia / 2, dia / 2, len, 14), mat(C.bolt, { metalness: 0.6 }));
+      if (axis === "x") m.rotation.z = Math.PI / 2; if (axis === "z") m.rotation.x = Math.PI / 2;
+      m.position.set(...p); add(m, label, parent);
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(dia * 0.85, dia * 0.85, dia * 0.6, 6), mat(C.bolt, { metalness: 0.6 }));
+      head.rotation.copy(m.rotation);
+      [-1, 1].forEach(sg => { const h = head.clone(); h.material = head.material.clone(); const off = new THREE.Vector3(axis === "x" ? 1 : 0, axis === "y" ? 1 : 0, axis === "z" ? 1 : 0).multiplyScalar(sg * len / 2);
+        h.position.set(p[0] + off.x, p[1] + off.y, p[2] + off.z); add(h, label, parent); });
+    };
+    // W shape running along an axis; "dir" = depth direction
+    const wAlong = (run, a0, a1, c, sec, depthDir, color, label, parent) => {
+      const { d, b, t, w } = sec;
+      const put = (along, depth, width, dd, wd) => {
+        const lo = {}, hi = {};
+        lo[run] = a0; hi[run] = a1;
+        lo[depthDir] = c[depthDir] + depth - dd / 2; hi[depthDir] = c[depthDir] + depth + dd / 2;
+        const wDir = ["x", "y", "z"].find(k => k !== run && k !== depthDir);
+        lo[wDir] = c[wDir] - wd / 2; hi[wDir] = c[wDir] + wd / 2;
+        box(lo.x, hi.x, lo.y, hi.y, lo.z, hi.z, color, label, parent);
+      };
+      put(0, d / 2 - t / 2, b, t, b); put(0, -(d / 2 - t / 2), b, t, b); put(0, 0, w, d - 2 * t, w);
+    };
+    const hssAlong = (run, a0, a1, c, H, Bw, t, depthDir, color, label, parent) => {
+      const wDir = ["x", "y", "z"].find(k => k !== run && k !== depthDir);
+      const wall = (dOff, dd, wOff, wd) => { const lo = {}, hi = {}; lo[run] = a0; hi[run] = a1;
+        lo[depthDir] = c[depthDir] + dOff - dd / 2; hi[depthDir] = c[depthDir] + dOff + dd / 2;
+        lo[wDir] = c[wDir] + wOff - wd / 2; hi[wDir] = c[wDir] + wOff + wd / 2; box(lo.x, hi.x, lo.y, hi.y, lo.z, hi.z, color, label, parent); };
+      wall(H / 2 - t / 2, t, 0, Bw); wall(-(H / 2 - t / 2), t, 0, Bw); wall(0, H - 2 * t, Bw / 2 - t / 2, t); wall(0, H - 2 * t, -(Bw / 2 - t / 2), t);
+    };
+    const I = R.I, B = R.B, bt = /^M/.test(I.bolt) ? I.bolt : I.bolt + "″";
+    const boltLbl = `Bolt ${bt} ${I.grade}`;
+    const weld = (x0, x1, y0, y1, z0, z1, label) => box(x0, x1, y0, y1, z0, z1, C.weld, label);
+
+    if (I.type === "splice") {
+      const m = I.sps, isCol = I.spk === "col", gp = new THREE.Group(); g.add(gp);
+      const g2 = I.sgap / 2, Lp = I.sgap + 2 * (2 * I.se + (I.snr - 1) * I.sp), Lw = I.sgap + 2 * (2 * I.sew);
+      const half = Math.max(Lp, 2.2 * m.d) / 2 + 150, o = { x: 0, y: 0, z: 0 };
+      wAlong("x", -half, -g2, o, m, "y", C.sup, `${isCol ? "Lower column" : "Beam"} ${m.name}`, gp);
+      wAlong("x", g2, half, o, m, "y", C.mem, `${isCol ? "Upper column" : "Beam"} ${m.name}`, gp);
+      [1, -1].forEach(sg => {
+        const y0 = sg * m.d / 2, y1 = sg * (m.d / 2 + I.stf);
+        box(-Lp / 2, Lp / 2, Math.min(y0, y1), Math.max(y0, y1), -I.sbf / 2, I.sbf / 2, C.pl, `Flange splice plate PL ${fT(I.stf)}×${fL(I.sbf)}×${fL(Lp)}`, gp);
+        for (const side of [-1, 1]) for (let i = 0; i < I.snr; i++) for (const zz of [-I.sg / 2, I.sg / 2])
+          bolt([side * (g2 + I.se + i * I.sp), sg * (m.d / 2 + I.stf / 2 - m.t / 2), zz], "y", I.stf + m.t + B.d, B.d, boltLbl, gp);
+      });
+      [-1, 1].forEach(sz => box(-Lw / 2, Lw / 2, -R.sp.hw / 2, R.sp.hw / 2, sz * m.w / 2, sz * (m.w / 2 + I.stw), C.pl, `Web splice plate PL ${fT(I.stw)}×${fL(Lw)}×${fL(R.sp.hw)}`, gp));
+      for (const side of [-1, 1]) R.sp.ys.forEach(y => bolt([side * (g2 + I.sew), -y, 0], "z", m.w + 2 * I.stw + B.d, B.d, boltLbl, gp));
+      if (isCol) gp.rotation.z = Math.PI / 2;
+      return;
+    }
+
+    const col = I.col, bm = I.bm, face = I.face;
+    if (I.type === "brace") {
+      const H = bm.d + Math.max(I.Lgc, 600) + 600;
+      wAlong("y", -H + bm.d / 2 + 300, bm.d + 400, { x: -col.d / 2, y: 0, z: 0 }, col, "x", C.sup, `Column ${col.name}`);
+      wAlong("x", 0, Math.max(I.Lgb + 900, 1500), { x: 0, y: bm.d / 2, z: 0 }, bm, "y", C.mem, `Beam ${bm.name}`);
+      const th = I.th * Math.PI / 180, u = [Math.cos(th), Math.sin(th)], nrm = [-Math.sin(th), Math.cos(th)];
+      const WP = [-col.d / 2, -bm.d / 2], br = I.brc;
+      const far = (I.Lgb - WP[0]) * u[0] + (I.Lgc - WP[1]) * u[1], sTip = far + 20, sEnd = sTip - I.Lwb - 20, sOut = sTip + 2.4 * I.Lwb;
+      const P = s => [WP[0] + s * u[0], WP[1] + s * u[1]], off = (p, k) => [p[0] + k * nrm[0], p[1] + k * nrm[1]];
+      const tA = off(P(sTip), br.B / 2 + 30), tB = off(P(sTip), -(br.B / 2 + 30));
+      const pts = [[0, 0], [I.Lgb, 0], tB[0] > tA[0] ? tB : tA, tB[0] > tA[0] ? tA : tB, [0, I.Lgc]];
+      const shp = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, -y)));
+      const gm = new THREE.Mesh(new THREE.ExtrudeGeometry(shp, { depth: I.tg, bevelEnabled: false }), mat(C.pl, { side: THREE.DoubleSide }));
+      gm.position.z = -I.tg / 2; add(gm, `Gusset PL ${fT(I.tg)}, edges ${fL(I.Lgb)} on beam, ${fL(I.Lgc)} on column`);
+      weld(0, I.Lgb, -I.Dge, 0, -I.tg / 2 - I.Dge, I.tg / 2 + I.Dge, `Gusset-to-beam fillet welds ${fT(I.Dge)}, both sides`);
+      weld(0, I.Dge, -I.Lgc, 0, -I.tg / 2 - I.Dge, I.tg / 2 + I.Dge, `Gusset-to-column fillet welds ${fT(I.Dge)}, both sides`);
+      const bg = new THREE.Group(); g.add(bg);
+      const len = sOut - sEnd;
+      hssAlong("x", 0, len, { x: 0, y: 0, z: 0 }, br.B, br.B, br.t, "y", C.mem, `Brace ${br.name}, slotted onto gusset`, bg);
+      const st = P(sEnd); bg.position.set(st[0], -st[1], 0); bg.rotation.z = -th;
+      return;
+    }
+
+    // ----- supporting member -----
+    const Hc = Math.max(bm.d * 2.2, 900);
+    let faceX = 0;
+    if (face === "flange") wAlong("y", -Hc / 2, Hc / 2, { x: -col.d / 2, y: 0, z: 0 }, col, "x", C.sup, `Column ${col.name}`);
+    if (face === "web") { wAlong("y", -Hc / 2, Hc / 2, { x: -col.w / 2, y: 0, z: 0 }, col, "z", C.sup, `Column ${col.name} (weak axis)`); }
+    if (face === "hss") hssAlong("y", -Hc / 2, Hc / 2, { x: -col.B / 2, y: 0, z: 0 }, col.B, col.B, col.t, "x", C.sup, `Column ${col.name}`);
+    if (face === "girder") wAlong("z", -1200, 1200, { x: -col.w / 2, y: bm.d / 2 - col.d / 2, z: 0 }, col, "y", C.sup, `Girder ${col.name}`);
+
+    // ----- supported beam -----
+    const ep = I.type === "endplate";
+    const bx0 = ep ? I.tep : I.gap, bx1 = Math.max(bm.d * 2.2, 1000);
+    const blbl = `Beam ${bm.name}`;
+    if (bm.hss) hssAlong("x", bx0, bx1, { x: 0, y: 0, z: 0 }, bm.d, bm.b, bm.t, "y", C.mem, blbl);
+    else if (R.cope) {
+      const { dc, c, dcb } = R.cope, xc = bx0 + c;
+      box(xc, bx1, bm.d / 2 - bm.t, bm.d / 2, -bm.b / 2, bm.b / 2, C.mem, blbl + ", top flange coped");
+      box(dcb ? xc : bx0, bx1, -bm.d / 2, -bm.d / 2 + bm.t, -bm.b / 2, bm.b / 2, C.mem, blbl);
+      box(xc, bx1, -bm.d / 2 + bm.t, bm.d / 2 - bm.t, -bm.w / 2, bm.w / 2, C.mem, blbl);
+      box(bx0, xc, -bm.d / 2 + (dcb || bm.t), bm.d / 2 - dc, -bm.w / 2, bm.w / 2, C.mem, `${blbl}, cope ${fL(dc)} deep × ${fL(c)} long`);
+    } else wAlong("x", bx0, bx1, { x: 0, y: 0, z: 0 }, bm, "y", C.mem, blbl);
+
+    // ----- connection material -----
+    if (I.type === "shear" || I.type === "moment") {
+      const h = R.h, y0 = -(R.cy + h / 2), tabW = I.a + I.leh, z0 = bm.hss ? bm.b / 2 : bm.w / 2;
+      box(0, tabW, y0, y0 + h, z0, z0 + I.tp, C.pl, `Shear tab PL ${fT(I.tp)}×${fL(tabW)}×${fL(h)}`);
+      weld(-0.01, I.D, y0, y0 + h, z0 - I.D, z0, `Tab fillet weld ${fT(I.D)}, both sides`);
+      weld(-0.01, I.D, y0, y0 + h, z0 + I.tp, z0 + I.tp + I.D, `Tab fillet weld ${fT(I.D)}, both sides`);
+      R.ys.forEach(y => bolt([I.a, -(R.cy + y), I.tp / 2], "z", 2 * z0 + I.tp + B.d, B.d, boltLbl));
+    }
+    if (I.type === "angle") {
+      const [L1, L2, ta] = ANG[I.ang], h = R.h, y0 = -(R.cy + h / 2), lbl = `Clip angle ${dispName(I.ang)}`;
+      [-1, 1].forEach(sz => {
+        box(0, L1, y0, y0 + h, sz * bm.w / 2, sz * (bm.w / 2 + ta), C.pl, lbl);
+        box(0, ta, y0, y0 + h, sz * (bm.w / 2 + ta), sz * (bm.w / 2 + L2), C.pl, lbl);
+        if (I.att === "bolted") R.ys.forEach(y => bolt([0, -(R.cy + y), sz * (bm.w / 2 + I.g2)], "x", ta + (face === "flange" ? col.t : col.w) + B.d, B.d, boltLbl));
+        else weld(-I.Da, 0.01, y0, y0 + h, sz * (bm.w / 2 + L2 - I.Da), sz * (bm.w / 2 + L2), `Fillet weld ${fT(I.Da)} along angle toe`);
+      });
+      R.ys.forEach(y => bolt([I.g1, -(R.cy + y), 0], "z", bm.w + 2 * ta + B.d, B.d, boltLbl));
+    }
+    if (I.type === "moment") {
+      const Lp = I.L1 + (I.nr - 1) * I.sf + I.lep;
+      [1, -1].forEach(sg => {
+        const ya = sg * bm.d / 2, yb = sg * (bm.d / 2 + I.tfp);
+        box(0, Lp, Math.min(ya, yb), Math.max(ya, yb), -I.bfp / 2, I.bfp / 2, C.pl, `Flange plate PL ${fT(I.tfp)}×${fL(I.bfp)}×${fL(Lp)}`);
+        weld(-0.01, I.Dfp, Math.min(ya, yb) - (sg < 0 ? I.Dfp : 0), Math.max(ya, yb) + (sg > 0 ? I.Dfp : 0), -I.bfp / 2, I.bfp / 2, `Flange plate fillet welds ${fT(I.Dfp)} to column`);
+        for (let i = 0; i < I.nr; i++) for (const zz of [-I.g / 2, I.g / 2])
+          bolt([I.L1 + i * I.sf, sg * (bm.d / 2 + I.tfp / 2 - bm.t / 2), zz], "y", I.tfp + bm.t + B.d, B.d, boltLbl);
+      });
+    }
+    if (ep) {
+      const ext = I.pf + I.de, Hp = bm.d + 2 * ext;
+      box(0, I.tep, -Hp / 2, Hp / 2, -I.bep / 2, I.bep / 2, C.pl, `End plate PL ${fT(I.tep)}×${fL(I.bep)}×${fL(Hp)} (4E)`);
+      const rows = [bm.d / 2 + I.pf, bm.d / 2 - bm.t - I.pf, -(bm.d / 2 - bm.t - I.pf), -(bm.d / 2 + I.pf)];
+      rows.forEach(y => [-I.gep / 2, I.gep / 2].forEach(zz => bolt([(I.tep - col.t) / 2, y, zz], "x", I.tep + col.t + B.d, B.d, boltLbl)));
+      weld(I.tep, I.tep + I.Dfl, bm.d / 2 - bm.t - I.Dfl, bm.d / 2 + I.Dfl, -bm.b / 2, bm.b / 2, `Beam flange fillet welds ${fT(I.Dfl)}`);
+      weld(I.tep, I.tep + I.Dfl, -bm.d / 2 - I.Dfl, -bm.d / 2 + bm.t + I.Dfl, -bm.b / 2, bm.b / 2, `Beam flange fillet welds ${fT(I.Dfl)}`);
+    }
+  }
+  function fit3D() {
+    const b = new THREE.Box3().setFromObject(V3.group), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+    const r = Math.max(s.x, s.y, s.z);
+    V3.controls.target.copy(c);
+    V3.camera.position.set(c.x + r * 1.1, c.y + r * 0.7, c.z + r * 1.4);
+    V3.camera.near = r / 100; V3.camera.far = r * 50; V3.camera.updateProjectionMatrix();
+    V3.controls.update();
+  }
+  function show3D(R) {
+    if (!V3.on) return;
+    if (!init3D()) { $("pick").textContent = "The 3D viewer could not load. Check your internet connection and reload the page."; return; }
+    const key = R.I.type + R.I.face + (R.I.spk || "");
+    build3D(R); select3D(null);
+    if (key !== V3.key) { V3.key = key; size3D(); fit3D(); }
+  }
+
   function draw(R) {
+    V3.R = R; show3D(R);
     if (R.I.type === "brace") return drawBrace(R);
     if (R.I.type === "splice") return drawSplice(R);
     drawShear(R);
@@ -1553,11 +1781,25 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   });
   $("f").addEventListener("input", run);
   $("uSI").addEventListener("click", () => setUnits("si"));
+  const setView = three => {
+    V3.on = three;
+    $("sketch").hidden = three; $("view3dWrap").hidden = !three;
+    $("v2d").classList.toggle("on", !three); $("v3d").classList.toggle("on", three);
+    $("v2d").setAttribute("aria-pressed", !three); $("v3d").setAttribute("aria-pressed", three);
+    $("viewTitle").textContent = three ? "3D model" : "Elevation";
+    document.querySelectorAll(".legend > span").forEach(sp => { sp.hidden = sp.classList.contains("leg3d") ? !three : three; });
+    try { localStorage.setItem("cd-view", three ? "3d" : "2d"); } catch (_) {}
+    if (three && V3.R) { V3.key = null; show3D(V3.R); }
+  };
+  $("v2d").addEventListener("click", () => setView(false));
+  $("v3d").addEventListener("click", () => setView(true));
+  $("reset3d").addEventListener("click", () => { if (V3.ready) fit3D(); });
   $("uIMP").addEventListener("click", () => setUnits("imp"));
   $("f").addEventListener("submit", e => e.preventDefault());
   try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace", "splice"].includes(t)) TYPE = t; } catch (_) {}
   window.CD = { setUnits, design, read, setType: t => { TYPE = t; applyType(); run(); } };
   applyType(); run();
   try { if (localStorage.getItem("cd-units") === "imp") setUnits("imp"); } catch (_) {}
+  try { if (localStorage.getItem("cd-view") === "3d") setView(true); } catch (_) {}
 })();
 </script>
