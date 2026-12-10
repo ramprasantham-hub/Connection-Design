@@ -13,10 +13,10 @@ A browser-based steel connection design tool following CSA S16-19 (limit states 
 | Bolted flange plate | Moment + shear | W column flange, HSS column (wall checks per AISC K1 / CIDECT guidance) |
 | Extended end plate (4E) | Moment + shear | W column flange |
 | Beam and column splices | Moment + shear (+ axial for columns) | Bolted flange and web plates, milled-end bearing |
-| Base plate | Axial + shear | W column on concrete pier, 4 anchor rods |
+| Base plate | Axial + shear + moment | W column on concrete pier, 4 anchor rods; moment by rectangular stress block (AISC DG1 method, guidance) |
 | Brace gusset (slotted HSS) | Axial | Gusset at W beam to W column flange (uniform force method) |
 
-Planned: moment base plates and printable reports.
+Planned: printable reports, end plates and brace gussets on HSS columns.
 
 Units: switch between metric (SI) and imperial at the top of the page. Calculations always run in SI because CSA S16 is written in SI; imperial mode converts inputs, results and drawing dimensions.
 

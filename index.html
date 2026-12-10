@@ -199,7 +199,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
         <fieldset>
           <legend>Factored loads</legend>
           <label data-for="shear moment endplate angle splice base">Shear, V<sub>f</sub> <span class="u">kN</span><input id="Vf" type="number" step="1" min="0" value="180"></label>
-          <label data-for="moment endplate splice">Moment, M<sub>f</sub> <span class="u">kN·m</span><input id="Mf" type="number" step="1" min="0" value="150"></label>
+          <label data-for="moment endplate splice base">Moment, M<sub>f</sub> <span class="u">kN·m</span><input id="Mf" type="number" step="1" min="0" value="150"></label>
           <label data-for="brace splice base" data-sp="col">Tension (uplift), T<sub>f</sub> <span class="u">kN</span><input id="Tf" type="number" step="1" min="0" value="600"></label>
           <label data-for="brace splice base" data-sp="col">Compression, C<sub>f</sub> <span class="u">kN</span><input id="Cf" type="number" step="1" min="0" value="500"></label>
         </fieldset>
@@ -311,7 +311,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
           <label>Rod grade<select id="rodg"><option value="36">F1554 Gr 36</option><option value="55">F1554 Gr 55</option><option value="105">F1554 Gr 105</option></select></label>
           <label>Rod spacing along d <span class="u">mm</span><input id="rsx" type="number" step="5" value="200"></label>
           <label>Rod spacing across <span class="u">mm</span><input id="rsz" type="number" step="5" value="200"></label>
-          <p class="hint">Concentrically loaded column base with four anchor rods. Moment bases are not covered yet.</p>
+          <p class="hint">Four anchor rods, two each side of the column. Enter M<sub>f</sub> = 0 for a concentric base; with a moment about the strong axis, bearing uses the rectangular stress block of AISC Design Guide 1.</p>
         </fieldset>
 
         <fieldset data-for="brace">
@@ -1042,48 +1042,105 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       `Rod holes d + 8 = ${f(hole,1)} mm;  edge distances ${f(eN,0)} and ${f(eB,0)} ≥ 1.5d + 10 = ${f(edge,0)} mm   ${eN >= edge && eB >= edge ? "OK" : "NG"}`,
       rodsInside ? `Rods between the flanges: nut clearance to flange ${f(clearF,0)} and to web ${f(clearW,0)} ≥ d + 15 = ${f(rod.d + 15,0)} mm   ${clearF >= rod.d + 15 && clearW >= rod.d + 15 ? "OK" : "NG"}` : `Rods outside the column flanges`,
       `Pier ${f(I.pN,0)} × ${f(I.pB,0)} at least as large as the plate   ${I.pN >= N && I.pB >= Bp ? "OK" : "NG"}`,
+      ...(I.Mf > 0 && rodsInside ? [`Moment base with rods between the flanges: the rod lever arm is short. Rods outside the flanges (rod spacing > d) are usual for moment bases.`] : []),
     ]});
 
     const A1 = N * Bp, A2 = I.pN * I.pB, ratio = Math.min(Math.sqrt(A2 / A1), 2);
-    const Br = 0.85 * PHI_C * fc * A1 * ratio;
-    out.push({ g: G1, title: "Concrete bearing", clause: "S16 Cl. 25.3 with CSA A23.3 Cl. 10.8 (φ_c = 0.65)", demand: Cf, cap: Br, lines: [
-      `A₁ = N B = ${f(A1,0)} mm²;  A₂ (pier) = ${f(A2,0)} mm²;  √(A₂/A₁) = ${f(Math.sqrt(A2 / A1),3)} ≤ 2 → ${f(ratio,3)}`,
-      { t: "res", s: `B_r = 0.85 φ_c f′_c A₁ √(A₂/A₁) = 0.85 × ${PHI_C} × ${fc} × ${f(A1,0)} × ${f(ratio,3)} = ${f(kN(Br))} kN` },
-    ]});
+    const Mf = I.Mf * 1e6, moment = Mf > 0;
+    let Trod = Tf / 4, Y = N, fpUsed = Cf / A1;
+    if (moment) {
+      const fmax = 0.85 * PHI_C * fc * ratio, q = fmax * Bp, e = Cf > 0 ? Mf / Cf : Infinity;
+      const ecrit = N / 2 - Cf / (2 * q), fr = I.rsx / 2;
+      const mB = (N - 0.95 * col.d) / 2;
+      const lines = [
+        `f_p,max = 0.85 φ_c f′_c √(A₂/A₁) = 0.85 × ${PHI_C} × ${fc} × ${f(ratio,3)} = ${f(fmax,2)} MPa;  q_max = f_p,max B = ${f(q,0)} N/mm`,
+        `e = M_f / C_f = ${Number.isFinite(e) ? f(e,0) : "∞"} mm;  e_crit = N/2 − C_f/(2q_max) = ${f(ecrit,0)} mm`,
+      ];
+      let small = e <= ecrit, okY = true, T = 0;
+      if (small) {
+        Y = N - 2 * e; fpUsed = Cf / (Bp * Y);
+        lines.push(`Small moment (e ≤ e_crit): bearing length Y = N − 2e = ${f(Y,0)} mm;  f_p = C_f/(BY) = ${f(fpUsed,2)} MPa;  no anchor rod tension`);
+      } else {
+        const k = fr + N / 2, disc = k * k - 2 * Cf * (e + fr) / q;
+        okY = disc >= 0;
+        Y = okY ? k - Math.sqrt(disc) : NaN; fpUsed = fmax;
+        T = okY ? q * Y - Cf : NaN;
+        lines.push(`Large moment (e > e_crit): rods at f = ${f(fr,0)} mm from the centre`, okY
+          ? `Y = (f + N/2) − √[(f + N/2)² − 2C_f(e + f)/q_max] = ${f(Y,0)} mm;  rod tension T = q_max Y − C_f = ${f(kN(T))} kN (two rods)`
+          : `(f + N/2)² < 2C_f(e + f)/q_max: the plate is too short for this moment. Make N longer or move the rods out.`);
+      }
+      Trod = small ? 0 : T / 2;
+      out.push({ g: G1, title: "Bearing under axial load and moment", clause: "S16 Cl. 25.3 / A23.3 Cl. 10.8 bearing; AISC Design Guide 1 rectangular stress block (guidance)", kind: "info", pass: okY, warnOnly: false, lines });
+      if (okY) {
+        const treqC = Y >= mB ? mB * Math.sqrt(2 * fpUsed / (PHI.s * P.Fy)) : Math.sqrt(4 * fpUsed * Y * (mB - Y / 2) / (PHI.s * P.Fy));
+        out.push({ g: G1, title: "Plate bending, compression side", clause: "Cl. 13.5 plastic, cantilever m = (N − 0.95d)/2", demand: treqC, cap: tp, unitless: true, lines: [
+          `m = ${f(mB,1)} mm;  Y ${Y >= mB ? "≥" : "<"} m`,
+          { t: "res", s: `t_req = ${Y >= mB ? "m √(2f_p/φF_y)" : "√(4 f_p Y (m − Y/2) / φF_y)"} = ${f(treqC,1)} mm  vs  t_p = ${f(tp,1)} mm` },
+        ]});
+        if (!small) {
+          const x = fr - col.d / 2 + col.t / 2;
+          const treqT = Math.sqrt(4 * T * Math.max(x, 0) / (PHI.s * P.Fy * Bp));
+          out.push({ g: G1, title: "Plate bending, tension side", clause: "Cl. 13.5 plastic, rod line to flange centre (guidance)", demand: treqT, cap: tp, unitless: true, lines: [
+            `x = f − d/2 + t_f/2 = ${f(x,1)} mm${x <= 0 ? " (rods inside the flange line: little plate bending)" : ""}`,
+            { t: "res", s: `t_req = √(4 T x / φ F_y B) = ${f(treqT,1)} mm  vs  t_p = ${f(tp,1)} mm` },
+          ]});
+        }
+      }
+      const Ffl = Mf / (col.d - col.t) - Cf / 2;
+      if (Ffl > 0) {
+        const vfl = Math.min(0.67 * PHI.w * 0.707 * I.bpD * I.Xu * 1.5, 0.67 * PHI.w * I.bpD * Math.min(P.Fu, Cs.Fu));
+        const Lfl = 2 * col.b - col.w;
+        out.push({ g: G3, title: "Tension flange welds", clause: "Cl. 13.13.2.2 (θ = 90°)", demand: Ffl, cap: vfl * Lfl, lines: [
+          `Flange force M_f/(d − t) − C_f/2 = ${f(kN(Ffl))} kN on fillets L ≈ 2b − w = ${f(Lfl,0)} mm`,
+          { t: "res", s: `V_r = ${f(vfl,0)} × ${f(Lfl,0)} = ${f(kN(vfl * Lfl))} kN` },
+        ]});
+      }
+    } else {
+      const Br = 0.85 * PHI_C * fc * A1 * ratio;
+      out.push({ g: G1, title: "Concrete bearing", clause: "S16 Cl. 25.3 with CSA A23.3 Cl. 10.8 (φ_c = 0.65)", demand: Cf, cap: Br, lines: [
+        `A₁ = N B = ${f(A1,0)} mm²;  A₂ (pier) = ${f(A2,0)} mm²;  √(A₂/A₁) = ${f(Math.sqrt(A2 / A1),3)} ≤ 2 → ${f(ratio,3)}`,
+        { t: "res", s: `B_r = 0.85 φ_c f′_c A₁ √(A₂/A₁) = 0.85 × ${PHI_C} × ${fc} × ${f(A1,0)} × ${f(ratio,3)} = ${f(kN(Br))} kN` },
+      ]});
 
-    const m = (N - 0.95 * col.d) / 2, n = (Bp - 0.8 * col.b) / 2, np = Math.sqrt(col.d * col.b) / 4;
-    const l = Math.max(m, n, np);
-    const fp = Cf / A1;
-    const treq = l * Math.sqrt(2 * fp / (PHI.s * P.Fy));
-    out.push({ g: G1, title: "Plate bending under bearing", clause: "Cl. 13.5 plastic, cantilever method (CISC Handbook)", demand: treq, cap: tp, unitless: true, lines: [
-      `m = (N − 0.95d)/2 = ${f(m,1)};  n = (B − 0.8b)/2 = ${f(n,1)};  n′ = √(db)/4 = ${f(np,1)} mm  →  ℓ = ${f(l,1)} mm`,
-      `Bearing pressure f_p = C_f / A₁ = ${f(fp,2)} MPa`,
-      { t: "res", s: `t_req = ℓ √(2 f_p / φ F_y) = ${f(treq,1)} mm  vs  t_p = ${f(tp,1)} mm` },
-    ]});
+      const m = (N - 0.95 * col.d) / 2, n = (Bp - 0.8 * col.b) / 2, np = Math.sqrt(col.d * col.b) / 4;
+      const l = Math.max(m, n, np);
+      const fp = Cf / A1;
+      const treq = l * Math.sqrt(2 * fp / (PHI.s * P.Fy));
+      out.push({ g: G1, title: "Plate bending under bearing", clause: "Cl. 13.5 plastic, cantilever method (CISC Handbook)", demand: treq, cap: tp, unitless: true, lines: [
+        `m = (N − 0.95d)/2 = ${f(m,1)};  n = (B − 0.8b)/2 = ${f(n,1)};  n′ = √(db)/4 = ${f(np,1)} mm  →  ℓ = ${f(l,1)} mm`,
+        `Bearing pressure f_p = C_f / A₁ = ${f(fp,2)} MPa`,
+        { t: "res", s: `t_req = ℓ √(2 f_p / φ F_y) = ${f(treq,1)} mm  vs  t_p = ${f(tp,1)} mm` },
+      ]});
 
+    }
     const nr = 4, Ar = rod.A;
     const Trr = PHI_AR * 0.85 * Ar * Fur, Vrr = PHI_AR * 0.6 * 0.7 * Ar * Fur;
-    const tPer = Tf / nr, vPer = Vf / nr;
-    out.push({ g: G2, title: "Anchor rod tension (uplift)", clause: "S16 Cl. 25.2 (T_r = φ_ar 0.85 A_r F_u, φ_ar = 0.67), verify", demand: tPer, cap: Trr, lines: [
+    const tPer = Number.isFinite(Trod) ? Trod : 0, vPer = Vf / nr;
+    if (!Number.isFinite(Trod)) out.push({ g: G2, title: "Anchor rods", clause: "S16 Cl. 25.2", kind: "detail", pass: false, lines: [
+      `Rod tension cannot be found because the bearing block does not fit on the plate. Lengthen the plate or move the rods out, then the rod checks will run.`,
+    ]});
+    else if (tPer > 0) out.push({ g: G2, title: moment ? "Anchor rod tension (moment)" : "Anchor rod tension (uplift)", clause: "S16 Cl. 25.2 (T_r = φ_ar 0.85 A_r F_u, φ_ar = 0.67), verify", demand: tPer, cap: Trr, lines: [
       `${nr} rods ${I.rod}${rod.imp ? "″" : ""} F1554 Gr ${I.rodg}: A_r = ${Ar} mm², F_u = ${Fur} MPa`,
-      { t: "res", s: `Per rod T_f = ${f(kN(tPer))} kN;  T_r = ${PHI_AR} × 0.85 × ${Ar} × ${Fur} = ${f(kN(Trr))} kN` },
+      { t: "res", s: `Per rod T_f = ${f(kN(tPer))} kN${moment ? " (two rods on the tension side)" : ""};  T_r = ${PHI_AR} × 0.85 × ${Ar} × ${Fur} = ${f(kN(Trr))} kN` },
     ]});
     const inter = Math.hypot(tPer / Trr, vPer / Vrr);
-    out.push({ g: G2, title: "Anchor rod shear with tension", clause: "Shear on rods, threads in shear plane; (T/T_r)² + (V/V_r)² ≤ 1", demand: inter, cap: 1, unitless: true, lines: [
+    if (Number.isFinite(Trod)) out.push({ g: G2, title: "Anchor rod shear with tension", clause: "Shear on rods, threads in shear plane; (T/T_r)² + (V/V_r)² ≤ 1", demand: inter, cap: 1, unitless: true, lines: [
       `V_r per rod = φ_ar 0.6 × 0.7 A_r F_u = ${f(kN(Vrr))} kN;  V_f per rod = ${f(kN(vPer))} kN`,
       { t: "res", s: `√[(${f(kN(tPer))}/${f(kN(Trr))})² + (${f(kN(vPer))}/${f(kN(Vrr))})²] = ${f(inter,3)}` },
       { t: "txt", s: "Oversized holes let rods slip before bearing. Many designs take shear by friction under compression or with a shear lug instead. Concrete breakout and pull-out (CSA A23.3 Annex D) are not checked here." },
     ]});
     // plate bending from rod tension: 45° spread to nearest supporting element
     const a = Math.max(rodsInside ? Math.min(clearF, clearW) : (I.rsx - col.d) / 2, 10);
-    const be = Math.min(2 * a, Bp / 2);
-    const Mu = tPer * a, tReqU = Math.sqrt(4 * Mu / (PHI.s * P.Fy * be));
-    out.push({ g: G2, title: "Plate bending from rod uplift", clause: "Cl. 13.5 plastic, 45° effective width (guidance)", demand: tReqU, cap: tp, unitless: true, lines: [
-      `Rod to nearest column element a = ${f(a,1)} mm;  effective width b_e = 2a ≤ B/2 = ${f(be,0)} mm`,
-      `M = T a = ${f(Mu / 1e6,2)} kN·m per rod`,
-      { t: "res", s: `t_req = √(4M / φ F_y b_e) = ${f(tReqU,1)} mm  vs  t_p = ${f(tp,1)} mm` },
-    ]});
+    if (!moment && tPer > 0) {
+      const be = Math.min(2 * a, Bp / 2);
+      const Mu = tPer * a, tReqU = Math.sqrt(4 * Mu / (PHI.s * P.Fy * be));
+      out.push({ g: G2, title: "Plate bending from rod uplift", clause: "Cl. 13.5 plastic, 45° effective width (guidance)", demand: tReqU, cap: tp, unitless: true, lines: [
+        `Rod to nearest column element a = ${f(a,1)} mm;  effective width b_e = 2a ≤ B/2 = ${f(be,0)} mm`,
+        `M = T a = ${f(Mu / 1e6,2)} kN·m per rod`,
+        { t: "res", s: `t_req = √(4M / φ F_y b_e) = ${f(tReqU,1)} mm  vs  t_p = ${f(tp,1)} mm` },
+      ]});
 
+    }
     const Lw = 2 * (2 * col.b - col.w) + 2 * (col.d - 2 * col.t);
     const vw = Math.min(0.67 * PHI.w * 0.707 * I.bpD * I.Xu * 1.5, 0.67 * PHI.w * I.bpD * Math.min(P.Fu, Cs.Fu));
     const LwWeb = 2 * (col.d - 2 * col.t), vwWeb = Math.min(0.67 * PHI.w * 0.707 * I.bpD * I.Xu, 0.67 * PHI.w * I.bpD * Math.min(P.Fu, Cs.Fu));
@@ -1434,7 +1491,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     $("badge").className = "badge " + (hard.length ? "bad" : "ok");
     $("badge").textContent = hard.length ? (stiffOnly ? "Stiffeners required" : "Not adequate") : warns.length ? "Adequate, review notes" : "Adequate";
     const kv = [["V<sub>f</sub>", fF(I.Vf * 1000)]];
-    if (I.type === "base") kv.splice(0, 1, ["C<sub>f</sub>", fF(I.Cf * 1000)], ["T<sub>f</sub>", fF(I.Tf * 1000)], ["V<sub>f</sub>", fF(I.Vf * 1000)]);
+    if (I.type === "base") kv.splice(0, 1, ["C<sub>f</sub>", fF(I.Cf * 1000)], I.Mf > 0 ? ["M<sub>f</sub>", fM(I.Mf * 1e6)] : ["T<sub>f</sub>", fF(I.Tf * 1000)], ["V<sub>f</sub>", fF(I.Vf * 1000)]);
     if (I.type === "splice" && I.spk === "col") kv.push(["T<sub>f</sub>", fF(I.Tf * 1000)], ["C<sub>f</sub>", fF(I.Cf * 1000)]);
     if (["moment", "endplate", "splice"].includes(I.type)) kv.push(["M<sub>f</sub>", fM(I.Mf * 1e6)], ["Flange force", fF(R.Ff)]);
     if (I.type === "brace") kv.splice(0, 1, ["T<sub>f</sub>", fF(I.Tf * 1000)], ["C<sub>f</sub>", fF(I.Cf * 1000)]);
