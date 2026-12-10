@@ -396,6 +396,8 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
           <label>Edge on column, L<sub>c</sub> <span class="u">mm</span><input id="Lgc" type="number" step="5" value="450"></label>
           <label>Gusset free length, L<sub>avg</sub> <span class="u">mm</span><input id="Lavg" type="number" step="5" value="150"></label>
           <label>Gusset edge welds, D <span class="u">mm</span><input id="Dge" type="number" step="1" value="8"></label>
+          <label class="full">Seismic design (Clause 27)<select id="seis"><option value="none">None: design for the factored loads</option><option value="LD">Type LD concentrically braced frame</option><option value="MD">Type MD concentrically braced frame</option></select></label>
+          <label data-when="seis=LD,MD">Brace length, work point to work point <span class="u">mm</span><input id="Lbr" type="number" step="50" value="5000"></label>
           <p class="hint">Gusset welded to the column flange and the beam bottom flange. Interface forces use the uniform force method with the work point at the beam and column centrelines. L<sub>avg</sub> is the average of the Thornton buckling lengths.</p>
         </fieldset>
 
@@ -645,7 +647,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       lev: v("lev"), leh: v("leh"), a: v("a"), D: v("D"), Xu: v("Xu"), gap: v("gap"), ecc: $("ecc").value,
       bpc: sec($("bpc").value), cst: TYPE === "base" ? STEEL[$("bpcs").value] : STEEL[$("cst").value], bpN: v("bpN"), bpB: v("bpB"), bpt: v("bpt"), bpst: STEEL[$("bpst").value], fc: v("fc"), bpD: v("bpD"), pN: v("pN"), pB: v("pB"), hef: v("hef"), grout: v("grout"), crk: $("crk").value, condA: $("condA").value, lug: $("lug").value, anchRe: $("anchRe").value, DL: v("DL"), dL: v("dL"), bL: v("bL"), tL: v("tL"), rod: $("rod").value, rodg: $("rodg").value, rsx: v("rsx"), rsz: v("rsz"),
       spk: $("spk").value, sps: sec($("sps").value), spst: STEEL[$("spst").value], mill: $("mill").checked, sgap: v("sgap"), spp: STEEL[$("spp").value], stf: v("stf"), sbf: v("sbf"), snr: Math.max(1, Math.round(v("snr"))), sp: v("sp"), sg: v("sg"), se: v("se"), stw: v("stw"), snw: Math.max(2, Math.round(v("snw"))), spw: v("spw"), sew: v("sew"),
-      Tf: v("Tf"), Cf: v("Cf"), brc: hss($("brc").value), brst: STEEL[$("brst").value], th: v("ang_b"), Lwb: v("Lwb"), Dbr: v("Dbr"), tg: v("tg"), gst: STEEL[$("gst").value], Lgb: v("Lgb"), Lgc: v("Lgc"), Lavg: v("Lavg"), Dge: v("Dge"),
+      Tf: v("Tf"), Cf: v("Cf"), brc: hss($("brc").value), brst: STEEL[$("brst").value], th: v("ang_b"), Lwb: v("Lwb"), Dbr: v("Dbr"), tg: v("tg"), gst: STEEL[$("gst").value], Lgb: v("Lgb"), Lgc: v("Lgc"), Lavg: v("Lavg"), Dge: v("Dge"), seis: $("seis").value, Lbr: v("Lbr"),
       tabAtt: $("tabAtt").value, nc: +$("nc").value, sc: v("sc"), htab: v("htab"), wtab: v("wtab"), Dtb: v("Dtb"),
       angN: $("angN").value, attb: $("attb").value, nca: +$("nca").value, sca: v("sca"), ha: v("ha"), Dab: v("Dab"),
       ang: $("ang").value, ast: STEEL[$("ast").value], att: $("att").value, na: Math.max(2, Math.round(v("na"))), sa: v("sa"), leva: v("leva"), g1: v("g1"), g2: v("g2"), Da: v("Da"),
@@ -1105,13 +1107,39 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   function braceGusset(I) {
     const G1 = "Brace", G2 = "Gusset", G3 = "Gusset interfaces";
     const br = I.brc, Pb = I.brst, Pg = I.gst, bm = I.bm, col = I.col, Bs = I.bst, Cs = I.cst;
-    const Tf = I.Tf * 1000, Cf = I.Cf * 1000, Pmax = Math.max(Tf, Cf);
     const tg = I.tg, Lw = I.Lwb, Bw = br.B;
     const out = [];
+    let Tf = I.Tf * 1000, Cf = I.Cf * 1000;
+    const seis = I.seis === "LD" || I.seis === "MD";
+    if (seis) {
+      const GS = "Seismic (Clause 27)";
+      const A = br.B ** 2 - (br.B - 2 * br.t) ** 2, Ib = (br.B ** 4 - (br.B - 2 * br.t) ** 4) / 12, r = Math.sqrt(Ib / A);
+      const RyFy = Math.max(1.1 * Pb.Fy, 460), KLr = I.Lbr / r;
+      const lam = KLr * Math.sqrt(RyFy / (Math.PI ** 2 * E));
+      const Tu = A * RyFy, Cu = Math.min(1.2 * A * RyFy * Math.pow(1 + Math.pow(lam, 2 * 1.34), -1 / 1.34), Tu);
+      const bt = (br.B - 4 * br.t) / br.t, btLim = (I.seis === "MD" ? 330 : 375) / Math.sqrt(Pb.Fy);
+      out.push({ g: GS, title: "Brace probable resistances (capacity design)", clause: `S16-19 Cl. 27.${I.seis === "MD" ? 5 : 6}; connections designed for T_u and C_u`, kind: "info", pass: true, lines: [
+        `A_g = ${f(A,0)} mm² (square corners);  r = ${f(r,1)} mm;  KL/r = 1.0 × ${I.Lbr} / ${f(r,1)} = ${f(KLr,0)}`,
+        `R_y F_y = max(1.1 F_y, 460) = ${f(RyFy,0)} MPa (HSS)`,
+        `T_u = A_g R_y F_y = ${f(kN(Tu))} kN`,
+        `C_u = 1.2 A_g R_y F_y (1 + λ^2n)^(−1/n) with λ = ${f(lam,3)} → ${f(kN(Cu))} kN (≤ T_u)`,
+        { t: "res", s: `Connection design forces: tension max(T_f, T_u) = ${f(kN(Math.max(Tf, Tu)))} kN;  compression max(C_f, C_u) = ${f(kN(Math.max(Cf, Cu)))} kN` },
+      ]});
+      const okS = KLr <= 200 && bt <= btLim;
+      out.push({ g: GS, title: "Brace slenderness and wall class", clause: `Cl. 27.${I.seis === "MD" ? 5 : 6} limits (verify against the edition in use)`, kind: "detail", pass: okS, lines: [
+        `KL/r = ${f(KLr,0)} ≤ 200   ${KLr <= 200 ? "OK" : "NG"}`,
+        `(B − 4t)/t = ${f(bt,1)} ≤ ${I.seis === "MD" ? 330 : 375}/√F_y = ${f(btLim,1)}   ${bt <= btLim ? "OK" : "NG"}`,
+      ]});
+      out.push({ g: GS, title: "Gusset hinge zone", clause: "Detailing for out-of-plane brace buckling", kind: "detail", pass: true, warnOnly: true, lines: [
+        { t: "txt", s: `Stop the brace at least 2t_g = ${2 * tg} mm short of the line where the gusset is restrained by the beam and column, so the gusset can bend out of plane. Net section at the brace slot usually needs reinforcing plates to reach T_u.` },
+      ]});
+      Tf = Math.max(Tf, Tu); Cf = Math.max(Cf, Cu);
+    }
+    const Pmax = Math.max(Tf, Cf);
 
     // brace
     const Ag = 4 * br.t * (br.B - br.t);
-    out.push({ g: G1, title: "Brace gross section yield", clause: "Cl. 13.2(a)(i)", demand: Tf, cap: PHI.s * Ag * Pb.Fy, lines: [
+    if (!seis) out.push({ g: G1, title: "Brace gross section yield", clause: "Cl. 13.2(a)(i)", demand: Tf, cap: PHI.s * Ag * Pb.Fy, lines: [
       `A_g = 4t(B − t) = 4 × ${br.t} × (${br.B} − ${br.t}) = ${f(Ag,0)} mm²`,
       { t: "res", s: `T_r = φ A_g F_y = ${PHI.s} × ${f(Ag,0)} × ${Pb.Fy} = ${f(kN(PHI.s * Ag * Pb.Fy))} kN` },
     ]});
@@ -1203,7 +1231,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       { t: "res", s: `B_r = φ_bi w_c (L_c + 10 t_c) F_y = ${PHI.bi} × ${col.w} × (${I.Lgc} + 10 × ${col.t}) × ${Cs.Fy} = ${f(kN(Brc))} kN` },
     ]});
     out.push({ g: G3, title: "Not yet included", clause: "Review separately", kind: "detail", pass: false, warnOnly: true, lines: [
-      { t: "txt", s: `Beam-to-column connection force from the UFM (V_b = ${f(kN(Vb))} kN plus beam shear), seismic (Clause 27) detailing and the 2t hinge clearance, and the misfit moment if the gusset edges differ from α and β.` },
+      { t: "txt", s: `Beam-to-column connection force from the UFM (V_b = ${f(kN(Vb))} kN plus beam shear), ${seis ? "brace slot reinforcing plates, the beam and column design for the unbalanced brace forces," : "seismic (Clause 27) detailing and the 2t hinge clearance,"} and the misfit moment if the gusset edges differ from α and β.` },
     ]});
     return { checks: out, Ww, alpha, beta };
   }
