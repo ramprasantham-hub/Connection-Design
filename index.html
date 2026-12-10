@@ -2595,27 +2595,43 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       return prod(base).map(c => ({ c, cost: (anyB ? c.na * +(c.nca || 1) * 10000 : c.ha * 20) + angW(c.ang) + (c.Dab || 0) * 50 + (c.Da || 0) * 50 }));
     }
     if (TYPE === "endplate") return prod({ bolt: ["3/4", "7/8", "1"], tep: PLT.slice(4, 15) }).map(c => ({ c, cost: BOLTS[c.bolt].d * 100 + c.tep }));
-    if (TYPE === "base") return prod({ bpt: PLT.slice(4), rod: Object.keys(RODS), rodg: ["36", "55", "105"] }).map(c => ({ c, cost: c.bpt * 1000 + RODS[c.rod].A * ROD_FU[c.rodg] / 1000 }));
+    if (TYPE === "base") {
+      const plate = prod({ bpt: PLT.slice(4), rod: Object.keys(RODS), rodg: ["36", "55", "105"] }).map(c => ({ c, cost: c.bpt * 1000 + RODS[c.rod].A * ROD_FU[c.rodg] / 1000 }));
+      if (I.lug !== "yes") return plate;
+      // two stages: plate and rods first (lug checks ignored), then the lug
+      plate.stage2 = prod({ tL: PLT.slice(4, 14), dL: range(100, 300, 25), DL: [8, 10, 12, 16] }).map(c => ({ c, cost: c.tL * c.dL + c.DL * 100 }));
+      plate.ignore = "Shear lug";
+      return plate;
+    }
     if (TYPE === "brace") return prod({ tg: PLT.slice(2, 12), Lwb: range(150, 600, 25), Dbr: [5, 6, 8, 10] }).map(c => ({ c, cost: c.tg * c.Lwb + c.Dbr * 200 }));
     if (TYPE === "splice") return prod({ snr: range(2, 8), stf: PLT.slice(2, 12), snw: range(2, 8) }).map(c => ({ c, cost: c.snr * 2000 + c.stf * 100 + c.snw * 500 }));
     return [];
   }
-  const passes = R => R.checks.every(c => c.kind ? (c.pass || (c.warnOnly && !c.autoReq)) : (c.pass || c.stiff));
+  const passes = (R, ignore) => R.checks.every(c => c.g === ignore || (c.kind ? (c.pass || (c.warnOnly && !c.autoReq)) : (c.pass || c.stiff)));
   const labelOf = id => { const l = $(id).closest("label"); if (!l) return id; const c = l.cloneNode(true); c.querySelectorAll("input, select, .u").forEach(x => x.remove()); return c.textContent.trim().replace(/,$/, ""); };
   const shownVal = (id, v) => { const el = $(id); if (el.tagName === "SELECT") { const o = [...el.options].find(o => o.value === String(v)); return o ? o.textContent : v; } return el.dataset.q === "len" ? fL(+v) : v; };
   function autoSize() {
     const wasImp = imp(UNITS); if (wasImp) setUnits("si");
-    const ids = new Set(), cand = autoSpace().sort((a, b) => a.cost - b.cost);
-    cand.forEach(x => Object.keys(x.c).forEach(k => ids.add(k)));
+    const space = autoSpace(), stages = [{ cand: space, ignore: space.ignore }];
+    if (space.stage2) stages.push({ cand: space.stage2 });
+    const ids = new Set();
+    stages.forEach(st => { st.cand.sort((a, b) => a.cost - b.cost); st.cand.forEach(x => Object.keys(x.c).forEach(k => ids.add(k))); });
+    const cand = space;
     const before = {}; ids.forEach(k => before[k] = $(k).value);
-    let found = null, tried = 0, lastR = null;
-    for (const { c } of cand) {
-      Object.entries(c).forEach(([k, v]) => { $(k).value = v; });
-      tried++;
-      let R; try { R = design(read()); } catch (_) { continue; }
-      lastR = R;
-      if (passes(R)) { found = { c, R }; break; }
+    let found = null, tried = 0, lastR = null, picked = {};
+    for (const st of stages) {
+      found = null;
+      for (const { c } of st.cand) {
+        Object.entries(c).forEach(([k, v]) => { $(k).value = v; });
+        tried++;
+        let R; try { R = design(read()); } catch (_) { continue; }
+        lastR = R;
+        if (passes(R, st.ignore)) { found = { c, R }; break; }
+      }
+      if (!found) break;
+      Object.assign(picked, found.c);
     }
+    if (found) found.c = picked;
     if (!found) Object.entries(before).forEach(([k, v]) => { $(k).value = v; });
     run();
     if (wasImp) setUnits("imp");
