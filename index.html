@@ -370,6 +370,16 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
           <label>Rod grade<select id="rodg"><option value="36">F1554 Gr 36</option><option value="55" selected>F1554 Gr 55</option><option value="105">F1554 Gr 105</option></select></label>
           <label>Rod spacing along d <span class="u">mm</span><input id="rsx" type="number" step="5" value="440"></label>
           <label>Rod spacing across <span class="u">mm</span><input id="rsz" type="number" step="5" value="300"></label>
+          <label>Rod embedment, h<sub>ef</sub> <span class="u">mm</span><input id="hef" type="number" step="25" value="400"></label>
+          <label>Grout thickness <span class="u">mm</span><input id="grout" type="number" step="5" value="25"></label>
+          <label>Concrete<select id="crk"><option value="cracked">Cracked (default)</option><option value="uncracked">Uncracked</option></select></label>
+          <label>Supplementary reinforcement<select id="condA"><option value="B">No (Condition B)</option><option value="A">Yes, ties around rods (Condition A)</option></select></label>
+          <label class="full">Concrete breakout<select id="anchRe"><option value="no">Check plain concrete breakout</option><option value="yes">Anchor reinforcement takes the rod forces</option></select></label>
+          <label class="full">Shear transfer<select id="lug"><option value="rods">Anchor rods (shear on rods)</option><option value="yes" selected>Shear lug under the plate</option></select></label>
+          <label data-when="lug=yes">Lug depth below grout <span class="u">mm</span><input id="dL" type="number" step="5" value="150"></label>
+          <label data-when="lug=yes">Lug width <span class="u">mm</span><input id="bL" type="number" step="5" value="250"></label>
+          <label data-when="lug=yes">Lug thickness <span class="u">mm</span><input id="tL" type="number" step="1" value="38"></label>
+          <label data-when="lug=yes">Lug fillet weld, D <span class="u">mm</span><input id="DL" type="number" step="1" value="12"></label>
           <p class="hint">Four anchor rods, two each side of the column. Enter M<sub>f</sub> = 0 for a concentric base; with a moment about the strong axis, bearing uses the rectangular stress block of AISC Design Guide 1.</p>
         </fieldset>
 
@@ -458,7 +468,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 
   <footer>
     <p>Method: limit states design to CSA S16-19. Imperial mode converts inputs and results; all calculations run in SI. Bolt groups use the elastic method, which is conservative compared with the instantaneous centre tables in the CISC Handbook. Weld groups use an elastic line analysis with the directional strength increase of Cl. 13.13.2.2. Flange force in moment connections is M<sub>f</sub> divided by the distance between flange plate centroids.</p>
-    <p>Base plates cover axial load, shear and strong-axis moment on W columns (moment by the rectangular stress block of AISC Design Guide 1, as guidance); concrete breakout (CSA A23.3 Annex D) is not checked. End plate and brace connections work at W column flanges and HSS column walls (HSS wall checks are guidance). HSS beams are available on shear tabs. Not yet covered: local web buckling at copes, column panel zone shear, beam flexural capacity with flange holes, stiffener design, and seismic (Clause 27) requirements.</p>
+    <p>Base plates cover axial load, shear and strong-axis moment on W columns (moment by the rectangular stress block of AISC Design Guide 1, as guidance); anchor rods are checked for concrete breakout, pull-out, side-face blowout and pry-out to CSA A23.3-19 Clause 17, or for required anchor reinforcement, and an optional shear lug is checked as guidance. End plate and brace connections work at W column flanges and HSS column walls (HSS wall checks are guidance). HSS beams are available on shear tabs. Not yet covered: local web buckling at copes, column panel zone shear, beam flexural capacity with flange holes, stiffener design, and seismic (Clause 27) requirements.</p>
   </footer>
 </div>
 
@@ -587,7 +597,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     stress: { si: "MPa",  imp: "ksi",    k: 0.145038,    dp: 2 },
   };
   const qOf = txt => ({ "mm": "len", "kN": "force", "kN·m": "moment", "MPa": "stress" })[txt.trim()];
-  const THK = ["tp", "tfp", "tep", "tg", "D", "Dfp", "Dfl", "Dwe", "Da", "Dbr", "Dge", "Dtb", "Dab"];
+  const THK = ["tp", "tfp", "tep", "tg", "D", "Dfp", "Dfl", "Dwe", "Da", "Dbr", "Dge", "Dtb", "Dab", "tL", "DL"];
   document.querySelectorAll("label .u").forEach(sp => {
     const q = qOf(sp.textContent), inp = sp.parentElement.querySelector("input");
     if (q && inp) { inp.dataset.q = q; sp.dataset.q = q; }
@@ -633,7 +643,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       bm: HSSB[$("bm").value] ? hssb($("bm").value) : sec($("bm").value), bst: STEEL[$("bst").value], bolt: $("bolt").value, grade: $("grade").value, thr: $("thr").checked,
       edge: $("edge").value, n: Math.max(1, Math.round(v("n"))), s: v("s"), tp: v("tp"), pst: STEEL[$("pst").value],
       lev: v("lev"), leh: v("leh"), a: v("a"), D: v("D"), Xu: v("Xu"), gap: v("gap"), ecc: $("ecc").value,
-      bpc: sec($("bpc").value), cst: TYPE === "base" ? STEEL[$("bpcs").value] : STEEL[$("cst").value], bpN: v("bpN"), bpB: v("bpB"), bpt: v("bpt"), bpst: STEEL[$("bpst").value], fc: v("fc"), bpD: v("bpD"), pN: v("pN"), pB: v("pB"), rod: $("rod").value, rodg: $("rodg").value, rsx: v("rsx"), rsz: v("rsz"),
+      bpc: sec($("bpc").value), cst: TYPE === "base" ? STEEL[$("bpcs").value] : STEEL[$("cst").value], bpN: v("bpN"), bpB: v("bpB"), bpt: v("bpt"), bpst: STEEL[$("bpst").value], fc: v("fc"), bpD: v("bpD"), pN: v("pN"), pB: v("pB"), hef: v("hef"), grout: v("grout"), crk: $("crk").value, condA: $("condA").value, lug: $("lug").value, anchRe: $("anchRe").value, DL: v("DL"), dL: v("dL"), bL: v("bL"), tL: v("tL"), rod: $("rod").value, rodg: $("rodg").value, rsx: v("rsx"), rsz: v("rsz"),
       spk: $("spk").value, sps: sec($("sps").value), spst: STEEL[$("spst").value], mill: $("mill").checked, sgap: v("sgap"), spp: STEEL[$("spp").value], stf: v("stf"), sbf: v("sbf"), snr: Math.max(1, Math.round(v("snr"))), sp: v("sp"), sg: v("sg"), se: v("se"), stw: v("stw"), snw: Math.max(2, Math.round(v("snw"))), spw: v("spw"), sew: v("sew"),
       Tf: v("Tf"), Cf: v("Cf"), brc: hss($("brc").value), brst: STEEL[$("brst").value], th: v("ang_b"), Lwb: v("Lwb"), Dbr: v("Dbr"), tg: v("tg"), gst: STEEL[$("gst").value], Lgb: v("Lgb"), Lgc: v("Lgc"), Lavg: v("Lavg"), Dge: v("Dge"),
       tabAtt: $("tabAtt").value, nc: +$("nc").value, sc: v("sc"), htab: v("htab"), wtab: v("wtab"), Dtb: v("Dtb"),
@@ -1390,7 +1400,8 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     }
     const nr = 4, Ar = rod.A;
     const Trr = PHI_AR * 0.85 * Ar * Fur, Vrr = PHI_AR * 0.6 * 0.7 * Ar * Fur;
-    const tPer = Number.isFinite(Trod) ? Trod : 0, vPer = Vf / nr;
+    const lug = I.lug === "yes";
+    const tPer = Number.isFinite(Trod) ? Trod : 0, vPer = lug ? 0 : Vf / nr;
     if (!Number.isFinite(Trod)) out.push({ g: G2, title: "Anchor rods", clause: "S16 Cl. 25.2", kind: "detail", pass: false, lines: [
       `Rod tension cannot be found because the bearing block does not fit on the plate. Lengthen the plate or move the rods out, then the rod checks will run.`,
     ]});
@@ -1402,8 +1413,10 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     if (Number.isFinite(Trod)) out.push({ g: G2, title: "Anchor rod shear with tension", clause: "Shear on rods, threads in shear plane; (T/T_r)² + (V/V_r)² ≤ 1", demand: inter, cap: 1, unitless: true, lines: [
       `V_r per rod = φ_ar 0.6 × 0.7 A_r F_u = ${f(kN(Vrr))} kN;  V_f per rod = ${f(kN(vPer))} kN`,
       { t: "res", s: `√[(${f(kN(tPer))}/${f(kN(Trr))})² + (${f(kN(vPer))}/${f(kN(Vrr))})²] = ${f(inter,3)}` },
-      { t: "txt", s: "Oversized holes let rods slip before bearing. Many designs take shear by friction under compression or with a shear lug instead. Concrete breakout and pull-out (CSA A23.3 Annex D) are not checked here." },
+      { t: "txt", s: lug ? "Shear is taken by the shear lug, so the rods carry tension only." : "Oversized holes let rods slip before bearing. Use plate washers welded to the plate, or a shear lug, so all rods share the shear." },
     ]});
+    if (Number.isFinite(Trod)) out.push(...concreteAnchor(I, tPer, moment ? 2 : 4, lug ? 0 : Vf, rod));
+    if (lug) out.push(...shearLug(I, Vf, P));
     // plate bending from rod tension: 45° spread to nearest supporting element
     const a = Math.max(rodsInside ? Math.min(clearF, clearW) : (I.rsx - col.d) / 2, 10);
     if (!moment && tPer > 0) {
@@ -1428,6 +1441,112 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     return { checks: out, a, rodsInside };
   }
 
+  // Concrete capacity of the anchor rod group, CSA A23.3-19 Clause 17 (Annex D in A23.3-14). Cast-in headed rods (nut at the bottom).
+  function concreteAnchor(I, tPer, nT, V, rod) {
+    const G = "Anchor rods in concrete", out = [], fc = I.fc, PHI_CC = 0.65, lam = 1.0;
+    if (I.anchRe === "yes") {
+      const PHI_SR = 0.85, fy = 400, Nf = tPer * nT;
+      const AsT = Nf / (PHI_SR * fy), AsV = V / (PHI_SR * fy);
+      const F = 1.6 * rod.d, Abrg = 0.866 * F * F - Math.PI * rod.d ** 2 / 4, Npr = (I.crk === "cracked" ? 1.0 : 1.4) * PHI_CC * 8 * Abrg * fc;
+      out.push({ g: G, title: "Anchor reinforcement (required area)", clause: "CSA A23.3-19 Cl. 17.5.2.9; φ_s = 0.85, f_y = 400 MPa", kind: "detail", pass: true, warnOnly: true, lines: [
+        `Tension reinforcement developed on both sides of the breakout surface: A_s ≥ N_f / (φ_s f_y) = ${f(kN(Nf))} kN / (0.85 × 400) = ${f(AsT,0)} mm²${Nf > 0 ? ` (for example ${Math.ceil(AsT / 200)} legs of 15M)` : ""}`,
+        `Shear: hairpins or ties at the front rods, A_s ≥ V_f / (φ_s f_y) = ${f(AsV,0)} mm²${V > 0 ? ` (${Math.ceil(AsV / 200)} legs of 15M)` : ""}`,
+        { t: "txt", s: "Concrete breakout is then not relied on. The bars must be detailed and developed by the concrete designer. Pull-out still applies." },
+      ]});
+      if (tPer > 0) out.push({ g: G, title: "Pull-out of the anchor nut", clause: "CSA A23.3-19 Cl. 17.6.3", demand: tPer, cap: Npr, lines: [
+        { t: "res", s: `N_pr = ψ_c,P φ_c 8 A_brg f′_c = ${f(kN(Npr))} kN per rod (A_brg = ${f(Abrg,0)} mm², heavy hex nut)` },
+      ]});
+      return out;
+    }
+    const cr = I.crk === "cracked", Rc = I.condA === "A" ? 1.15 : 1.0;
+    const cx = (I.pN - I.rsx) / 2, cz = (I.pB - I.rsz) / 2, cmin = Math.min(cx, cz), cmax = Math.max(cx, cz);
+    let h = I.hef;
+    const near = cx < 1.5 * h && cz < 1.5 * h;
+    if (near) h = Math.min(h, Math.max(cmax / 1.5, Math.max(I.rsx, I.rsz) / 3));
+    const Nb = 10 * PHI_CC * lam * Math.sqrt(fc) * h ** 1.5 * Rc;
+    const ANco = 9 * h * h;
+    const proj = (c1, s, c2) => Math.min(c1, 1.5 * h) + Math.min(s, 3 * h) + Math.min(c2, 1.5 * h);
+    const area = n => n === 2 ? (Math.min(cx, 1.5 * h) + Math.min(I.rsx + cx, 1.5 * h)) * proj(cz, I.rsz, cz) : proj(cx, I.rsx, cx) * proj(cz, I.rsz, cz);
+    const psiEd = cmin >= 1.5 * h ? 1 : 0.7 + 0.3 * cmin / (1.5 * h), psiC = cr ? 1.0 : 1.25;
+    const Ncb = n => Math.min(area(n), n * ANco) / ANco * psiEd * psiC * Nb;
+    const head = [`Edge distances: along d c = (pier − s)/2 = ${f(cx,0)} mm, across c = ${f(cz,0)} mm;  h_ef = ${I.hef} mm${h < I.hef ? ` → reduced to ${f(h,0)} mm (narrow pier, Cl. 17.6.2.3)` : ""}`,
+      `${cr ? "Cracked" : "Uncracked"} concrete, Condition ${I.condA} (R = ${Rc});  φ_c = ${PHI_CC}`];
+    if (tPer > 0) {
+      const Nf = tPer * nT, NcbG = Ncb(nT);
+      out.push({ g: G, title: "Concrete breakout in tension", clause: "CSA A23.3-19 Cl. 17.6.2 (Annex D in A23.3-14)", demand: Nf, cap: NcbG, lines: [
+        ...head,
+        `N_br = 10 φ_c λ √f′_c h_ef^1.5 R = 10 × ${PHI_CC} × ${lam} × √${fc} × ${f(h,0)}^1.5 × ${Rc} = ${f(kN(Nb))} kN`,
+        `A_Nc (${nT} rods in tension) = ${f(Math.min(area(nT), nT * ANco),0)} mm²;  A_Nco = 9h_ef² = ${f(ANco,0)} mm²;  ψ_ed = ${f(psiEd,3)};  ψ_c = ${psiC}`,
+        { t: "res", s: `N_cbr = (A_Nc/A_Nco) ψ_ed ψ_c N_br = ${f(kN(NcbG))} kN  vs  N_f = ${nT} × ${f(kN(tPer))} = ${f(kN(Nf))} kN` },
+      ]});
+      const F = 1.6 * rod.d, Abrg = 0.866 * F * F - Math.PI * rod.d ** 2 / 4, psiP = cr ? 1.0 : 1.4;
+      const Npr = psiP * PHI_CC * 8 * Abrg * fc;
+      out.push({ g: G, title: "Pull-out of the anchor nut", clause: "CSA A23.3-19 Cl. 17.6.3", demand: tPer, cap: Npr, lines: [
+        `Heavy hex nut, across flats ≈ 1.6d = ${f(F,1)} mm: A_brg = 0.866F² − πd²/4 = ${f(Abrg,0)} mm² (a larger plate washer at the bottom raises this)`,
+        { t: "res", s: `N_pr = ψ_c,P φ_c 8 A_brg f′_c = ${psiP} × ${PHI_CC} × 8 × ${f(Abrg,0)} × ${fc} = ${f(kN(Npr))} kN per rod` },
+      ]});
+      if (cmin < 0.4 * I.hef) {
+        const Nsb = 13.3 * cmin * Math.sqrt(Abrg) * PHI_CC * lam * Math.sqrt(fc) * Rc;
+        out.push({ g: G, title: "Side-face blowout", clause: "CSA A23.3-19 Cl. 17.6.4 (c < 0.4 h_ef)", demand: tPer, cap: Nsb, lines: [
+          { t: "res", s: `N_sbr = 13.3 c √A_brg φ_c λ √f′_c R = ${f(kN(Nsb))} kN per rod` },
+        ]});
+      }
+    }
+    if (V > 0) {
+      const da = rod.d, le = Math.min(I.hef, 8 * da), c1 = cx, c2 = cz;
+      const Vb = 0.58 * (le / da) ** 0.2 * Math.sqrt(da) * PHI_CC * lam * Math.sqrt(fc) * c1 ** 1.5 * Rc;
+      const AVco = 4.5 * c1 * c1, AVc = (Math.min(c2, 1.5 * c1) + Math.min(I.rsz, 3 * c1) + Math.min(c2, 1.5 * c1)) * 1.5 * c1;
+      const psiEdV = c2 >= 1.5 * c1 ? 1 : 0.7 + 0.3 * c2 / (1.5 * c1), psiCV = cr ? 1.0 : 1.4;
+      const Vcb = Math.min(AVc / AVco, 2) * psiEdV * psiCV * Vb;
+      const Vcp = 2 * Ncb(4);
+      const Vr = Math.min(Vcb, Vcp);
+      out.push({ g: G, title: "Concrete breakout and pry-out in shear", clause: "CSA A23.3-19 Cl. 17.7.2 and 17.7.3 (shear along d toward the pier edge)", demand: V, cap: Vr, lines: [
+        `Front two rods resist breakout (oversized holes): c₁ = ${f(c1,0)} mm, c₂ = ${f(c2,0)} mm, l_e = min(h_ef, 8d) = ${f(le,0)} mm`,
+        `V_br = 0.58 (l_e/d)^0.2 √d φ_c λ √f′_c c₁^1.5 R = ${f(kN(Vb))} kN;  A_Vc/A_Vco = ${f(AVc,0)}/${f(AVco,0)};  ψ_ed = ${f(psiEdV,3)};  ψ_c = ${psiCV}`,
+        `Breakout V_cbr = ${f(kN(Vcb))} kN (pier depth assumed ≥ 1.5c₁);  pry-out V_cpr = 2 N_cbr (4 rods) = ${f(kN(Vcp))} kN`,
+        { t: "res", s: `V_r = ${f(kN(Vr))} kN  vs  V_f = ${f(kN(V))} kN` },
+      ]});
+      if (tPer > 0) {
+        const F = 1.6 * rod.d, Abrg = 0.866 * F * F - Math.PI * rod.d ** 2 / 4, psiP = cr ? 1.0 : 1.4;
+        const Nr = Math.min(Ncb(nT), nT * psiP * PHI_CC * 8 * Abrg * fc), Nf = tPer * nT;
+        const it = (Nf / Nr) ** (5 / 3) + (V / Vr) ** (5 / 3);
+        out.push({ g: G, title: "Concrete tension and shear interaction", clause: "CSA A23.3-19 Cl. 17.8 (5/3 power)", demand: it, cap: 1, unitless: true, lines: [
+          { t: "res", s: `(${f(kN(Nf))}/${f(kN(Nr))})^(5/3) + (${f(kN(V))}/${f(kN(Vr))})^(5/3) = ${f(it,3)}` },
+        ]});
+      }
+    }
+    if (out.length) out[0].lines.push({ t: "txt", s: "Pier reinforcement, splitting and the anchor reinforcement design itself are not checked. Verify with the concrete designer." });
+    return out;
+  }
+
+  // Shear lug welded under the base plate (AISC Design Guide 1 approach, guidance)
+  function shearLug(I, V, P) {
+    const G = "Shear lug", out = [], fc = I.fc, PHI_CC = 0.65, dL = I.dL, bL = I.bL, tL = I.tL, Gt = I.grout;
+    const Br = 0.85 * PHI_CC * fc * bL * dL;
+    out.push({ g: G, title: "Concrete bearing on the lug", clause: "CSA A23.3 Cl. 10.8.1 bearing on the embedded face", demand: V, cap: Br, lines: [
+      { t: "res", s: `B_r = 0.85 φ_c f′_c b_L d_L = 0.85 × ${PHI_CC} × ${fc} × ${bL} × ${dL} = ${f(kN(Br))} kN` },
+    ]});
+    const M = V * (Gt + dL / 2), Z = bL * tL * tL / 4, Mr = PHI.s * Z * P.Fy;
+    out.push({ g: G, title: "Lug flexure at the plate", clause: "Cl. 13.5, M = V (grout + d_L/2)", demand: M, cap: Mr, moment: true, lines: [
+      `M = ${f(kN(V))} × (${Gt} + ${dL}/2) = ${f(M / 1e6,2)} kN·m`,
+      { t: "res", s: `M_r = φ (b_L t_L²/4) F_y = ${f(Mr / 1e6,2)} kN·m` },
+    ]});
+    const fv = V / (2 * bL), fm = M / ((tL + I.DL) * bL), fr = Math.hypot(fv, fm);
+    const th = Math.atan2(fm, fv), k = 1 + 0.5 * Math.pow(Math.sin(th), 1.5);
+    const vr = Math.min(0.67 * PHI.w * 0.707 * I.DL * I.Xu * k, 0.67 * PHI.w * I.DL * P.Fu);
+    out.push({ g: G, title: "Lug-to-plate fillet welds", clause: "Cl. 13.13.2.2, fillets both faces", demand: fr, cap: vr, perLen: true, lines: [
+      `f_v = V/2b_L = ${f(fv,1)};  f_m = M/((t_L + D) b_L) = ${f(fm,1)};  f_r = ${f(fr,1)} N/mm at θ = ${f(th * 180 / Math.PI,1)}°`,
+      { t: "res", s: `v_r = ${f(vr,1)} N/mm (D = ${I.DL} mm)` },
+    ]});
+    const cf = I.pN / 2 - tL / 2, Av = Math.min(I.pB, bL + 2 * cf) * (dL + cf) - bL * dL;
+    const Vc = PHI_CC * 0.33 * Math.sqrt(fc) * Av;
+    out.push({ g: G, title: "Concrete breakout in front of the lug", clause: "AISC Design Guide 1 (4√f′c on projected area), guidance", demand: V, cap: Vc, lines: [
+      `Lug face to pier edge c = ${f(cf,0)} mm;  A_v = min(pier width, b_L + 2c)(d_L + c) − b_L d_L = ${f(Av,0)} mm²`,
+      { t: "res", s: `V_r = φ_c 0.33 √f′_c A_v = ${f(kN(Vc))} kN` },
+    ]});
+    return out;
+  }
+
   function drawBase({ I }) {
     const col = I.bpc, N = I.bpN, Bp = I.bpB, VW = 760, VH = 420;
     const sc = Math.min((VW - 120) / Math.max(I.pN, N), (VH - 80) / Math.max(I.pB, Bp));
@@ -1441,6 +1560,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     L.push(r(-col.d / 2 + col.t, -col.w / 2, col.d - 2 * col.t, col.w, "var(--member)"));
     const rd = RODS[I.rod].d;
     [-1, 1].forEach(sx => [-1, 1].forEach(sz => L.push(`<circle cx="${X(sx * I.rsx / 2)}" cy="${Y(sz * I.rsz / 2)}" r="${(rd + 8) / 2 * sc}" fill="var(--panel)" stroke="var(--ink)"/><circle cx="${X(sx * I.rsx / 2)}" cy="${Y(sz * I.rsz / 2)}" r="${rd / 2 * sc}" fill="var(--bolt)"/>`)));
+    if (I.lug === "yes") L.push(r(-I.tL / 2, -I.bL / 2, I.tL, I.bL, "none", `stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="5 3"`));
     L.push(txt(X(0), Y(-I.pB / 2) - 8, `PIER ${fL(I.pN)} × ${fL(I.pB)}`, `text-anchor="middle" fill="var(--muted)"`));
     L.push(txt(X(N / 2) + 8, Y(-Bp / 2) + 12, `PL ${fT(I.bpt)} × ${fL(N)} × ${fL(Bp)}`, `fill="var(--accent)" font-size="10"`));
     L.push(txt(X(N / 2) + 8, Y(-Bp / 2) + 26, `4 rods ${I.rod}${RODS[I.rod].imp ? "″" : ""} Gr ${I.rodg} @ ${fL(I.rsx)} × ${fL(I.rsz)}`, `fill="var(--accent)" font-size="10"`));
@@ -2017,12 +2137,13 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 
     if (I.type === "base") {
       const col = I.bpc, N = I.bpN, Bp = I.bpB, tp = I.bpt, rod = RODS[I.rod];
-      box(-I.pN / 2, I.pN / 2, -700, -25, -I.pB / 2, I.pB / 2, "#b9b4a8", `Concrete pier ${fL(I.pN)} × ${fL(I.pB)}, f′c ${I.fc} MPa`);
-      box(-N / 2, N / 2, -25, 0, -Bp / 2, Bp / 2, "#d8d2c4", "Grout bed");
+      box(-I.pN / 2, I.pN / 2, -Math.max(700, I.hef + 150), -I.grout, -I.pB / 2, I.pB / 2, "#b9b4a8", `Concrete pier ${fL(I.pN)} × ${fL(I.pB)}, f′c ${I.fc} MPa`);
+      box(-N / 2, N / 2, -I.grout, 0, -Bp / 2, Bp / 2, "#d8d2c4", `Grout bed ${fL(I.grout)}`);
+      if (I.lug === "yes") box(-I.tL / 2, I.tL / 2, -I.grout - I.dL, 0, -I.bL / 2, I.bL / 2, C.pl, `Shear lug PL ${fT(I.tL)} × ${fL(I.bL)}, ${fL(I.dL)} into concrete`);
       box(-N / 2, N / 2, 0, tp, -Bp / 2, Bp / 2, C.pl, `Base plate PL ${fT(tp)} × ${fL(N)} × ${fL(Bp)}`);
       wAlong("y", tp, tp + 1200, { x: 0, y: 0, z: 0 }, col, "x", C.sup, `Column ${col.name}`);
       [-1, 1].forEach(sx => weld(sx * col.d / 2, sx * (col.d / 2 + I.bpD), tp, tp + I.bpD, -col.b / 2, col.b / 2, `Column fillet welds ${fT(I.bpD)} all round`));
-      [-1, 1].forEach(sx => [-1, 1].forEach(sz => bolt([sx * I.rsx / 2, tp - 200, sz * I.rsz / 2], "y", 500, rod.d, `Anchor rod ${I.rod}${rod.imp ? "″" : ""} ASTM F1554 Gr ${I.rodg}`)));
+      [-1, 1].forEach(sx => [-1, 1].forEach(sz => bolt([sx * I.rsx / 2, (tp + 60 - I.grout - I.hef) / 2, sz * I.rsz / 2], "y", tp + 60 + I.grout + I.hef, rod.d, `Anchor rod ${I.rod}${rod.imp ? "″" : ""} ASTM F1554 Gr ${I.rodg}`)));
       return;
     }
     if (I.type === "splice") {
