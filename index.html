@@ -145,6 +145,38 @@ h2.sec { font: 700 0.78rem var(--f-display); letter-spacing: 0.1em; text-transfo
 .calc li.res { font-weight: 600; border-top: 1px dotted var(--rule); padding-top: 6px; margin-top: 4px; }
 .calc li.txt { font-family: var(--f-body); color: var(--muted); }
 
+.hrow { display: flex; gap: 8px; align-items: center; }
+.printbtn { font: 600 0.8rem var(--f-body); background: var(--accent); color: #fff; border: 1px solid var(--accent); padding: 4px 12px; cursor: pointer; }
+#report { display: none; }
+@media print {
+  @page { size: letter; margin: 14mm 12mm; }
+  body { background: #fff; font-size: 10.5pt; }
+  body > .wrap { display: none !important; }
+  #report { display: block; color: var(--ink); }
+  #report h1 { font: 800 16pt var(--f-display); margin: 0; }
+  #report h2 { font: 700 9pt var(--f-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin: 14px 0 6px; border-bottom: 1px solid var(--ink); padding-bottom: 2px; break-after: avoid; }
+  #report table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  #report td, #report th { border: 1px solid var(--rule); padding: 3px 6px; text-align: left; vertical-align: top; }
+  #report th { background: var(--bg); font-weight: 600; }
+  #report td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
+  #report .tb { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+  #report .meta { font-size: 9pt; color: var(--muted); text-align: right; }
+  #report .disclaimer { margin: 10px 0; font-size: 8.5pt; }
+  #report .fig { border: 1px solid var(--rule); padding: 6px; break-inside: avoid; }
+  #report .fig svg, #report .fig img { display: block; width: 100%; max-height: 95mm; height: auto; object-fit: contain; }
+  #report .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #report .figs.one { grid-template-columns: 1fr; }
+  #report .inp { columns: 2; column-gap: 14px; }
+  #report .inp table { break-inside: avoid; margin-bottom: 8px; }
+  #report .check { break-inside: avoid; border: 1px solid var(--rule); margin-bottom: 6px; }
+  #report .check > summary { padding: 6px 10px; }
+  #report .calc { padding: 6px 10px 8px 44px; }
+  #report .calc li { font-size: 8.5pt; line-height: 1.45; }
+  #report .verdict { padding: 8px 0; }
+  #report .notes { font-size: 8pt; color: var(--muted); }
+  .pill, .badge, .track i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
 footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 0.8rem; color: var(--muted); display: grid; gap: 6px; max-width: 90ch; }
 @media (prefers-reduced-motion: no-preference) { .track i { transition: width 0.25s ease; } }
 </style>
@@ -160,7 +192,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
         <button type="button" id="uSI" class="on" aria-pressed="true">Metric (SI)</button>
         <button type="button" id="uIMP" aria-pressed="false">Imperial</button>
       </div>
-      <span class="code-tag">CSA S16-19 · LSD</span>
+      <div class="hrow"><button type="button" id="printBtn" class="printbtn">Print report</button><span class="code-tag">CSA S16-19 · LSD</span></div>
     </div>
   </header>
 
@@ -171,7 +203,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     <button type="button" data-type="angle">Double angle<small>Shear</small></button>
     <button type="button" data-type="brace">Brace gusset<small>Axial</small></button>
     <button type="button" data-type="splice">Beam / column splice<small>Moment + shear + axial</small></button>
-    <button type="button" data-type="base">Base plate<small>Axial + shear</small></button>
+    <button type="button" data-type="base">Base plate<small>Axial + shear + moment</small></button>
   </nav>
 
   <div class="disclaimer" role="note">
@@ -296,21 +328,21 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
           <legend>Base plate</legend>
           <label>Column<select id="bpc"></select></label>
           <label>Column steel<select id="bpcs" class="steel-w"></select></label>
-          <label>Plate length N (along d) <span class="u">mm</span><input id="bpN" type="number" step="5" value="450"></label>
-          <label>Plate width B <span class="u">mm</span><input id="bpB" type="number" step="5" value="400"></label>
-          <label>Thickness t<sub>p</sub> <span class="u">mm</span><input id="bpt" type="number" step="1" value="32"></label>
+          <label>Plate length N (along d) <span class="u">mm</span><input id="bpN" type="number" step="5" value="560"></label>
+          <label>Plate width B <span class="u">mm</span><input id="bpB" type="number" step="5" value="450"></label>
+          <label>Thickness t<sub>p</sub> <span class="u">mm</span><input id="bpt" type="number" step="1" value="45"></label>
           <label>Plate steel<select id="bpst" class="steel-p"></select></label>
           <label>Concrete f′<sub>c</sub> <span class="u">MPa</span><input id="fc" type="number" step="1" value="25"></label>
           <label>Column weld, D <span class="u">mm</span><input id="bpD" type="number" step="1" value="8"></label>
-          <label>Pier length <span class="u">mm</span><input id="pN" type="number" step="5" value="600"></label>
-          <label>Pier width <span class="u">mm</span><input id="pB" type="number" step="5" value="600"></label>
+          <label>Pier length <span class="u">mm</span><input id="pN" type="number" step="5" value="750"></label>
+          <label>Pier width <span class="u">mm</span><input id="pB" type="number" step="5" value="650"></label>
           <label>Anchor rods (4)<select id="rod">
-            <option value="3/4">3/4 in</option><option value="7/8">7/8 in</option><option value="1">1 in</option><option value="1-1/4">1-1/4 in</option>
+            <option value="3/4">3/4 in</option><option value="7/8">7/8 in</option><option value="1">1 in</option><option value="1-1/4" selected>1-1/4 in</option>
             <option value="M20">M20</option><option value="M24">M24</option><option value="M30">M30</option>
           </select></label>
-          <label>Rod grade<select id="rodg"><option value="36">F1554 Gr 36</option><option value="55">F1554 Gr 55</option><option value="105">F1554 Gr 105</option></select></label>
-          <label>Rod spacing along d <span class="u">mm</span><input id="rsx" type="number" step="5" value="200"></label>
-          <label>Rod spacing across <span class="u">mm</span><input id="rsz" type="number" step="5" value="200"></label>
+          <label>Rod grade<select id="rodg"><option value="36">F1554 Gr 36</option><option value="55" selected>F1554 Gr 55</option><option value="105">F1554 Gr 105</option></select></label>
+          <label>Rod spacing along d <span class="u">mm</span><input id="rsx" type="number" step="5" value="440"></label>
+          <label>Rod spacing across <span class="u">mm</span><input id="rsz" type="number" step="5" value="300"></label>
           <p class="hint">Four anchor rods, two each side of the column. Enter M<sub>f</sub> = 0 for a concentric base; with a moment about the strong axis, bearing uses the rectangular stress block of AISC Design Guide 1.</p>
         </fieldset>
 
@@ -339,6 +371,14 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
           <label class="full">Eccentricity on tab weld<select id="ecc">
             <option value="a">Full, M = V·a (rigid support)</option><option value="0">None (flexible support)</option>
           </select></label>
+        </fieldset>
+        <fieldset id="rptFields">
+          <legend>Report details</legend>
+          <label class="full">Project<input id="rpProj" type="text" placeholder="Project name"></label>
+          <label>Job no.<input id="rpJob" type="text"></label>
+          <label>Connection mark<input id="rpMark" type="text" placeholder="e.g. C1 at grid B/3"></label>
+          <label class="full">Designed by<input id="rpBy" type="text"></label>
+          <p class="hint">Shown on the printed report. Use Print report, then choose Save as PDF to keep a copy.</p>
         </fieldset>
       </form>
     </aside>
@@ -387,9 +427,11 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 
   <footer>
     <p>Method: limit states design to CSA S16-19. Imperial mode converts inputs and results; all calculations run in SI. Bolt groups use the elastic method, which is conservative compared with the instantaneous centre tables in the CISC Handbook. Weld groups use an elastic line analysis with the directional strength increase of Cl. 13.13.2.2. Flange force in moment connections is M<sub>f</sub> divided by the distance between flange plate centroids.</p>
-    <p>Base plates cover concentric axial load and shear on W columns; concrete breakout (CSA A23.3 Annex D) is not checked. End plate and brace connections are currently available at W column flanges only. HSS beams are available on shear tabs. Not yet covered: local web buckling at copes, column panel zone shear, HSS column moment connections, beam flexural capacity with flange holes, stiffener design, and seismic (Clause 27) requirements.</p>
+    <p>Base plates cover axial load, shear and strong-axis moment on W columns (moment by the rectangular stress block of AISC Design Guide 1, as guidance); concrete breakout (CSA A23.3 Annex D) is not checked. End plate and brace connections are currently available at W column flanges only. HSS beams are available on shear tabs. Not yet covered: local web buckling at copes, column panel zone shear, beam flexural capacity with flange holes, stiffener design, and seismic (Clause 27) requirements.</p>
   </footer>
 </div>
+
+<div id="report" aria-hidden="true"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -492,7 +534,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   $("col").addEventListener("input", () => { chosen[$("face").value] = $("col").value; });
   fillSupport();
   $("bpc").innerHTML = opts(Object.keys(W), wName); $("bpc").value = "W310x97";
-  $("rod").value = "3/4";
+  $("rod").value = "1-1/4";
   $("sps").innerHTML = opts(Object.keys(W), wName); $("sps").value = "W410x54";
   $("spk").addEventListener("input", () => { $("sps").value = $("spk").value === "col" ? "W310x97" : "W410x54"; relabelSections(); });
   $("brc").innerHTML = opts(Object.keys(HSS), hName); $("brc").value = "HSS152x152x9.5";
@@ -1054,6 +1096,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       const mB = (N - 0.95 * col.d) / 2;
       const lines = [
         `f_p,max = 0.85 φ_c f′_c √(A₂/A₁) = 0.85 × ${PHI_C} × ${fc} × ${f(ratio,3)} = ${f(fmax,2)} MPa;  q_max = f_p,max B = ${f(q,0)} N/mm`,
+        `C_f = ${f(kN(Cf))} kN with M_f = ${f(Mf / 1e6)} kN·m (the uplift T_f input is not used in the moment case)`,
         `e = M_f / C_f = ${Number.isFinite(e) ? f(e,0) : "∞"} mm;  e_crit = N/2 − C_f/(2q_max) = ${f(ecrit,0)} mm`,
       ];
       let small = e <= ecrit, okY = true, T = 0;
@@ -1959,6 +2002,57 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Elevation of ${col.name} column with ${bm.name} beam framing into the ${({ flange: "column flange", web: "column web", hss: "HSS column", girder: "girder web" })[I.face]}">${L.join("")}</svg>`;
   }
 
+  // ---------- Printable report ----------
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const RPT = ["rpProj", "rpJob", "rpMark", "rpBy"];
+  RPT.forEach(id => {
+    try { $(id).value = localStorage.getItem("cd-" + id) || ""; } catch (_) {}
+    $(id).addEventListener("input", () => { try { localStorage.setItem("cd-" + id, $(id).value); } catch (_) {} });
+  });
+  function buildReport() {
+    if (!V3.R) return;
+    const R = V3.R, { checks } = R;
+    const typeBtn = document.querySelector(`#types button[data-type="${TYPE}"]`);
+    const typeName = typeBtn ? typeBtn.firstChild.textContent.trim() : TYPE;
+    const strength = checks.filter(c => !c.kind);
+    const date = new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    // inputs, grouped by visible fieldset
+    const groups = [...$("f").querySelectorAll("fieldset")].filter(fs => fs.id !== "rptFields" && !fs.closest("[hidden]")).map(fs => {
+      const rows = [...fs.querySelectorAll("label")].filter(l => !l.closest("[hidden]")).map(l => {
+        const el = l.querySelector("input, select"); if (!el) return "";
+        const c = l.cloneNode(true); c.querySelectorAll("input, select").forEach(x => x.remove());
+        const v = el.type === "checkbox" ? (el.checked ? "Yes" : "No") : el.tagName === "SELECT" ? (el.selectedOptions[0] ? el.selectedOptions[0].textContent : "") : el.value;
+        return `<tr><th>${c.innerHTML.trim()}</th><td>${esc(v)}</td></tr>`;
+      }).join("");
+      return rows ? `<table><caption style="text-align:left;font-weight:700;font-size:8.5pt;padding:2px 0">${esc(fs.querySelector("legend").textContent)}</caption>${rows}</table>` : "";
+    }).join("");
+    let shot = "";
+    if (V3.on && V3.ready) {
+      try { V3.renderer.render(V3.scene, V3.camera); shot = `<div class="fig"><img alt="3D model" src="${V3.renderer.domElement.toDataURL("image/png")}"></div>`; } catch (_) {}
+    }
+    const rows = strength.map((c, i) => `<tr><td>${esc(c.g)}</td><td>${c.title}</td><td>${c.clause}</td><td class="n">${f(c.ratio, 2)}</td><td>${c.pass ? "OK" : c.warnOnly ? "Review" : "Fails"}</td></tr>`).join("");
+    const det = checks.filter(c => c.kind === "detail").map(c => `<tr><td>${esc(c.g)}</td><td>${c.title}</td><td>${c.clause}</td><td>${c.pass ? "OK" : c.warnOnly ? "Review" : "NG"}</td></tr>`).join("");
+    $("report").innerHTML = `
+      <div class="tb"><div><h1>Connection design calculation</h1><div>${esc(typeName)}${$("rpMark").value ? " · " + esc($("rpMark").value) : ""}</div></div>
+        <div class="meta">${$("rpProj").value ? esc($("rpProj").value) + "<br>" : ""}${$("rpJob").value ? "Job " + esc($("rpJob").value) + "<br>" : ""}${$("rpBy").value ? "By " + esc($("rpBy").value) + " · " : ""}${date}<br>CSA S16-19 limit states design · ${imp(UNITS) ? "imperial input, SI working" : "SI units"}</div></div>
+      <div class="disclaimer">${document.querySelector(".wrap > .disclaimer").innerHTML}</div>
+      <h2>Result</h2>
+      <div class="verdict">${document.querySelector(".verdict").innerHTML}</div>
+      <h2>${TYPE === "base" ? "Plan" : TYPE === "brace" || TYPE === "splice" ? "Drawing" : "Elevation"}${shot ? " and 3D view" : ""}</h2>
+      <div class="figs ${shot ? "" : "one"}"><div class="fig">${$("sketch").innerHTML}</div>${shot}</div>
+      <h2>Input</h2><div class="inp">${groups}</div>
+      <h2>Summary of checks</h2>
+      <table><tr><th>Group</th><th>Limit state</th><th>Clause</th><th>Ratio</th><th>Status</th></tr>${rows}</table>
+      ${det ? `<table style="margin-top:6px"><tr><th>Group</th><th>Detailing check</th><th>Reference</th><th>Status</th></tr>${det}</table>` : ""}
+      <h2>Calculations</h2>${$("sheet").innerHTML}
+      <h2>Method and limitations</h2><div class="notes">${document.querySelector(".wrap > footer").innerHTML}</div>`;
+    $("report").querySelectorAll("details").forEach(d => d.open = true);
+    $("report").querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+  }
+  let prevTheme = null;
+  window.addEventListener("beforeprint", () => { prevTheme = document.documentElement.getAttribute("data-theme"); document.documentElement.setAttribute("data-theme", "light"); buildReport(); });
+  window.addEventListener("afterprint", () => { if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme); else document.documentElement.removeAttribute("data-theme"); });
+
   // ---------- Wiring ----------
   function applyType() {
     document.querySelectorAll("[data-for]").forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(TYPE); });
@@ -1989,13 +2083,14 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     try { localStorage.setItem("cd-view", three ? "3d" : "2d"); } catch (_) {}
     if (three && V3.R) { V3.key = null; show3D(V3.R); }
   };
+  $("printBtn").addEventListener("click", () => window.print());
   $("v2d").addEventListener("click", () => setView(false));
   $("v3d").addEventListener("click", () => setView(true));
   $("reset3d").addEventListener("click", () => { if (V3.ready) fit3D(); });
   $("uIMP").addEventListener("click", () => setUnits("imp"));
   $("f").addEventListener("submit", e => e.preventDefault());
   try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace", "splice", "base"].includes(t)) TYPE = t; } catch (_) {}
-  window.CD = { setUnits, design, read, setType: t => { TYPE = t; applyType(); run(); } };
+  window.CD = { setUnits, design, read, buildReport, setType: t => { TYPE = t; applyType(); run(); } };
   applyType(); run();
   try { if (localStorage.getItem("cd-units") === "imp") setUnits("imp"); } catch (_) {}
   try { if (localStorage.getItem("cd-view") === "3d") setView(true); } catch (_) {}
