@@ -146,6 +146,10 @@ h2.sec { font: 700 0.78rem var(--f-display); letter-spacing: 0.1em; text-transfo
 .calc li.txt { font-family: var(--f-body); color: var(--muted); }
 
 .hrow { display: flex; gap: 8px; align-items: center; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.btnrow button, .filebtn { font: 600 0.78rem var(--f-body); background: var(--panel); color: var(--ink); border: 1px solid var(--ink); padding: 4px 10px; cursor: pointer; display: inline-block; }
+#svSave { background: var(--ink); color: var(--bg); }
+@media print { #report .rpt + .rpt { break-before: page; } #report .logo { max-height: 18mm; max-width: 50mm; display: block; margin-bottom: 4px; } #report .sign td { height: 9mm; } }
 .printbtn { font: 600 0.8rem var(--f-body); background: var(--accent); color: #fff; border: 1px solid var(--accent); padding: 4px 12px; cursor: pointer; }
 #report { display: none; }
 @media print {
@@ -213,6 +217,16 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   <div class="grid">
     <aside class="inputs">
       <form id="f" autocomplete="off">
+        <fieldset id="savedFs">
+          <legend>Saved designs</legend>
+          <label class="full">Design name<input id="svName" type="text" placeholder="e.g. B12 to C4, level 2"></label>
+          <div class="btnrow full"><button type="button" id="svSave">Save</button><button type="button" id="svNew">Save as new</button></div>
+          <label class="full">Saved in this browser<select id="svList"><option value="">(none saved yet)</option></select></label>
+          <div class="btnrow full"><button type="button" id="svLoad">Load</button><button type="button" id="svDel">Delete</button><button type="button" id="svPrintAll">Print all</button></div>
+          <div class="btnrow full"><button type="button" id="svExport">Export file</button><label class="filebtn">Import file<input id="svImport" type="file" accept=".json,application/json" hidden></label></div>
+          <p class="hint" id="svMsg">Designs are kept in this browser. Export a file to back them up or move them to another device.</p>
+        </fieldset>
+
         <fieldset data-for="shear moment endplate angle brace">
           <legend>Members</legend>
           <label class="full">Beam connects to<select id="face">
@@ -390,7 +404,10 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
           <label class="full">Project<input id="rpProj" type="text" placeholder="Project name"></label>
           <label>Job no.<input id="rpJob" type="text"></label>
           <label>Connection mark<input id="rpMark" type="text" placeholder="e.g. C1 at grid B/3"></label>
-          <label class="full">Designed by<input id="rpBy" type="text"></label>
+          <label>Designed by<input id="rpBy" type="text"></label>
+          <label>Checked by<input id="rpChk" type="text"></label>
+          <label class="full">Company<input id="rpCo" type="text"></label>
+          <div class="btnrow full"><label class="filebtn">Add logo<input id="rpLogo" type="file" accept="image/*" hidden></label><button type="button" id="rpLogoClr">Remove logo</button><span id="rpLogoTag" class="hint"></span></div>
           <p class="hint">Shown on the printed report. Use Print report, then choose Save as PDF to keep a copy.</p>
         </fieldset>
       </form>
@@ -2365,20 +2382,34 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 
   // ---------- Printable report ----------
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const RPT = ["rpProj", "rpJob", "rpMark", "rpBy"];
+  const RPT = ["rpProj", "rpJob", "rpMark", "rpBy", "rpChk", "rpCo"];
+  let LOGO = "";
+  try { LOGO = localStorage.getItem("cd-logo") || ""; } catch (_) {}
+  const logoTag = () => { $("rpLogoTag").textContent = LOGO ? "Logo added" : ""; };
+  logoTag();
+  $("rpLogo").addEventListener("change", e => {
+    const file = e.target.files[0]; if (!file) return;
+    if (file.size > 400000) { $("rpLogoTag").textContent = "Logo too large (keep it under 400 KB)"; return; }
+    const rd = new FileReader();
+    rd.onload = () => { LOGO = rd.result; try { localStorage.setItem("cd-logo", LOGO); } catch (_) {} logoTag(); };
+    rd.readAsDataURL(file);
+  });
+  $("rpLogoClr").addEventListener("click", () => { LOGO = ""; try { localStorage.removeItem("cd-logo"); } catch (_) {} logoTag(); });
   RPT.forEach(id => {
     try { $(id).value = localStorage.getItem("cd-" + id) || ""; } catch (_) {}
     $(id).addEventListener("input", () => { try { localStorage.setItem("cd-" + id, $(id).value); } catch (_) {} });
   });
-  function buildReport() {
-    if (!V3.R) return;
+  let BATCH = false;
+  function buildReport() { if (!BATCH) $("report").innerHTML = reportHTML(); }
+  function reportHTML() {
+    if (!V3.R) return "";
     const R = V3.R, { checks } = R;
     const typeBtn = document.querySelector(`#types button[data-type="${TYPE}"]`);
     const typeName = typeBtn ? typeBtn.firstChild.textContent.trim() : TYPE;
     const strength = checks.filter(c => !c.kind);
     const date = new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
     // inputs, grouped by visible fieldset
-    const groups = [...$("f").querySelectorAll("fieldset")].filter(fs => fs.id !== "rptFields" && !fs.closest("[hidden]")).map(fs => {
+    const groups = [...$("f").querySelectorAll("fieldset")].filter(fs => fs.id !== "rptFields" && fs.id !== "savedFs" && !fs.closest("[hidden]")).map(fs => {
       const rows = [...fs.querySelectorAll("label")].filter(l => !l.closest("[hidden]")).map(l => {
         const el = l.querySelector("input, select"); if (!el) return "";
         const c = l.cloneNode(true); c.querySelectorAll("input, select").forEach(x => x.remove());
@@ -2393,8 +2424,8 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     }
     const rows = strength.map((c, i) => `<tr><td>${esc(c.g)}</td><td>${c.title}</td><td>${c.clause}</td><td class="n">${f(c.ratio, 2)}</td><td>${c.pass ? "OK" : c.warnOnly ? "Review" : "Fails"}</td></tr>`).join("");
     const det = checks.filter(c => c.kind === "detail").map(c => `<tr><td>${esc(c.g)}</td><td>${c.title}</td><td>${c.clause}</td><td>${c.pass ? "OK" : c.warnOnly ? "Review" : "NG"}</td></tr>`).join("");
-    $("report").innerHTML = `
-      <div class="tb"><div><h1>Connection design calculation</h1><div>${esc(typeName)}${$("rpMark").value ? " · " + esc($("rpMark").value) : ""}</div></div>
+    const html = `<section class="rpt">
+      <div class="tb"><div>${LOGO ? `<img class="logo" alt="" src="${LOGO}">` : ""}${$("rpCo").value ? `<div style="font-weight:700">${esc($("rpCo").value)}</div>` : ""}<h1>Connection design calculation</h1><div>${esc(typeName)}${$("rpMark").value ? " · " + esc($("rpMark").value) : ""}</div></div>
         <div class="meta">${$("rpProj").value ? esc($("rpProj").value) + "<br>" : ""}${$("rpJob").value ? "Job " + esc($("rpJob").value) + "<br>" : ""}${$("rpBy").value ? "By " + esc($("rpBy").value) + " · " : ""}${date}<br>CSA S16-19 limit states design · ${imp(UNITS) ? "imperial input, SI working" : "SI units"}</div></div>
       <div class="disclaimer">${document.querySelector(".wrap > .disclaimer").innerHTML}</div>
       <h2>Result</h2>
@@ -2406,13 +2437,79 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       <table><tr><th>Group</th><th>Limit state</th><th>Clause</th><th>Ratio</th><th>Status</th></tr>${rows}</table>
       ${det ? `<table style="margin-top:6px"><tr><th>Group</th><th>Detailing check</th><th>Reference</th><th>Status</th></tr>${det}</table>` : ""}
       <h2>Calculations</h2>${$("sheet").innerHTML}
-      <h2>Method and limitations</h2><div class="notes">${document.querySelector(".wrap > footer").innerHTML}</div>`;
-    $("report").querySelectorAll("details").forEach(d => d.open = true);
-    $("report").querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+      <h2>Method and limitations</h2><div class="notes">${document.querySelector(".wrap > footer").innerHTML}</div>
+      <h2>Sign-off</h2>
+      <table class="sign"><tr><th style="width:22%"></th><th>Name</th><th>Signature</th><th style="width:18%">Date</th><th style="width:26%" rowspan="3">Engineer's seal</th></tr>
+        <tr><th>Designed by</th><td>${esc($("rpBy").value)}</td><td></td><td></td></tr>
+        <tr><th>Checked by</th><td>${esc($("rpChk").value)}</td><td></td><td></td></tr></table>
+    </section>`;
+    const tmp = document.createElement("div"); tmp.innerHTML = html;
+    tmp.querySelectorAll("details").forEach(d => d.setAttribute("open", ""));
+    tmp.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+    return tmp.innerHTML;
   }
+
+  // ---------- Saved designs (browser storage + file export/import) ----------
+  const SKIP = new Set(["svName", "svList", "svImport", "rpLogo"]);
+  const loadAll = () => { try { return JSON.parse(localStorage.getItem("cd-saved") || "{}"); } catch (_) { return {}; } };
+  const storeAll = all => { try { localStorage.setItem("cd-saved", JSON.stringify(all)); return true; } catch (_) { return false; } };
+  const svMsg = m => { $("svMsg").textContent = m; };
+  function snapshot() {
+    const vals = {};
+    $("f").querySelectorAll("input, select").forEach(el => { if (!el.id || SKIP.has(el.id)) return; vals[el.id] = el.type === "checkbox" ? el.checked : el.value; });
+    return { type: TYPE, units: UNITS, vals, saved: new Date().toISOString() };
+  }
+  function restore(d) {
+    TYPE = d.type; applyType();
+    if (d.units && d.units !== UNITS) setUnits(d.units);
+    const v = d.vals || {}, set = id => { const el = $(id); if (!el || !(id in v)) return; if (el.type === "checkbox") el.checked = v[id]; else el.value = v[id]; };
+    ["face", "spk"].forEach(id => { set(id); $(id).dispatchEvent(new Event("input", { bubbles: true })); });
+    Object.keys(v).forEach(id => { if (id !== "face" && id !== "spk") set(id); });
+    if ("col" in v) $("col").dispatchEvent(new Event("input", { bubbles: true }));
+    RPT.forEach(id => { try { localStorage.setItem("cd-" + id, $(id).value); } catch (_) {} });
+    relabelSections(); run();
+  }
+  function fillList(sel) {
+    const names = Object.keys(loadAll()).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    $("svList").innerHTML = names.length ? names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("") : `<option value="">(none saved yet)</option>`;
+    if (sel && names.includes(sel)) $("svList").value = sel;
+  }
+  function saveAs(name) {
+    name = (name || "").trim() || $("rpMark").value.trim() || `Connection ${Object.keys(loadAll()).length + 1}`;
+    const all = loadAll(); all[name] = snapshot();
+    if (storeAll(all)) { $("svName").value = name; fillList(name); svMsg(`Saved "${name}".`); } else svMsg("Could not save: browser storage is full or blocked.");
+  }
+  $("svSave").addEventListener("click", () => saveAs($("svName").value));
+  $("svNew").addEventListener("click", () => { let base = ($("svName").value.trim() || "Connection"), n = 2, name = base; const all = loadAll(); while (all[name]) name = `${base} (${n++})`; saveAs(name); });
+  $("svLoad").addEventListener("click", () => { const n = $("svList").value, d = loadAll()[n]; if (!d) return; restore(d); $("svName").value = n; svMsg(`Loaded "${n}".`); });
+  $("svDel").addEventListener("click", () => { const n = $("svList").value, all = loadAll(); if (!all[n]) return; delete all[n]; storeAll(all); fillList(); svMsg(`Deleted "${n}".`); });
+  $("svExport").addEventListener("click", () => {
+    const all = loadAll(); if (!Object.keys(all).length) { svMsg("Nothing saved yet. Save a design first."); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: "cisc-connection-designer", version: 1, designs: all }, null, 1)], { type: "application/json" }));
+    a.download = `connection-designs-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+    svMsg(`Exported ${Object.keys(all).length} design(s).`);
+  });
+  $("svImport").addEventListener("change", e => {
+    const file = e.target.files[0]; if (!file) return;
+    file.text().then(t => {
+      const data = JSON.parse(t), inc = data.designs || {}, all = loadAll(); let k = 0;
+      Object.entries(inc).forEach(([n, d]) => { if (d && d.type && d.vals) { all[n] = d; k++; } });
+      storeAll(all); fillList(); svMsg(`Imported ${k} design(s).`);
+    }).catch(() => svMsg("That file could not be read as a design file.")).finally(() => { e.target.value = ""; });
+  });
+  $("svPrintAll").addEventListener("click", () => {
+    const all = loadAll(), names = Object.keys(all).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    if (!names.length) { svMsg("Nothing saved yet. Save a design first."); return; }
+    const cur = snapshot(); let html = "";
+    names.forEach(n => { restore(all[n]); html += reportHTML(); });
+    restore(cur);
+    $("report").innerHTML = html; BATCH = true; window.print();
+  });
+  fillList();
   let prevTheme = null;
   window.addEventListener("beforeprint", () => { prevTheme = document.documentElement.getAttribute("data-theme"); document.documentElement.setAttribute("data-theme", "light"); buildReport(); });
-  window.addEventListener("afterprint", () => { if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme); else document.documentElement.removeAttribute("data-theme"); });
+  window.addEventListener("afterprint", () => { BATCH = false; if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme); else document.documentElement.removeAttribute("data-theme"); });
 
   // ---------- Wiring ----------
   function applyType() {
@@ -2451,7 +2548,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   $("uIMP").addEventListener("click", () => setUnits("imp"));
   $("f").addEventListener("submit", e => e.preventDefault());
   try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace", "splice", "base"].includes(t)) TYPE = t; } catch (_) {}
-  window.CD = { setUnits, design, read, buildReport, setType: t => { TYPE = t; applyType(); run(); } };
+  window.CD = { setUnits, design, read, buildReport, reportHTML, snapshot, restore, setType: t => { TYPE = t; applyType(); run(); } };
   applyType(); run();
   try { if (localStorage.getItem("cd-units") === "imp") setUnits("imp"); } catch (_) {}
   try { if (localStorage.getItem("cd-view") === "3d") setView(true); } catch (_) {}
