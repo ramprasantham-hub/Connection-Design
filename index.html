@@ -1619,7 +1619,38 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     out.push({ g: G2, title: "Column flange opposite tension flange", clause: "Cl. 21.3(b); stiffeners required if exceeded", demand: Ff, cap: Tr, stiff: true, lines: [
       { t: "res", s: `T_r = 7 φ t_c² F_yc = 7 × ${PHI.s} × ${col.t}² × ${C.Fy} = ${f(kN(Tr))} kN` },
     ]});
+    out.push(...columnJoint(I, Ff, Math.min(Br1, Br2), Tr, I.tfp));
     return { checks: out, Ff };
+  }
+
+  // ---------- Column joint: panel zone shear and stiffener sizing (W column, strong axis) ----------
+  const STD_PL = [6, 8, 10, 12, 14, 16, 20, 22, 25, 28, 32, 38, 45, 50];
+  const upPl = t => STD_PL.find(x => x >= t - 1e-6) || Math.ceil(t);
+  function columnJoint(I, Ff, BrC, TrC, tbf) {
+    const G = "Column joint", col = I.col, C = I.cst, out = [];
+    const dc = col.d, Vr = PHI.s * 0.55 * C.Fy * col.w * dc;
+    out.push({ g: G, title: "Column web panel zone shear", clause: "S16 Cl. 27.2.4.2 form, V_r = 0.55 φ w d_c F_y (guidance for non-seismic)", demand: Ff, cap: Vr, stiff: true, lines: [
+      `Panel shear from a one-sided connection = F_f = ${f(kN(Ff))} kN (column storey shear conservatively ignored)`,
+      { t: "res", s: `V_r = 0.55 × ${PHI.s} × ${C.Fy} × ${col.w} × ${dc} = ${f(kN(Vr))} kN` },
+      ...(Ff > Vr ? [{ t: "txt", s: `Doubler plate needed: t_dp ≥ F_f / (0.55 φ F_y d_c) − w = ${f(Ff / (PHI.s * 0.55 * C.Fy * dc) - col.w,1)} mm → use ${upPl(Ff / (PHI.s * 0.55 * C.Fy * dc) - col.w)} mm (plug-weld if wider than about 90 t_dp/√F_y)` }] : []),
+    ]});
+    const Rmin = Math.min(BrC, TrC);
+    if (Ff > Rmin) {
+      const Fys = 350, bsMax = (col.b - col.w) / 2, clip = 15;
+      const excess = Ff - Rmin, AsReq = excess / (PHI.s * Fys);
+      const bs = Math.floor(bsMax - 2), lim = 200 / Math.sqrt(Fys);
+      const tReq = Math.max(tbf / 2, AsReq / (2 * (bs - clip)), bs / lim);
+      const ts = upPl(tReq);
+      const Fst = excess / 2, Lw = 2 * (bs - clip);
+      const vw = 0.67 * PHI.w * 0.707 * I.Xu * 1.5;
+      const Dreq = Math.max(minFillet(col.t), Math.ceil(Fst / (Lw * vw)));
+      out.push({ g: G, title: "Transverse stiffeners (designed)", clause: "Cl. 21.3; stiffener pair at each beam flange level", kind: "detail", pass: true, warnOnly: true, lines: [
+        `Excess force F_f − min(B_r, T_r) = ${f(kN(Ff))} − ${f(kN(Rmin))} = ${f(kN(excess))} kN;  A_s ≥ excess / (φ F_y) = ${f(AsReq,0)} mm² (pair, F_y = ${Fys} MPa)`,
+        `Width b_s = (b − w)/2 − 2 = ${bs} mm with ${clip} mm corner clips;  limits t_s ≥ t_b/2 = ${f(tbf / 2,1)}, ≥ A_s/2(b_s − clip) = ${f(AsReq / (2 * (bs - clip)),1)}, ≥ b_s/(200/√F_y) = ${f(bs / lim,1)} mm`,
+        { t: "res", s: `Use PL ${ts} × ${bs} on each side of the column web at each beam flange level (4 plates, ${fT(ts)} thick). Fillet to the column flange D ≥ ${Dreq} mm both sides` },
+      ]});
+    }
+    return out;
   }
 
   // ---------- Extended end plate (4E) ----------
@@ -1707,6 +1738,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     out.push({ g: G2, title: "Column flange opposite tension flange", clause: "Cl. 21.3(b); stiffeners required if exceeded", demand: Ff, cap: Tc, stiff: true, lines: [
       { t: "res", s: `T_r = 7 φ t_c² F_yc = ${f(kN(Tc))} kN  (a column-flange yield-line check is more accurate for bolted end plates)` },
     ]});
+    out.push(...columnJoint(I, Ff, Math.min(Br1, Br2), Tc, bm.t));
     return { checks: out, Ff };
   }
 
