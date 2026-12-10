@@ -196,7 +196,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
         <button type="button" id="uSI" class="on" aria-pressed="true">Metric (SI)</button>
         <button type="button" id="uIMP" aria-pressed="false">Imperial</button>
       </div>
-      <div class="hrow"><button type="button" id="printBtn" class="printbtn">Print report</button><span class="code-tag">CSA S16-19 · LSD</span></div>
+      <div class="hrow"><button type="button" id="autoBtn" class="printbtn" title="Find the lightest plate, bolt and weld sizes that pass">Auto-size</button><button type="button" id="printBtn" class="printbtn">Print report</button><span class="code-tag">CSA S16-19 · LSD</span></div>
     </div>
   </header>
 
@@ -419,6 +419,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
           <span id="badge" class="badge ok">Adequate</span>
           <dl class="kv" id="kv"></dl>
           <p class="gov" id="gov"></p>
+          <p class="gov" id="autoMsg" hidden></p>
         </div>
       </section>
 
@@ -1713,7 +1714,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       { t: "res", s: `M_r = φ F_y t_p² Y = ${PHI.s} × ${P.Fy} × ${tp}² × ${f(Y,0)} = ${f(MrP / 1e6, 1)} kN·m` },
       { t: "txt", s: MrP >= 1.11 * MrB ? "Plate is thick relative to bolts (M_r,plate ≥ 1.11 M_r,bolt), so prying can be neglected." : "Plate is thin relative to bolts: prying forces develop. Bolt check without prying may be unconservative; thicken the plate or verify with a prying analysis." },
     ]});
-    out.push({ g: G1, title: "Thick-plate condition for no prying", clause: "Detailing guidance", kind: "detail", pass: MrP >= 1.11 * MrB, warnOnly: true, lines: [
+    out.push({ g: G1, title: "Thick-plate condition for no prying", clause: "Detailing guidance", kind: "detail", pass: MrP >= 1.11 * MrB, warnOnly: true, autoReq: true, lines: [
       `M_r,plate = ${f(MrP / 1e6,1)} ≥ 1.11 M_r,bolt = ${f(1.11 * MrB / 1e6,1)} kN·m   ${MrP >= 1.11 * MrB ? "OK" : "Review"}`,
     ]});
 
@@ -2449,6 +2450,65 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     return tmp.innerHTML;
   }
 
+  // ---------- Auto-size: try candidate sizes from lightest up, keep the first that passes ----------
+  const range = (a, b, st = 1) => { const o = []; for (let x = a; x <= b + 1e-9; x += st) o.push(+x.toFixed(3)); return o; };
+  const PLT = [6, 8, 10, 12, 14, 16, 20, 22, 25, 28, 32, 38, 45, 50, 57, 64, 75];
+  function autoSpace() {
+    const I = read();
+    const prod = obj => Object.entries(obj).reduce((acc, [k, vals]) => acc.flatMap(a => vals.map(v => ({ ...a, [k]: v }))), [{}]);
+    const angW = k => { const [a, b, t] = ANG[k]; return (a + b) * t; };
+    if (TYPE === "shear" || TYPE === "moment") {
+      const tab = I.tabAtt === "welded"
+        ? prod({ htab: range(100, 600, 25), tp: PLT.slice(0, 7), Dtb: [5, 6, 8, 10], D: [5, 6, 8, 10, 12] }).map(c => ({ c, cost: c.htab * c.tp + c.Dtb * 400 + c.D * 300 }))
+        : prod({ n: range(2, 10), nc: ["1", "2", "3"], tp: PLT.slice(0, 7), D: [5, 6, 8, 10, 12] }).map(c => ({ c, cost: c.n * +c.nc * 10000 + c.tp * 300 + c.D * 100 }));
+      if (TYPE === "shear") return tab;
+      return prod({ nr: range(2, 8), tfp: PLT.slice(2, 12) }).map(c => ({ c, cost: c.nr * 1000 + c.tfp * 50 }));
+    }
+    if (TYPE === "angle") {
+      const sizes = Object.keys(ANG);
+      const anyB = I.attb === "bolted" || I.att === "bolted";
+      const base = anyB ? { na: range(2, 10), ang: sizes } : { ha: range(100, 600, 25), ang: sizes };
+      if (I.attb === "bolted") base.nca = ["1", "2"];
+      if (I.attb === "welded") base.Dab = [5, 6, 8];
+      if (I.att === "welded") base.Da = [5, 6, 8, 10];
+      return prod(base).map(c => ({ c, cost: (anyB ? c.na * +(c.nca || 1) * 10000 : c.ha * 20) + angW(c.ang) + (c.Dab || 0) * 50 + (c.Da || 0) * 50 }));
+    }
+    if (TYPE === "endplate") return prod({ bolt: ["3/4", "7/8", "1"], tep: PLT.slice(4, 15) }).map(c => ({ c, cost: BOLTS[c.bolt].d * 100 + c.tep }));
+    if (TYPE === "base") return prod({ bpt: PLT.slice(4), rod: Object.keys(RODS), rodg: ["36", "55", "105"] }).map(c => ({ c, cost: c.bpt * 1000 + RODS[c.rod].A * ROD_FU[c.rodg] / 1000 }));
+    if (TYPE === "brace") return prod({ tg: PLT.slice(2, 12), Lwb: range(150, 600, 25), Dbr: [5, 6, 8, 10] }).map(c => ({ c, cost: c.tg * c.Lwb + c.Dbr * 200 }));
+    if (TYPE === "splice") return prod({ snr: range(2, 8), stf: PLT.slice(2, 12), snw: range(2, 8) }).map(c => ({ c, cost: c.snr * 2000 + c.stf * 100 + c.snw * 500 }));
+    return [];
+  }
+  const passes = R => R.checks.every(c => c.kind ? (c.pass || (c.warnOnly && !c.autoReq)) : (c.pass || c.stiff));
+  const labelOf = id => { const l = $(id).closest("label"); if (!l) return id; const c = l.cloneNode(true); c.querySelectorAll("input, select, .u").forEach(x => x.remove()); return c.textContent.trim().replace(/,$/, ""); };
+  const shownVal = (id, v) => { const el = $(id); if (el.tagName === "SELECT") { const o = [...el.options].find(o => o.value === String(v)); return o ? o.textContent : v; } return el.dataset.q === "len" ? fL(+v) : v; };
+  function autoSize() {
+    const wasImp = imp(UNITS); if (wasImp) setUnits("si");
+    const ids = new Set(), cand = autoSpace().sort((a, b) => a.cost - b.cost);
+    cand.forEach(x => Object.keys(x.c).forEach(k => ids.add(k)));
+    const before = {}; ids.forEach(k => before[k] = $(k).value);
+    let found = null, tried = 0, lastR = null;
+    for (const { c } of cand) {
+      Object.entries(c).forEach(([k, v]) => { $(k).value = v; });
+      tried++;
+      let R; try { R = design(read()); } catch (_) { continue; }
+      lastR = R;
+      if (passes(R)) { found = { c, R }; break; }
+    }
+    if (!found) Object.entries(before).forEach(([k, v]) => { $(k).value = v; });
+    run();
+    if (wasImp) setUnits("imp");
+    const msg = $("autoMsg"); msg.hidden = false;
+    const stuck = lastR ? lastR.checks.find(c => !c.kind && !c.pass && !c.stiff) || lastR.checks.find(c => c.kind && !c.pass && !c.warnOnly) : null;
+    if (!cand.length) msg.textContent = "Auto-size is not available for this connection type.";
+    else if (found) {
+      const stiff = found.R.checks.some(c => !c.kind && !c.pass && c.stiff);
+      msg.innerHTML = `<b>Auto-size:</b> lightest passing set after ${tried} tries: ${Object.entries(found.c).map(([k, v]) => `${labelOf(k)} ${shownVal(k, v)}`).join("; ")}.${stiff ? " Column stiffeners are still required." : ""} Inputs not listed were kept.`;
+    } else msg.innerHTML = `<b>Auto-size:</b> no passing set in ${tried} tries.${stuck ? ` Even the largest sizes fail <b>${stuck.title.toLowerCase()}</b>, which these inputs cannot fix.` : ""} Change the members, loads or bolt grade and try again.`;
+  }
+  $("autoBtn").addEventListener("click", autoSize);
+  $("f").addEventListener("input", () => { $("autoMsg").hidden = true; });
+
   // ---------- Saved designs (browser storage + file export/import) ----------
   const SKIP = new Set(["svName", "svList", "svImport", "rpLogo"]);
   const loadAll = () => { try { return JSON.parse(localStorage.getItem("cd-saved") || "{}"); } catch (_) { return {}; } };
@@ -2548,7 +2608,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   $("uIMP").addEventListener("click", () => setUnits("imp"));
   $("f").addEventListener("submit", e => e.preventDefault());
   try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace", "splice", "base"].includes(t)) TYPE = t; } catch (_) {}
-  window.CD = { setUnits, design, read, buildReport, reportHTML, snapshot, restore, setType: t => { TYPE = t; applyType(); run(); } };
+  window.CD = { setUnits, design, read, buildReport, reportHTML, snapshot, restore, autoSize, setType: t => { TYPE = t; applyType(); run(); } };
   applyType(); run();
   try { if (localStorage.getItem("cd-units") === "imp") setUnits("imp"); } catch (_) {}
   try { if (localStorage.getItem("cd-view") === "3d") setView(true); } catch (_) {}
