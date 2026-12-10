@@ -11,12 +11,12 @@ A browser-based steel connection design tool following CSA S16-19 (limit states 
 | Shear tab | Shear | W column flange, W column web, HSS column, W girder (auto cope); W or through-bolted rectangular HSS beams |
 | Double angle | Shear | W column flange, W column web, HSS column (welded), W girder |
 | Bolted flange plate | Moment + shear | W column flange, HSS column (wall checks per AISC K1 / CIDECT guidance) |
-| Extended end plate (4E) | Moment + shear | W column flange |
+| Extended end plate (4E) | Moment + shear | W column flange, HSS column wall (blind or through-bolts; wall checks per CIDECT DG9, guidance) |
 | Beam and column splices | Moment + shear (+ axial for columns) | Bolted flange and web plates, milled-end bearing |
 | Base plate | Axial + shear + moment | W column on concrete pier, 4 anchor rods; moment by rectangular stress block (AISC DG1 method, guidance) |
-| Brace gusset (slotted HSS) | Axial | Gusset at W beam to W column flange (uniform force method) |
+| Brace gusset (slotted HSS) | Axial | Gusset at W beam to W column flange or HSS column wall (uniform force method; HSS wall per AISC K1, guidance) |
 
-Planned: printable reports, end plates and brace gussets on HSS columns.
+Every design can be printed as a calculation report (Print report button, or Save as PDF). Planned: moment base plates on HSS columns, concrete breakout, weak-axis end plates.
 
 Units: switch between metric (SI) and imperial at the top of the page. Calculations always run in SI because CSA S16 is written in SI; imperial mode converts inputs, results and drawing dimensions.
 

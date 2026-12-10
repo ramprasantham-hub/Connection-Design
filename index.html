@@ -427,7 +427,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 
   <footer>
     <p>Method: limit states design to CSA S16-19. Imperial mode converts inputs and results; all calculations run in SI. Bolt groups use the elastic method, which is conservative compared with the instantaneous centre tables in the CISC Handbook. Weld groups use an elastic line analysis with the directional strength increase of Cl. 13.13.2.2. Flange force in moment connections is M<sub>f</sub> divided by the distance between flange plate centroids.</p>
-    <p>Base plates cover axial load, shear and strong-axis moment on W columns (moment by the rectangular stress block of AISC Design Guide 1, as guidance); concrete breakout (CSA A23.3 Annex D) is not checked. End plate and brace connections are currently available at W column flanges only. HSS beams are available on shear tabs. Not yet covered: local web buckling at copes, column panel zone shear, beam flexural capacity with flange holes, stiffener design, and seismic (Clause 27) requirements.</p>
+    <p>Base plates cover axial load, shear and strong-axis moment on W columns (moment by the rectangular stress block of AISC Design Guide 1, as guidance); concrete breakout (CSA A23.3 Annex D) is not checked. End plate and brace connections work at W column flanges and HSS column walls (HSS wall checks are guidance). HSS beams are available on shear tabs. Not yet covered: local web buckling at copes, column panel zone shear, beam flexural capacity with flange holes, stiffener design, and seismic (Clause 27) requirements.</p>
   </footer>
 </div>
 
@@ -990,7 +990,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
         { t: "res", s: `v_r = ${f(v,0)} N/mm   (no 1.25 ductility increase applied)` },
       ]};
     };
-    const wc = edgeWeld(Hc, Vc, I.Lgc, Cs.Fu, col.t, "column flange");
+    const wc = edgeWeld(Hc, Vc, I.Lgc, Cs.Fu, col.t, col.hss ? "HSS wall" : "column flange");
     out.push({ g: G3, title: "Gusset-to-column welds", clause: "Cl. 13.13.2.2", demand: wc.fr, cap: wc.v, perLen: true, lines: wc.lines });
     const wb = edgeWeld(Vb, Hb, I.Lgb, Bs.Fu, bm.t, "beam flange");
     out.push({ g: G3, title: "Gusset-to-beam welds", clause: "Cl. 13.13.2.2", demand: wb.fr, cap: wb.v, perLen: true, lines: wb.lines });
@@ -1006,8 +1006,9 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     out.push({ g: G3, title: "Beam web local yielding", clause: "Cl. 21.3(a) form, bearing length = L_b", demand: Vb, cap: Brb, stiff: true, lines: [
       { t: "res", s: `B_r = φ_bi w_b (L_b + 10 t_b) F_y = ${PHI.bi} × ${bm.w} × (${I.Lgb} + 10 × ${bm.t}) × ${Bs.Fy} = ${f(kN(Brb))} kN` },
     ]});
+    if (col.hss) out.push(...hssWallLongitudinal(I, Hc, I.Lgc, tg, Pg));
     const Brc = PHI.bi * col.w * (I.Lgc + 10 * col.t) * Cs.Fy;
-    out.push({ g: G3, title: "Column web local yielding", clause: "Cl. 21.3(a) form, bearing length = L_c", demand: Hc, cap: Brc, stiff: true, lines: [
+    if (!col.hss) out.push({ g: G3, title: "Column web local yielding", clause: "Cl. 21.3(a) form, bearing length = L_c", demand: Hc, cap: Brc, stiff: true, lines: [
       { t: "res", s: `B_r = φ_bi w_c (L_c + 10 t_c) F_y = ${PHI.bi} × ${col.w} × (${I.Lgc} + 10 × ${col.t}) × ${Cs.Fy} = ${f(kN(Brc))} kN` },
     ]});
     out.push({ g: G3, title: "Not yet included", clause: "Review separately", kind: "detail", pass: false, warnOnly: true, lines: [
@@ -1057,6 +1058,56 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     }
     out.push({ g: G, title: "If the column face is too weak", clause: "Detailing", kind: "detail", pass: true, warnOnly: true, lines: [
       { t: "txt", s: "Use a through-plate (plate passing through slots in both column walls), a diaphragm plate around the column, or fill the column with concrete. Effective width is often the controlling check, so a wider column or a thicker wall helps most." },
+    ]});
+    return out;
+  }
+
+  // HSS column wall under a bolted extended end plate (blind bolts or through-bolts).
+  // Guidance from CIDECT Design Guide 9 (yield lines on the connecting face) and AISC 360 K1, φ = 0.90.
+  function hssEndPlateWall(I, B, Ff) {
+    const G = "HSS column wall", col = I.col, C = I.cst, P = I.epst, bm = I.bm;
+    const Bc = col.B, t = col.t, d = B.d, g = I.gep, pf = I.pf, tp = I.tep;
+    const out = [];
+    out.push({ g: G, title: "Bolting to an HSS column", clause: "Detailing guidance", kind: "detail", pass: true, warnOnly: true, lines: [
+      { t: "txt", s: `The end plate bolts into the column face with blind bolts (for example Flowdrill or Hollo-bolts, rated by their maker) or with long through-bolts across the column (about ${f(Bc + tp + 2 * d,0)} mm grip plus nut). Confirm the bolt system and its tension resistance with the supplier. These wall checks are guidance from CIDECT Design Guide 9 and AISC 360 K1; CSA S16 has no specific clause.` },
+    ]});
+    // compression flange bears on the face through the plate (dispersion 1:1 through t_p each side)
+    const tb = bm.t + 2 * tp;
+    out.push(...hssWallTransverse(I, Ff, I.bep, tb, P).filter(c => c.kind !== "detail" && !c.title.startsWith("Plate effective width")).map(c => ({ ...c, title: c.title + " (compression flange)" })));
+    // tension bolts: patch of four bolts on the face
+    const b1 = g + 2 * d, h1 = 2 * pf + bm.t, beta = Math.min(b1 / Bc, 0.99), eta = h1 / Bc;
+    const Rpl = PHI.s * C.Fy * t * t * (2 * eta + 4 * Math.sqrt(1 - beta)) / (1 - beta);
+    out.push({ g: G, title: "Column face yield lines at the tension bolts", clause: "CIDECT DG9 yield-line form, bolt patch b₁ × h₁ (guidance)", demand: Ff, cap: Rpl, stiff: true, lines: [
+      `Bolt patch: b₁ = g + 2d = ${f(b1,0)} mm (washers);  h₁ = 2p_f + t_b = ${f(h1,0)} mm`,
+      `β = b₁/B = ${f(beta,3)};  η = h₁/B = ${f(eta,3)}`,
+      { t: "res", s: `R_r = φ F_y t² (2η + 4√(1 − β)) / (1 − β) = ${PHI.s} × ${C.Fy} × ${t}² × (${f(2 * eta,3)} + ${f(4 * Math.sqrt(1 - beta),3)}) / ${f(1 - beta,3)} = ${f(kN(Rpl))} kN` },
+    ]});
+    const dw = 1.8 * d, Rpo = 4 * PHI.u * 0.6 * C.Fu * Math.PI * dw * t;
+    out.push({ g: G, title: "Bolt pull-through of column wall", clause: "Punching shear around washer, 0.6F_u on π d_w t (guidance)", demand: Ff, cap: Rpo, lines: [
+      `Washer or bolt head diameter d_w ≈ 1.8d = ${f(dw,1)} mm`,
+      { t: "res", s: `R_r = 4 φ_u 0.6 F_u π d_w t = 4 × ${PHI.u} × 0.6 × ${C.Fu} × π × ${f(dw,1)} × ${t} = ${f(kN(Rpo))} kN` },
+    ]});
+    out.push({ g: G, title: "If the column face is too weak", clause: "Detailing", kind: "detail", pass: true, warnOnly: true, lines: [
+      { t: "txt", s: "Thicken the column wall, use a wider column, fill it with concrete, or switch to a welded flange plate or a through-plate connection." },
+    ]});
+    return out;
+  }
+
+  // HSS column wall loaded by a longitudinal plate (gusset welded along the column axis).
+  // AISC 360 Table K1.2 guidance (no column axial stress factor), φ = 0.90.
+  function hssWallLongitudinal(I, N, lb, tpl, P) {
+    const G = "HSS column wall", col = I.col, C = I.cst, Bc = col.B, t = col.t;
+    const out = [];
+    const k = 1 - tpl / Bc;
+    const R = PHI.s * C.Fy * t * t / k * (2 * lb / Bc + 4 * Math.sqrt(k));
+    out.push({ g: G, title: "Column face plastification (gusset)", clause: "AISC 360 Table K1.2 longitudinal plate (guidance)", demand: N, cap: R, stiff: true, lines: [
+      `Normal force on the face H_c = ${f(kN(N))} kN;  gusset length l_b = ${lb} mm, t_p = ${tpl} mm, B = ${Bc} mm`,
+      { t: "res", s: `R_r = φ F_y t² / (1 − t_p/B) × [2l_b/B + 4√(1 − t_p/B)] = ${f(kN(R))} kN` },
+      { t: "txt", s: "Column axial stress (the Q_f factor) is not included. A stiffened or through-plate detail is needed if this check fails." },
+    ]});
+    const tmax = C.Fu * t / P.Fy;
+    out.push({ g: G, title: "Gusset thickness for wall shear", clause: "AISC 360 K1.1 limit t_p ≤ F_u t / F_yp (guidance)", demand: tpl, cap: tmax, unitless: true, lines: [
+      { t: "res", s: `t_p,max = F_u t / F_yp = ${C.Fu} × ${t} / ${P.Fy} = ${f(tmax,1)} mm  vs  t_p = ${tpl} mm` },
     ]});
     return out;
   }
@@ -1424,7 +1475,9 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       `Side edge (b_p − g)/2 = ${f((bp - g) / 2,1)} and outer edge ${I.de} ≥ ${minEdge} mm   ${(bp - g) / 2 >= minEdge && I.de >= minEdge ? "OK" : "NG"}`,
       `p_f = ${pf} ≥ d + 13 = ${f(d + 13,0)} mm for wrench clearance   ${pf >= d + 13 ? "OK" : "Review"}`,
       `b_p = ${bp} ≤ beam b + 25 = ${f(bm.b + 25,0)} and ≤ column b = ${col.b} mm   ${bp <= bm.b + 25 && bp <= col.b ? "OK" : "Review"}`,
+      ...(col.hss ? [`HSS column: washers on the flat face, g + 2d = ${f(g + 2 * d,0)} ≤ B − 4t = ${f(col.B - 4 * col.t,0)} mm   ${g + 2 * d <= col.B - 4 * col.t ? "OK" : "NG"}`] : []),
     ]});
+    if (col.hss && g + 2 * d > col.B - 4 * col.t) out[out.length - 1].pass = false;
 
     out.push({ g: G1, title: "Flange force", clause: "From M_f", kind: "info", pass: true, lines: [
       { t: "res", s: `F_f = M_f / (d − t_b) = ${f(I.Mf,1)} × 10⁶ / (${bm.d} − ${bm.t}) = ${f(kN(Ff))} kN` },
@@ -1479,6 +1532,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
       { t: "res", s: `V_r = ${f(kN(vwe * Lw))} kN` },
     ]});
 
+    if (col.hss) { out.push(...hssEndPlateWall(I, B, Ff)); return { checks: out, Ff }; }
     const hc = col.d - 2 * col.t, tb = bm.t + 2 * tp;
     const Br1 = PHI.bi * col.w * (tb + 10 * col.t) * C.Fy, Br2 = PHI.bi * 640000 * col.w ** 3 / hc;
     out.push({ g: G2, title: "Column web opposite compression flange", clause: "Cl. 21.3(a); stiffeners required if exceeded", demand: Ff, cap: Math.min(Br1, Br2), stiff: true, lines: [
@@ -1624,7 +1678,8 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     const txt = (x, y, s, o = "") => `<text x="${x}" y="${y}" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink)" ${o}>${s}</text>`;
     // column (flange elevation) and beam
     L.push(`<rect x="${X(-col.d)}" y="${Y(minY)}" width="${col.d * sc}" height="${(maxY - minY) * sc}" fill="var(--member)" ${stroke}/>`);
-    [-col.d, -col.t].forEach(x => L.push(`<rect x="${X(x)}" y="${Y(minY)}" width="${col.t * sc}" height="${(maxY - minY) * sc}" fill="var(--plate)" ${stroke}/>`));
+    if (col.hss) [-col.d + col.t, -col.t].forEach(x => L.push(`<line x1="${X(x)}" y1="${Y(minY)}" x2="${X(x)}" y2="${Y(maxY)}" stroke="var(--steel)" stroke-dasharray="5 4"/>`));
+    else [-col.d, -col.t].forEach(x => L.push(`<rect x="${X(x)}" y="${Y(minY)}" width="${col.t * sc}" height="${(maxY - minY) * sc}" fill="var(--plate)" ${stroke}/>`));
     L.push(`<rect x="${X(0)}" y="${Y(-bm.d)}" width="${(maxX - 0) * sc}" height="${bm.d * sc}" fill="var(--member2)" ${stroke}/>`);
     [-bm.d, -bm.t].forEach(y => L.push(`<rect x="${X(0)}" y="${Y(y)}" width="${(maxX - 0) * sc}" height="${bm.t * sc}" fill="var(--plate)" ${stroke}/>`));
     // gusset following the brace
@@ -1778,7 +1833,8 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
     const col = I.col, bm = I.bm, face = I.face;
     if (I.type === "brace") {
       const H = bm.d + Math.max(I.Lgc, 600) + 600;
-      wAlong("y", -H + bm.d / 2 + 300, bm.d + 400, { x: -col.d / 2, y: 0, z: 0 }, col, "x", C.sup, `Column ${col.name}`);
+      if (col.hss) hssAlong("y", -H + bm.d / 2 + 300, bm.d + 400, { x: -col.B / 2, y: 0, z: 0 }, col.B, col.B, col.t, "x", C.sup, `Column ${col.name}`);
+      else wAlong("y", -H + bm.d / 2 + 300, bm.d + 400, { x: -col.d / 2, y: 0, z: 0 }, col, "x", C.sup, `Column ${col.name}`);
       wAlong("x", 0, Math.max(I.Lgb + 900, 1500), { x: 0, y: bm.d / 2, z: 0 }, bm, "y", C.mem, `Beam ${bm.name}`);
       const th = I.th * Math.PI / 180, u = [Math.cos(th), Math.sin(th)], nrm = [-Math.sin(th), Math.cos(th)];
       const WP = [-col.d / 2, -bm.d / 2], br = I.brc;
@@ -2057,7 +2113,7 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
   function applyType() {
     document.querySelectorAll("[data-for]").forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(TYPE); });
     document.querySelectorAll("#types button[data-type]").forEach(b => b.classList.toggle("on", b.dataset.type === TYPE));
-    const allow = { web: ["shear", "angle"], hss: ["shear", "angle", "moment"], girder: ["shear", "angle"] };
+    const allow = { web: ["shear", "angle"], hss: ["shear", "angle", "moment", "endplate", "brace"], girder: ["shear", "angle"] };
     Object.entries(allow).forEach(([v, types]) => { $("face").querySelector(`option[value="${v}"]`).disabled = !types.includes(TYPE); });
     $("bm").querySelectorAll('optgroup')[1].disabled = TYPE !== "shear";
     if (TYPE !== "shear" && HSSB[$("bm").value]) $("bm").value = "W410x54";
