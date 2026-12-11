@@ -15,7 +15,7 @@ A browser-based steel connection design tool following CSA S16-19 (limit states 
 | Beam and column splices | Moment + shear (+ axial for columns) | Bolted flange and web plates, milled-end bearing |
 | Base plate | Axial + shear + moment | W column on concrete pier, 4 anchor rods; moment by rectangular stress block (AISC DG1 method, guidance) |
 | HSS to HSS | Shear (+ moment when welded to a column) | HSS beam to HSS column or HSS girder: welded all round, welded shear tab with through-bolted beam, or end plate with through-bolts; HSS wall checks per AISC 360 Ch. K / CIDECT (guidance) |
-| Slab on grade | Column / post load | Plain slab: Westergaard/Ioannides interior, edge and corner stress vs MOR/SF, deflection, punching (ACI 318 plain concrete) and bearing (A23.3 10.8); guidance |
+| Slab on grade | Column / post load | Plain slab: Westergaard/Ioannides interior, edge and corner stress vs MOR/SF, deflection, punching (ACI 318 plain concrete) and bearing (A23.3 10.8). Reinforced slab: Meyerhof/TR34 yield-line capacity with A23.3 mat moments, A23.3 13.3.4 punching, minimum steel and ductility checks; guidance |
 | Brace gusset (slotted HSS) | Axial | Gusset at W beam to W column flange or HSS column wall (uniform force method; HSS wall per AISC K1, guidance) |
 
 Every design can be printed as a calculation report (Print report button, or Save as PDF). Planned: moment base plates on HSS columns, concrete breakout, weak-axis end plates.

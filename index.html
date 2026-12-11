@@ -538,10 +538,16 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
           <label>Slab thickness, h <span class="u">mm</span><input id="sgh" type="number" step="5" value="175"></label>
           <label>Concrete f′<sub>c</sub> <span class="u">MPa</span><input id="sgfc" type="number" step="1" value="30"></label>
           <label>Subgrade modulus, k <span class="u">MPa/m</span><input id="sgk" type="number" step="1" value="40"></label>
-          <label>Safety factor on MOR<input id="sgSF" type="number" step="0.1" min="1" value="1.7"></label>
+          <label class="full">Slab type<select id="sgType"><option value="plain">Unreinforced (plain concrete)</option><option value="reinforced">Reinforced (steel mesh or rebar mats)</option></select></label>
+          <label data-when="sgType=plain">Safety factor on MOR<input id="sgSF" type="number" step="0.1" min="1" value="1.7"></label>
+          <label data-when="sgType=reinforced">Steel mats<select id="sgMat"><option value="bottom">Bottom mat</option><option value="top">Top mat</option><option value="both" selected>Top and bottom mats</option></select></label>
+          <label data-when="sgType=reinforced">Bar size<select id="sgBar"><option>10M</option><option selected>15M</option><option>20M</option><option>25M</option><option value="#4">#4</option><option value="#5">#5</option><option value="#6">#6</option></select></label>
+          <label data-when="sgType=reinforced">Bar spacing, each way <span class="u">mm</span><input id="sgSp" type="number" step="25" value="300"></label>
+          <label data-when="sgType=reinforced">Clear cover <span class="u">mm</span><input id="sgCov" type="number" step="5" value="40"></label>
+          <label data-when="sgType=reinforced">Steel f<sub>y</sub> <span class="u">MPa</span><input id="sgfy" type="number" step="10" value="400"></label>
           <label data-when="sgLoc=edge,corner">Joint stress reduction <span class="u">%</span><input id="sgLT" type="number" step="5" min="0" max="30" value="0"></label>
           <label>Joint spacing <span class="u">mm</span><input id="sgJ" type="number" step="250" value="4500"></label>
-          <p class="hint">k on top of the compacted base, as a plate-load value (about 27 MPa/m = 100 pci for medium subgrade). Joint stress reduction: 0 for a free edge, about 20 to 25% for doweled or well-interlocked joints (PCA guidance). The slab is treated as plain concrete; light shrinkage steel is ignored.</p>
+          <p class="hint">k on top of the compacted base, as a plate-load value (about 27 MPa/m = 100 pci for medium subgrade). Joint stress reduction: 0 for a free edge, about 20 to 25% for doweled or well-interlocked joints (PCA guidance). Unreinforced: elastic tension against the modulus of rupture. Reinforced: ultimate yield-line capacity of the mats (Meyerhof, as in Concrete Society TR34) and punching with the steel depth; light shrinkage mesh near mid-depth should be treated as unreinforced.</p>
         </fieldset>
 
         <fieldset data-for="hss">
@@ -680,7 +686,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
   <footer>
     <p>Method: limit states design to CSA S16-19. Imperial mode converts inputs and results; all calculations run in SI. Bolt groups use the elastic method, which is conservative compared with the instantaneous centre tables in the CISC Handbook. Weld groups use an elastic line analysis with the directional strength increase of Cl. 13.13.2.2. Flange force in moment connections is M<sub>f</sub> divided by the distance between flange plate centroids.</p>
     <p>HSS to HSS joints (HSS beam to HSS column or HSS girder) cover a beam welded all round to the wall (shear, plus moment at a column), a welded shear tab with the beam through-bolted, and an end plate with through-bolts. HSS wall and weld checks follow AISC 360-16 Chapter K and CIDECT as guidance, because CSA S16 has no HSS joint clauses; girder torsion from a one-sided beam is flagged but not checked.</p>
-    <p>Slab on grade: a column or post load through a base plate on a plain concrete slab. Slab tension uses the Westergaard equations as corrected by Ioannides et al. (1985) for interior, edge and corner loads, against the modulus of rupture 0.6λ√f′c (CSA A23.3 Cl. 8.6.4) divided by a safety factor, as in ACI 360R and PCA practice. Punching uses the plain-concrete two-way shear of ACI 318 Cl. 14.5.5 with no subgrade relief, and bearing uses CSA A23.3 Cl. 10.8. These are guidance; CSA A23.3 has no slab-on-grade design clauses.</p>
+    <p>Slab on grade: a column or post load through a base plate on a plain or reinforced concrete slab. Slab tension uses the Westergaard equations as corrected by Ioannides et al. (1985) for interior, edge and corner loads, against the modulus of rupture 0.6λ√f′c (CSA A23.3 Cl. 8.6.4) divided by a safety factor, as in ACI 360R and PCA practice. Punching uses the plain-concrete two-way shear of ACI 318 Cl. 14.5.5 with no subgrade relief, and bearing uses CSA A23.3 Cl. 10.8. For a reinforced slab, the ultimate capacity uses Meyerhof yield-line formulas (as in Concrete Society TR34) with mat moment resistances to CSA A23.3 Cl. 10.1, and punching uses CSA A23.3 Cl. 13.3.4 with the bottom-mat depth. These are guidance; CSA A23.3 has no slab-on-grade design clauses.</p>
     <p>Base plates cover axial load, shear and strong-axis moment on W columns (moment by the rectangular stress block of AISC Design Guide 1, as guidance); anchor rods are checked for concrete breakout, pull-out, side-face blowout and pry-out to CSA A23.3-19 Clause 17, or for required anchor reinforcement, and an optional shear lug is checked as guidance. End plate and brace connections work at W column flanges and HSS column walls (HSS wall checks are guidance). HSS beams are available on shear tabs. Column panel zone shear and stiffeners are checked for moment connections, and brace connections can be capacity designed for Type LD or MD braced frames (Clause 27). Not yet covered: local web buckling at copes, beam flexural capacity with flange holes, and other seismic systems.</p>
   </footer>
 </div>
@@ -881,7 +887,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
       angN: $("angN").value, attb: $("attb").value, nca: +$("nca").value, sca: v("sca"), ha: v("ha"), Dab: v("Dab"),
       ang: $("ang").value, ast: STEEL[$("ast").value], att: $("att").value, na: Math.max(2, Math.round(v("na"))), sa: v("sa"), leva: v("leva"), g1: v("g1"), g2: v("g2"), Da: v("Da"),
       tep: v("tep"), bep: v("bep"), gep: v("gep"), pf: v("pf"), de: v("de"), epst: STEEL[$("epst").value], Dfl: v("Dfl"), Dwe: v("Dwe"),
-      sgP: v("sgP"), sgPf: v("sgPf"), sgc1: v("sgc1"), sgc2: v("sgc2"), sgLoc: $("sgLoc").value, sgCol: $("sgCol").value, sgh: v("sgh"), sgfc: v("sgfc"), sgk: v("sgk"), sgSF: v("sgSF"), sgLT: v("sgLT"), sgJ: v("sgJ"),
+      sgP: v("sgP"), sgPf: v("sgPf"), sgc1: v("sgc1"), sgc2: v("sgc2"), sgLoc: $("sgLoc").value, sgCol: $("sgCol").value, sgh: v("sgh"), sgfc: v("sgfc"), sgk: v("sgk"), sgSF: v("sgSF"), sgLT: v("sgLT"), sgJ: v("sgJ"), sgType: $("sgType").value, sgMat: $("sgMat").value, sgBar: $("sgBar").value, sgSp: v("sgSp"), sgCov: v("sgCov"), sgfy: v("sgfy"),
       hfJ: $("hfJ").value, hfSup: hsAny($("hfSup").value), hfSst: STEEL[$("hfSst").value], hfBm: hsAny($("hfBm").value), hfBst: STEEL[$("hfBst").value], hfConn: $("hfConn").value,
       hfM: v("hfM"), hfP: v("hfP"), hfDrop: v("hfDrop"), hfD: v("hfD"), hfn: Math.max(2, Math.round(v("hfn"))), hfs: v("hfs"), hftp: v("hftp"), hfpst: STEEL[$("hfpst").value],
       hflev: v("hflev"), hfleh: v("hfleh"), hfa: v("hfa"), hfDt: v("hfDt"), hfnr: +$("hfnr").value, hfg: v("hfg"), hfpe: v("hfpe"), hfsr: v("hfsr"), hfle: v("hfle"), hfept: v("hfept"), hfeps: STEEL[$("hfeps").value], hfbp: v("hfbp"), hfDe: v("hfDe"),
@@ -998,6 +1004,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
 
   // ---------- Column or post load on a slab on grade (plain concrete) ----------
   // Westergaard / Ioannides closed forms; guidance (CSA A23.3 has no slab-on-grade design clauses).
+  const SGBAR = { "10M": { A: 100, db: 11.3 }, "15M": { A: 200, db: 16.0 }, "20M": { A: 300, db: 19.5 }, "25M": { A: 500, db: 25.2 }, "#4": { A: 129, db: 12.7 }, "#5": { A: 199, db: 15.9 }, "#6": { A: 284, db: 19.1 } };
   function slabOnGrade(I) {
     const out = [], G = "Slab", GP = "Punching and bearing", GD = "Details";
     const h = I.sgh, fc = I.sgfc, P = I.sgP * 1000, Pf = I.sgPf * 1000, loc = I.sgLoc, nu = 0.15;
@@ -1026,13 +1033,65 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
       form = "σ_c = 3P/h² [1 − 1.2 (c/ℓ)^0.72], c = 1.772a"; line = `= 3 × ${f(P,0)} / ${h}² × [1 − 1.2 × (${f(c,1)}/${f(ell,0)})^0.72]`;
     }
     const red = loc === "interior" ? 0 : Math.min(Math.max(I.sgLT, 0), 30) / 100, sigE = sig * (1 - red);
-    out.push({ g: G, title: `Slab tension under the ${loc} load`, clause: loc === "interior" ? "Westergaard interior load, Ioannides et al. 1985 (guidance)" : `Ioannides et al. 1985 ${loc} load (guidance)`, demand: sigE, cap: fall, stress: true, lines: [
+    const RC = I.sgType === "reinforced";
+    const stressLines = [
       { t: "txt", s: "Service load. Bending tension at the bottom of the slab under the load (top of the slab for a corner load)." },
       form, `${line} = ${f(sig,3)} MPa`,
       ...(red ? [`Joint load transfer: reduce by ${f(red * 100,0)}%  →  σ = ${f(sigE,3)} MPa`] : []),
       `Modulus of rupture f_r = 0.6λ√f′c = 0.6 × √${fc} = ${f(fr,3)} MPa (CSA A23.3 Cl. 8.6.4)`,
-      { t: "res", s: `Allowable = f_r / SF = ${f(fr,3)} / ${f(I.sgSF,2)} = ${f(fall,3)} MPa` },
-    ]});
+    ];
+    const stClause = loc === "interior" ? "Westergaard interior load, Ioannides et al. 1985 (guidance)" : `Ioannides et al. 1985 ${loc} load (guidance)`;
+    if (!RC) out.push({ g: G, title: `Slab tension under the ${loc} load`, clause: stClause, demand: sigE, cap: fall, stress: true, lines: [...stressLines,
+      { t: "res", s: `Allowable = f_r / SF = ${f(fr,3)} / ${f(I.sgSF,2)} = ${f(fall,3)} MPa` }] });
+    else out.push({ g: G, title: `Cracking under the ${loc} service load`, clause: stClause, kind: "detail", warnOnly: true, pass: sigE <= fr, lines: [...stressLines,
+      sigE <= fr ? `σ = ${f(sigE,3)} ≤ f_r = ${f(fr,3)} MPa: the slab stays uncracked at service load   OK` : `σ = ${f(sigE,3)} > f_r = ${f(fr,3)} MPa: the slab cracks under the load at service. Strength comes from the steel (below); expect a visible crack, which may matter for wearing surfaces and coverings.   Review`] });
+    let rc = null;
+    if (RC) {
+      const bar = SGBAR[I.sgBar] || SGBAR["15M"], db = bar.db, sp = I.sgSp, cov = I.sgCov, fy = I.sgfy;
+      const hasB = I.sgMat !== "top", hasT = I.sgMat !== "bottom";
+      const As = bar.A * 1000 / sp;                                   // mm² per m, each way, per mat
+      const dm = h - cov - 1.5 * db;                                  // inner layer of a mat
+      const a1 = Math.max(0.85 - 0.0015 * fc, 0.67), phS = 0.85, phC = 0.65;
+      const aa = phS * As * fy / (a1 * phC * fc * 1000);
+      const mS = phS * As * fy * (dm - aa / 2) / 1000;               // N·mm/mm = N
+      const mPl = phC * fr * h * h / 6, mCr = fr * h * h / 6;
+      const Mp = hasB ? mS : mPl, Mn = hasT ? mS : mPl;
+      rc = { bar, db, sp, cov, hasB, hasT, As, dm, mS };
+      out.push({ g: G, title: "Moment resistance of the slab per unit width", clause: "CSA A23.3-19 Cl. 10.1 (φ_s = 0.85, φ_c = 0.65)", kind: "info", pass: true, lines: [
+        `${I.sgBar} @ ${fL(sp)} each way (${I.sgMat === "both" ? "top and bottom mats" : I.sgMat + " mat"}): A_s = ${f(bar.A,0)} × 1000 / ${f(sp,0)} = ${f(As,0)} mm²/m`,
+        `Inner layer: d = h − cover − 1.5d_b = ${h} − ${f(cov,0)} − 1.5 × ${f(db,1)} = ${f(dm,1)} mm`,
+        `α₁ = ${f(a1,3)};  a = φ_s A_s f_y / (α₁ φ_c f′c b) = ${f(aa,1)} mm`,
+        `m_r = φ_s A_s f_y (d − a/2) = 0.85 × ${f(As,0)} × ${fy} × (${f(dm,1)} − ${f(aa / 2,1)}) / 10⁶ = ${f(mS / 1000,2)} kN·m/m`,
+        `Plain concrete (no steel on that face): m = φ_c f_r h²/6 = 0.65 × ${f(fr,3)} × ${h}² / 6 / 10⁶ = ${f(mPl / 1000,2)} kN·m/m`,
+        { t: "res", s: `Sagging m_p = ${f(Mp / 1000,2)} kN·m/m (${hasB ? "bottom steel" : "plain"});  hogging m_n = ${f(Mn / 1000,2)} kN·m/m (${hasT ? "top steel" : "plain"})` },
+      ]});
+      const r = a / ell, rr = Math.max(r, 0.2);
+      let P0, P2, f0, f2;
+      if (loc === "interior") { P0 = 2 * Math.PI * (Mp + Mn); P2 = 4 * Math.PI * (Mp + Mn) / (1 - rr / 3); f0 = "2π(m_p + m_n)"; f2 = "4π(m_p + m_n) / (1 − a/3ℓ)"; }
+      else if (loc === "edge") { P0 = (Math.PI * (Mp + Mn) + 4 * Mn) / 2; P2 = (Math.PI * (Mp + Mn) + 4 * Mn) / (1 - 2 * rr / 3); f0 = "[π(m_p + m_n) + 4m_n] / 2"; f2 = "[π(m_p + m_n) + 4m_n] / (1 − 2a/3ℓ)"; }
+      else { P0 = 2 * Mn; P2 = 4 * Mn / (1 - rr); f0 = "2m_n"; f2 = "4m_n / (1 − a/ℓ)"; }
+      const Pu = r >= 0.2 ? P2 : P0 + (P2 - P0) * r / 0.2, PfE = Pf * (1 - red);
+      out.push({ g: G, title: `Ultimate load capacity, ${loc} load`, clause: "Yield-line method, Meyerhof 1962 as used in Concrete Society TR34 (guidance)", demand: PfE, cap: Pu, lines: [
+        { t: "txt", s: "Factored load. Radial cracks form on the bottom face, then a circumferential crack on the top face; the load is carried until both faces yield." },
+        `a/ℓ = ${f(a,1)} / ${f(ell,0)} = ${f(r,3)}`,
+        `a/ℓ = 0: P_u = ${f0} = ${f(kN(P0))} kN`,
+        `a/ℓ ≥ 0.2: P_u = ${f2} = ${f(kN(P2))} kN${r < 0.2 ? " (at a/ℓ = 0.2)" : ""}`,
+        ...(r < 0.2 ? [`Interpolate for a/ℓ = ${f(r,3)}: P_u = ${f(kN(P0))} + (${f(kN(P2))} − ${f(kN(P0))}) × ${f(r,3)}/0.2 = ${f(kN(Pu))} kN`] : []),
+        ...(red ? [`Joint load transfer: demand = P_f × (1 − ${f(red,2)}) = ${f(kN(PfE))} kN`] : []),
+        { t: "res", s: `P_u = ${f(kN(Pu))} kN` },
+      ]});
+      const AsMin = 0.002 * h * 1000, AsTot = As * (hasB + hasT), smax = Math.min(5 * h, 500);
+      out.push({ g: GD, title: "Minimum steel and bar spacing", clause: "CSA A23.3-19 Cl. 7.8.1 and 7.8.3", kind: "detail", pass: AsTot >= AsMin && sp <= smax, lines: [
+        `A_s each way = ${f(AsTot,0)} mm²/m ≥ 0.002 A_g = 0.002 × ${h} × 1000 = ${f(AsMin,0)} mm²/m   ${AsTot >= AsMin ? "OK" : "NG"}`,
+        `Spacing ${fL(sp)} ≤ min(5h, 500 mm) = ${fL(smax)}   ${sp <= smax ? "OK" : "NG"}`,
+      ]});
+      out.push({ g: GD, title: "Steel exceeds the cracking moment", clause: "Ductility (TR34 practice, guidance)", kind: "detail", pass: mS >= mCr, lines: [
+        `m_r (steel) = ${f(mS / 1000,2)} ≥ M_cr = f_r h²/6 = ${f(mCr / 1000,2)} kN·m/m   ${mS >= mCr ? "OK" : "Review: once cracked the slab is weaker than uncracked; the yield-line capacity may not develop. Add steel or treat as plain."}`,
+      ]});
+      out.push({ g: GD, title: "Cover", clause: "CSA A23.1 Table 17 (guidance)", kind: "detail", warnOnly: true, pass: cov >= 40 && cov <= h / 3, lines: [
+        `Clear cover ${fL(cov)}: at least 40 mm (50 mm for bottom bars cast on a vapour barrier is common) and no more than h/3 = ${fL(h / 3)} so the steel works   ${cov >= 40 && cov <= h / 3 ? "OK" : "Review"}`,
+      ]});
+    }
     if (loc !== "interior") {
       const si = 0.316 * P / (h * h) * (4 * Math.log10(ell / b) + 1.069);
       out.push({ g: G, title: "Same load away from joints, for comparison", clause: "Westergaard interior load", kind: "info", pass: true, lines: [
@@ -1046,7 +1105,20 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     ]});
     // punching: plain concrete two-way shear (ACI 318-19 14.5.5.1, SI form), critical section h/2 from the plate
     const beta = Math.max(c1, c2) / Math.min(c1, c2);
-    const bo = loc === "interior" ? 2 * (c1 + h) + 2 * (c2 + h) : loc === "edge" ? (c1 + h) + 2 * (c2 + h / 2) : (c1 + h / 2) + (c2 + h / 2);
+    const bAt = t => loc === "interior" ? 2 * (c1 + t) + 2 * (c2 + t) : loc === "edge" ? (c2 + t) + 2 * (c1 + t / 2) : (c1 + t / 2) + (c2 + t / 2);
+    let bo = bAt(h);
+    if (rc && rc.hasB) {
+      const d = rc.dm + rc.db / 2;                                     // average depth of the bottom mat
+      bo = bAt(d);
+      const as = loc === "interior" ? 4 : loc === "edge" ? 3 : 2, rf = Math.min(Math.sqrt(fc), 8), sz = d > 300 ? 1300 / (1000 + d) : 1;
+      const v1 = (1 + 2 / beta) * 0.19, v2 = as * d / bo + 0.19, v3 = 0.38, vc = Math.min(v1, v2, v3) * 0.65 * rf * sz, Vr = vc * bo * d;
+      out.push({ g: GP, title: "Punching shear through the slab", clause: "CSA A23.3-19 Cl. 13.3.4.1, λ = 1, φ_c = 0.65", demand: Pf, cap: Vr, lines: [
+        `d (bottom mat, average) = ${f(d,1)} mm;  critical perimeter d/2 from the plate, ${loc}: b_o = ${f(bo,0)} mm;  β_c = ${f(beta,2)};  α_s = ${as}`,
+        `v_c = φ_c √f′c × min[(1 + 2/β_c) 0.19, α_s d/b_o + 0.19, 0.38] = 0.65 × ${f(rf,3)} × min[${f(v1,3)}, ${f(v2,3)}, 0.38]${sz < 1 ? ` × ${f(sz,3)} (size effect, Cl. 13.3.4.3)` : ""} = ${f(vc,3)} MPa`,
+        { t: "txt", s: "No credit is taken for subgrade pressure inside the critical section, which is conservative." },
+        { t: "res", s: `V_r = v_c b_o d = ${f(vc,3)} × ${f(bo,0)} × ${f(d,1)} = ${f(kN(Vr))} kN` },
+      ]});
+    } else {
     const vn = Math.min((1 + 2 / beta) / 9, 2 / 9) * Math.sqrt(fc), Vr = 0.60 * vn * bo * h;
     out.push({ g: GP, title: "Punching shear through the slab", clause: "Plain concrete two-way shear, ACI 318-19 Cl. 14.5.5.1 in SI, φ = 0.60 (guidance)", demand: Pf, cap: Vr, lines: [
       `Critical perimeter h/2 from the plate, ${loc}: b_o = ${f(bo,0)} mm;  β = ${f(beta,2)}`,
@@ -1054,21 +1126,22 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
       { t: "txt", s: "No credit is taken for subgrade pressure inside the critical section, which is conservative." },
       { t: "res", s: `V_r = φ v_n b_o h = 0.60 × ${f(vn,3)} × ${f(bo,0)} × ${h} = ${f(kN(Vr))} kN` },
     ]});
+    }
     const A1 = c1 * c2, A2 = loc === "interior" ? (c1 + 4 * h) * (c2 + 4 * h) : A1, rt = Math.min(Math.sqrt(A2 / A1), 2);
     const Br = 0.85 * 0.65 * fc * A1 * rt;
     out.push({ g: GP, title: "Concrete bearing under the plate", clause: "CSA A23.3-19 Cl. 10.8.1, φ_c = 0.65", demand: Pf, cap: Br, lines: [
       `A₁ = ${f(A1,0)} mm²;  √(A₂/A₁) = ${f(rt,2)}${loc === "interior" ? " (≤ 2)" : " (no increase at a joint or edge)"}`,
       { t: "res", s: `B_r = 0.85 φ_c f′c A₁ √(A₂/A₁) = 0.85 × 0.65 × ${fc} × ${f(A1,0)} × ${f(rt,2)} = ${f(kN(Br))} kN` },
     ]});
-    const okH = h >= 100, okJ = I.sgJ <= 30 * h;
+    const okH = h >= 100, okJ = RC || I.sgJ <= 30 * h;
     out.push({ g: GD, title: "Thickness and joint spacing", clause: "PCA / ACI 360R guidance", kind: "detail", pass: okH && okJ, warnOnly: true, lines: [
       `h = ${fL(h)} ≥ 100 mm   ${okH ? "OK" : "Review"}`,
-      `Joint spacing ${fL(I.sgJ)} ≤ about 30h = ${fL(30 * h)} for shrinkage crack control (plain slab)   ${okJ ? "OK" : "Review: closer joints or reinforcement"}`,
+      RC ? `Joint spacing ${fL(I.sgJ)}: the 30h limit is for plain slabs. Reinforced slabs may use wider joint spacing when the steel is sized for shrinkage restraint (ACI 360R Ch. 7); check this separately.` : `Joint spacing ${fL(I.sgJ)} ≤ about 30h = ${fL(30 * h)} for shrinkage crack control (plain slab)   ${okJ ? "OK" : "Review: closer joints or reinforcement"}`,
     ]});
     out.push({ g: GD, title: "Scope", clause: "Guidance", kind: "detail", pass: true, warnOnly: true, lines: [
       { t: "txt", s: "A single load is checked. Nearby loads (back-to-back rack posts, other columns within about 2ℓ) add stress and are not included. Curling, temperature and subgrade non-uniformity are not included; the safety factor covers them in ACI 360R practice." },
     ]});
-    return { checks: out, ell, a, bo, A2 };
+    return { checks: out, ell, a, bo, A2, rc };
   }
   // ---------- HSS to HSS: HSS beam to HSS column wall or HSS girder wall ----------
   // HSS wall checks are guidance from AISC 360-16 Chapter K (LRFD φ) and CIDECT; CSA S16 has no HSS joint clauses.
@@ -2483,7 +2556,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     if (I.type === "splice" && I.spk === "col") kv.push(["T<sub>f</sub>", fF(I.Tf * 1000)], ["C<sub>f</sub>", fF(I.Cf * 1000)]);
     if (["moment", "endplate", "splice"].includes(I.type)) kv.push(["M<sub>f</sub>", fM(I.Mf * 1e6)], ["Flange force", fF(R.Ff)]);
     if (I.type === "brace") kv.splice(0, 1, ["T<sub>f</sub>", fF(I.Tf * 1000)], ["C<sub>f</sub>", fF(I.Cf * 1000)]);
-    if (I.type === "slab") kv.splice(0, 1, ["P (service)", fF(I.sgP * 1000)], ["P<sub>f</sub>", fF(I.sgPf * 1000)], ["Slab h", fL(I.sgh)]);
+    if (I.type === "slab") kv.splice(0, 1, ["P (service)", fF(I.sgP * 1000)], ["P<sub>f</sub>", fF(I.sgPf * 1000)], ["Slab h", fL(I.sgh)], ...(I.sgType === "reinforced" ? [["Steel", `${I.sgBar} @ ${fL(I.sgSp)} ${I.sgMat}`]] : []));
     if (I.type === "hss" && I.hfConn === "weld" && I.hfJ === "column" && I.hfM > 0) kv.push(["M<sub>f</sub>", fM(I.hfM * 1e6)]);
     kv.push(["Max utilization", f(gov.ratio, 2)]);
     const gp = Math.min(gov.ratio, 1) * 100;
@@ -2493,7 +2566,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     $("miniBadge").className = $("badge").className; $("miniBadge").textContent = $("badge").textContent; $("miniVal").textContent = f(gov.ratio, 2);
     const tb = document.querySelector(`#types button[data-type="${TYPE}"]`);
     $("tbType").innerHTML = `<small>Connection</small>${tb ? [...tb.childNodes].find(n => n.nodeType === 3).textContent.trim() : TYPE}`;
-    const mems = (I.type === "splice" ? [I.sps] : I.type === "base" ? [I.col] : I.type === "brace" ? [I.brc, I.col, I.bm] : I.type === "hss" ? [I.hfBm, I.hfSup] : I.type === "slab" ? [{ name: `Slab h = ${fL(I.sgh)}${imp(UNITS) ? "" : " mm"}, f′c ${f(I.sgfc,0)} MPa` }, { name: dispName(I.sgCol) }] : [I.bm, I.col]).filter(m => m && m.name).map(m => m.name);
+    const mems = (I.type === "splice" ? [I.sps] : I.type === "base" ? [I.col] : I.type === "brace" ? [I.brc, I.col, I.bm] : I.type === "hss" ? [I.hfBm, I.hfSup] : I.type === "slab" ? [{ name: `${I.sgType === "reinforced" ? "Reinforced" : "Plain"} slab h = ${fL(I.sgh)}${imp(UNITS) ? "" : " mm"}, f′c ${f(I.sgfc,0)} MPa` }, { name: dispName(I.sgCol) }] : [I.bm, I.col]).filter(m => m && m.name).map(m => m.name);
     $("tbMem").innerHTML = `<small>Members</small>${mems.join(" · ")}`;
     $("kv").innerHTML = kv.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
     $("gov").innerHTML = `Governed by <b>${gov.g.toLowerCase()}: ${gov.title.toLowerCase()}</b> (${gov.clause}).` +
@@ -2586,7 +2659,8 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     // radius of relative stiffness and punching perimeter
     L.push(`<circle cx="${n1(X(px + c1 / 2))}" cy="${n1(Y(py + c2 / 2))}" r="${n1(ell * sc)}" fill="none" stroke="var(--accent)" stroke-dasharray="3 4"/>`);
     L.push(T(X(px + c1 / 2) + ell * sc * 0.72 + 4, Y(py + c2 / 2) - ell * sc * 0.72, `ℓ = ${fL(ell)}`, `fill="var(--accent)"`));
-    const pp = loc === "interior" ? [px - h / 2, py - h / 2, c1 + h, c2 + h] : loc === "edge" ? [px, py - h / 2, c1 + h / 2, c2 + h] : [px, py, c1 + h / 2, c2 + h / 2];
+    const rc = sg.rc, tp_ = rc && rc.hasB ? rc.dm + rc.db / 2 : h;
+    const pp = loc === "interior" ? [px - tp_ / 2, py - tp_ / 2, c1 + tp_, c2 + tp_] : loc === "edge" ? [px, py - tp_ / 2, c1 + tp_ / 2, c2 + tp_] : [px, py, c1 + tp_ / 2, c2 + tp_ / 2];
     L.push(`<rect x="${n1(X(pp[0]))}" y="${n1(Y(pp[1]))}" width="${n1(pp[2] * sc)}" height="${n1(pp[3] * sc)}" fill="none" stroke="var(--bad)" stroke-dasharray="4 3"/>`);
     L.push(`<rect x="${n1(X(px))}" y="${n1(Y(py))}" width="${n1(c1 * sc)}" height="${n1(c2 * sc)}" fill="var(--conn)" stroke="var(--ink)" stroke-width="1.2"/>`);
     // column footprint
@@ -2603,6 +2677,16 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     for (let x = X(xL); x < X(xR) - 4; x += 10) L.push(`<path d="M${n1(x)} ${n1(s1 + 14)} l8 -10" stroke="var(--muted)" stroke-width="0.8"/>`);
     L.push(T(X(xR) - 4, s1 + 30, "compacted base, k = " + (imp(UNITS) ? `${f(I.sgk * U.subgr.k,0)} pci` : `${f(I.sgk,0)} MPa/m`), `text-anchor="end" font-size="10"`));
     if (loc !== "interior") L.push(`<line x1="${n1(X(0))}" y1="${n1(s0)}" x2="${n1(X(0))}" y2="${n1(s1)}" stroke="var(--ink)" stroke-width="2"/>`, T(X(0) - 4, s1 + 14, "joint", `text-anchor="end" font-size="10"`));
+    if (rc) {
+      const yb = t => s0 + t / h * hs, sx = Math.max(rc.sp * sc, 5), rr = Math.max(1.8, Math.min(rc.db / h * hs / 2, 3.5));
+      const mats = [...(rc.hasT ? [[rc.cov + rc.db / 2, rc.cov + 1.5 * rc.db]] : []), ...(rc.hasB ? [[h - rc.cov - rc.db / 2, h - rc.cov - 1.5 * rc.db]] : [])];
+      for (const [yo, yi] of mats) {
+        const segs = loc === "interior" ? [[X(xL) + 3, X(xR) - 3]] : [[X(xL) + 3, X(0) - 5], [X(0) + 5, X(xR) - 3]];
+        for (const [xa, xb] of segs) L.push(`<line x1="${n1(xa)}" y1="${n1(yb(yo))}" x2="${n1(xb)}" y2="${n1(yb(yo))}" stroke="var(--accent)" stroke-width="1.6"/>`);
+        for (let x = X(xL) + sx / 2; x < X(xR) - 2; x += sx) L.push(`<circle cx="${n1(x)}" cy="${n1(yb(yi))}" r="${n1(rr)}" fill="var(--accent)"/>`);
+      }
+      L.push(T(X(xL) + 4, s1 + 46, `${I.sgBar} @ ${fL(rc.sp)} each way, ${I.sgMat === "both" ? "top and bottom" : I.sgMat}, cover ${fL(rc.cov)}`, `font-size="10" fill="var(--accent)"`));
+    }
     const tpp = 6;
     L.push(`<rect x="${n1(X(px))}" y="${n1(s0 - tpp)}" width="${n1(c1 * sc)}" height="${tpp}" fill="var(--conn)" stroke="var(--ink)"/>`);
     L.push(`<rect x="${n1(cx - cd / 2)}" y="${n1(s0 - tpp - 70)}" width="${n1(cd)}" height="70" fill="var(--member)" stroke="var(--steel)"/>`);
@@ -3379,6 +3463,8 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
       plate.ignore = "Shear lug";
       return plate;
     }
+    if (TYPE === "slab" && I.sgType === "reinforced") { const nm = I.sgMat === "both" ? 2 : 1;
+      return prod({ sgh: range(100, 300, 25), sgBar: ["10M", "15M", "20M", "25M"], sgSp: range(150, 500, 50) }).map(c => ({ c, cost: c.sgh + SGBAR[c.sgBar].A * 1000 / c.sgSp * 0.05 * nm })); }
     if (TYPE === "slab") return prod({ sgh: range(100, 300, 25), sgfc: ["25", "30", "35", "40"] }).map(c => ({ c, cost: c.sgh * 100 + +c.sgfc }));
     if (TYPE === "hss") {
       if (I.hfConn === "weld") return prod({ hfD: [5, 6, 8, 10, 12] }).map(c => ({ c, cost: c.hfD }));
