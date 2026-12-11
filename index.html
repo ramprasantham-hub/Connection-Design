@@ -293,7 +293,8 @@ details.check { background: var(--panel); border: 1px solid var(--rule); border-
   .dhead { padding: 8px; }
   .dhead .seg button { padding: 6px 10px; }
   .drawing .svgbox { overflow-x: auto; padding: 6px; -webkit-overflow-scrolling: touch; }
-  .drawing .svgbox svg { min-width: 640px; max-height: none; }
+  .drawing .svgbox svg { max-height: 70vh; }
+  .drawing .svgbox svg text { font-size: 13px; }
   .drawing .svgbox.zoomed { overflow: hidden; }
   .drawing .svgbox.zoomed svg { min-width: 0; }
   .drawing.full .svgbox svg { min-width: 0; }
@@ -586,7 +587,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
           </div>
         </div>
         <div class="stage">
-          <p class="swipe" id="swipeHint">Swipe sideways to see the whole drawing, or use zoom and full screen.</p>
+          <p class="swipe" id="swipeHint">Double-tap or use the zoom buttons to enlarge, then drag to move around.</p>
           <div class="svgbox" id="sketch"></div>
           <div id="view3dWrap" hidden>
             <div id="view3d"></div>
@@ -2952,11 +2953,21 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     document.querySelectorAll(".legend > span").forEach(sp => { sp.hidden = sp.classList.contains("leg3d") ? !three : three; });
     try { localStorage.setItem("cd-view", three ? "3d" : "2d"); } catch (_) {}
     if (three && V3.R) { V3.key = null; show3D(V3.R); }
+    if (!three) zoom2D();
   };
   $("printBtn").addEventListener("click", () => window.print());
   // 2D zoom and pan: scale the svg viewBox about a point; the drawing is redrawn on every input, so the state is reapplied
   const Z = { k: 1, cx: 0.5, cy: 0.5 };
-  function baseVB(svg) { if (!svg.dataset.vb) svg.dataset.vb = svg.getAttribute("viewBox"); return svg.dataset.vb.split(/\s+/).map(Number); }
+  // crop the drawing's viewBox to what was actually drawn, so every drawing is centred and fills the frame
+  function baseVB(svg) {
+    if (!svg.dataset.vb) {
+      let bb = null; try { bb = svg.getBBox(); } catch (_) {}
+      if (!bb || !bb.width || !bb.height) { if (!svg.dataset.vb0) svg.dataset.vb0 = svg.getAttribute("viewBox"); return svg.dataset.vb0.split(/\s+/).map(Number); } // not laid out yet (hidden)
+      const m = 14, w = bb.width + 2 * m, h = bb.height + 2 * m;
+      svg.dataset.vb = [bb.x - m, bb.y - m, w, h].map(v => v.toFixed(1)).join(" ");
+    }
+    return svg.dataset.vb.split(/\s+/).map(Number);
+  }
   function zoom2D() {
     const svg = $("sketch").querySelector("svg"); if (!svg) return;
     const [x, y, w, h] = baseVB(svg), vw = w / Z.k, vh = h / Z.k;
@@ -2966,7 +2977,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
   }
   function sketchHTML() {
     const svg = $("sketch").querySelector("svg"); if (!svg) return $("sketch").innerHTML;
-    const c = svg.cloneNode(true); if (c.dataset.vb) c.setAttribute("viewBox", c.dataset.vb); c.removeAttribute("data-vb"); return c.outerHTML;
+    const c = svg.cloneNode(true); const vb = c.dataset.vb || c.dataset.vb0; if (vb) c.setAttribute("viewBox", vb); c.removeAttribute("data-vb"); c.removeAttribute("data-vb0"); return c.outerHTML;
   }
   function zoomAt(f, px = 0.5, py = 0.5) { // px, py: pointer position as a fraction of the visible area
     const k2 = Math.min(Math.max(Z.k * f, 1), 10);
