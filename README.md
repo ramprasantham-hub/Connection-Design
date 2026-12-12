@@ -31,8 +31,8 @@ Browser-based structural design and analysis tools for Canadian practice: steel 
 
 | Tool | Covers |
 |---|---|
-| Beam analysis | Simply supported, cantilever and continuous beams (pinned, roller, fixed or free ends); point, full and partial uniform, linear and moment loads by case (D, L, S, W); NBCC 2020 combinations with pattern live load; shear, moment and deflection diagrams; reactions; S16 bending with lateral-torsional buckling, shear and deflection checks |
-| Portal frame analysis | 1–5 bays, pinned or fixed bases, gravity loads on beams, lateral point and uniform loads on columns (checked both directions); notional loads and U₂ amplification (S16 Cl. 8.4); moment, shear, axial and deflected-shape diagrams; S16 beam-column checks (Cl. 13.8, 13.9) and wind drift |
+| Beam analysis | Simply supported, cantilever and continuous beams (pinned, roller, fixed or free ends); point, full and partial uniform, linear and moment loads by case (D, L, S, W); NBCC 2020 combinations with pattern live load; shear, moment and deflection diagrams; reactions; any Handbook shape family (W, WWF, HP, M, S, C, MC, WT, L, 2L, HSS, pipe) checked with the full member design tool checks (class, compression, tension, bending with lateral-torsional buckling, shear, Cl. 13.8 and 13.9 interaction) for the governing combination, plus deflection |
+| Portal frame analysis | 1–5 bays, pinned or fixed bases, gravity loads on beams, lateral point and uniform loads on columns (checked both directions); notional loads and U₂ amplification (S16 Cl. 8.4); moment, shear, axial and deflected-shape diagrams; beam and column shapes from any Handbook family, checked with the full member design tool checks (Cl. 13.8, 13.9) for each combination, and wind drift |
 
 Every design can be printed as a calculation report (Print report button, or Save as PDF). Planned: moment base plates on HSS columns, concrete breakout, weak-axis end plates.
 
