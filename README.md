@@ -10,6 +10,9 @@ Browser-based structural design and analysis tools for Canadian practice: steel 
 |---|---|---|
 | Shear tab (1–3 bolt lines, or welded to the beam web) | Shear | W column flange, W column web, HSS column, W girder (auto cope); W or through-bolted rectangular HSS beams |
 | Clip angles, single or double (bolted or welded on each leg, 1–2 bolt lines in the beam leg) | Shear | W column flange, W column web, HSS column (welded), W girder |
+| Seated connection: unstiffened angle seat (welded or bolted) or stiffened plate seat, per the CISC Handbook seated connection procedures (beam web yielding and crippling, angle bending, seat welds, Picard–Beaulieu tee weld, bolts in shear plus tension) | Shear | W column flange, W column web |
+| Shear end plate (flexible end plate welded to the beam web; Handbook limits t 6–10 mm, g 100–150 mm; clipped plate option) | Shear | W column flange, W column web, W girder |
+| Hanger: tension tee with prying (Kulak, Fisher and Struik equations as in the CISC Handbook), bolt force with prying, stem yielding and stem welds | Tension | Rigid flange above |
 | Bolted flange plate | Moment + shear | W column flange, HSS column (wall checks per AISC K1 / CIDECT guidance) |
 | Extended end plate (4E) | Moment + shear | W column flange, HSS column wall (blind or through-bolts; wall checks per CIDECT DG9, guidance) |
 | Beam and column splices | Moment + shear (+ axial for columns) | Bolted flange and web plates, milled-end bearing |
