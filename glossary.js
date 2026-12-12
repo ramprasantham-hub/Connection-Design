@@ -7,8 +7,8 @@
   const G = window.RS_GLOSSARY || [];
   if (!G.length) return;
   const byId = Object.fromEntries(G.map(e => [e.id, e]));
-  const TOOLS = { shear: "Shear tab", angle: "Clip angles", moment: "Bolted flange plate", endplate: "Extended end plate", brace: "Brace gusset", splice: "Beam / column splice", seat: "Seated connection", sep: "Shear end plate", hanger: "Hanger with prying", hss: "HSS to HSS", base: "Base plate", slab: "Slab on grade", member: "Beam-column design", ofc: "Equipment seismic restraint", beam: "Beam analysis", frame: "Portal frame analysis" };
-  const CATS = { gen: "General and loads", bw: "Bolts and welds", conn: "Connection checks", hss: "HSS connections", mem: "Member design", base: "Base plates and anchors", slab: "Slab on grade", an: "Analysis", seis: "Seismic restraint" };
+  const TOOLS = { shear: "Shear tab", angle: "Clip angles", moment: "Bolted flange plate", endplate: "Extended end plate", brace: "Brace gusset", splice: "Beam / column splice", seat: "Seated connection", sep: "Shear end plate", hanger: "Hanger with prying", hss: "HSS to HSS", base: "Base plate", slab: "Slab on grade", member: "Beam-column design", ofc: "Equipment seismic restraint", snow: "Snow load", wind: "Wind load", seismic: "Seismic load", climate: "Climatic data", beam: "Beam analysis", frame: "Portal frame analysis" };
+  const CATS = { gen: "General and loads", bw: "Bolts and welds", conn: "Connection checks", hss: "HSS connections", mem: "Member design", base: "Base plates and anchors", slab: "Slab on grade", an: "Analysis", seis: "Seismic restraint", ld: "Design loads (NBCC 2020)" };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const symHTML = s => esc(s).replace(/([A-Za-zφωβλΔδ′'])_([A-Za-z0-9]+)/g, "$1<sub>$2</sub>");
