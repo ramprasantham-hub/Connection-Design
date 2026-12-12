@@ -421,6 +421,9 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     <button type="button" data-type="base"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M18 2v20M30 2v20M18 12h12"/><path class="c" d="M10 22h28v3H10z"/><path d="M4 25h40M14 25v5M34 25v5"/><path d="M6 30h36" stroke-dasharray="2 2"/></svg>Base plate<span class="desc">Column base plates with anchor rods, A23.3 anchorage and shear lug</span><small>Axial + shear + moment</small></button>
     <button type="button" data-type="slab"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M20 2v14M28 2v14M20 9h8"/><path class="c" d="M15 16h18v2H15z"/><path d="M2 18h44v6H2z"/><path d="M2 28h44" stroke-dasharray="2 2"/><path d="M24 20l-6 6M24 20l6 6" stroke-dasharray="1.5 1.5"/></svg>Slab on grade<span class="desc">Column or post load on a plain or reinforced slab on grade</span><small>Column / post load</small></button>
     </div></section>
+    <section class="cat"><h2>Seismic restraint <span>NBC 2020 · BCBC 2024</span></h2><div class="cards">
+    <button type="button" data-type="ofc"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M2 27h44"/><path class="c" d="M12 9h24v16H12z"/><path d="M15 25v4M33 25v4"/><path d="M38 14h8M43 11l3 3-3 3"/><path d="M4 6q3 -3 6 0t6 0" stroke-dasharray="1.5 1.5"/></svg>Equipment seismic restraint<span class="desc">Mechanical and electrical equipment: V<sub>p</sub> to Cl. 4.1.8.18, anchors with overturning, isolator snubbers, hanger rods and cable or strut sway braces</span><small>OFCs · V<sub>p</sub></small></button>
+    </div></section>
     <section class="cat"><h2>Member design <span>CSA S16-19</span></h2><div class="cards">
     <button type="button" data-type="member"><svg viewBox="0 0 48 32" aria-hidden="true"><path class="c" d="M4 4h14v3h-5.5v18H18v3H4v-3h5.5V7H4z"/><path d="M24 16h20"/><path d="M24 12l-4 4 4 4M44 12l4 4-4 4"/><path d="M28 24q6 -5 12 0" stroke-dasharray="2 2"/></svg>Beam-column design<span class="desc">W, WWF, HP, M, S, channels, tees, single and double angles, square, rectangular and round HSS, pipe</span><small>Axial · flexure · shear · interaction</small></button>
     </div></section>
@@ -716,6 +719,111 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
           <label data-when="sgLoc=edge,corner">Joint stress reduction <span class="u">%</span><input id="sgLT" type="number" step="5" min="0" max="30" value="0"></label>
           <label>Joint spacing <span class="u">mm</span><input id="sgJ" type="number" step="250" value="4500"></label>
           <p class="hint">k on top of the compacted base, as a plate-load value (about 27 MPa/m = 100 pci for medium subgrade). Joint stress reduction: 0 for a free edge, about 20 to 25% for doweled or well-interlocked joints (PCA guidance). Unreinforced: elastic tension against the modulus of rupture. Reinforced: ultimate yield-line capacity of the mats (Meyerhof, as in Concrete Society TR34) and punching with the steel depth; light shrinkage mesh near mid-depth should be treated as unreinforced.</p>
+        </fieldset>
+
+        <fieldset data-for="ofc">
+          <legend>Code and seismic hazard</legend>
+          <label class="full">Code<select id="ofCode"><option value="2020">NBC 2020 / BCBC 2024: S(0.2) = max[Sa(0.2,X), Sa(0.5,X)]</option><option value="2015">NBC 2015 / BCBC 2018: Fa Sa(0.2)</option></select></label>
+          <div class="full ofLook" id="ofLook" hidden>
+            <label>Latitude<input id="ofLat" type="number" step="0.01" value="49.28"></label>
+            <label>Longitude<input id="ofLon" type="number" step="0.01" value="-123.12"></label>
+            <label>Site class<select id="ofSite"><option>A</option><option>B</option><option selected>C</option><option>D</option><option>E</option></select></label>
+            <div class="btnrow"><button type="button" id="ofLookBtn">Look up NRCan 2020 hazard</button></div>
+            <p class="hint" id="ofLookMsg"></p>
+          </div>
+          <label>S<sub>a</sub>(0.2,X)<input id="ofSa02" type="number" step="0.01" min="0" value="0.79"></label>
+          <label data-when="ofCode=2020">S<sub>a</sub>(0.5,X)<input id="ofSa05" type="number" step="0.01" min="0" value="0.71"></label>
+          <label>S<sub>a</sub>(1.0,X)<input id="ofSa10" type="number" step="0.01" min="0" value="0.40"></label>
+          <label data-when="ofCode=2015">F<sub>a</sub><input id="ofFa" type="number" step="0.01" min="0" value="1.0"></label>
+          <label class="full">Importance category<select id="ofIE"><option value="0.8">Low (IE = 0.8)</option><option value="1.0" selected>Normal (IE = 1.0)</option><option value="1.3">High (IE = 1.3)</option><option value="1.5">Post-disaster (IE = 1.5)</option></select></label>
+          <p class="hint">NBC 2020 gives Sa(T,X) directly for the site designation X (site class or measured Vs30) from the NRCan 2020 hazard calculator, so there is no separate F<sub>a</sub>. Use the values for the site class, not X450, unless the site is X450. BCBC 2024 uses the same Article 4.1.8.18; in BC, permits applied for before 8 March 2027 for in-stream designs may still use the BCBC 2018 seismic rules (choose NBC 2015).</p>
+        </fieldset>
+        <fieldset data-for="ofc">
+          <legend>Component</legend>
+          <label class="full">Table 4.1.8.18 category<select id="ofCat">
+            <option value="11r">11 Machinery, equipment, tanks: rigid and rigidly connected (1.0, 1.0, 1.25)</option>
+            <option value="11f" selected>11 Machinery, equipment, tanks: flexible or flexibly connected (1.0, 2.5, 2.5)</option>
+            <option value="12r">12 Same, toxic, explosive, flash point &lt; 38°C or firefighting: rigid (1.5, 1.0, 1.25)</option>
+            <option value="12f">12 Same, toxic, explosive, flash point &lt; 38°C or firefighting: flexible (1.5, 2.5, 2.5)</option>
+            <option value="13">13 Flat bottom tank on a floor at or below grade (0.7, 1.0, 2.5)</option>
+            <option value="14">14 Flat bottom tank at or below grade, toxic or explosive (1.0, 1.0, 2.5)</option>
+            <option value="15">15 Pipes, ducts (1.0, 1.0, 3.0)</option>
+            <option value="16">16 Pipes, ducts, toxic or explosive (1.5, 1.0, 3.0)</option>
+            <option value="17">17 Electrical cable trays, bus ducts, conduits (1.0, 2.5, 5.0)</option>
+            <option value="18">18 Rigid component, ductile material and connections (1.0, 1.0, 2.5)</option>
+            <option value="19">19 Rigid component, non-ductile material or connections (1.0, 1.0, 1.0)</option>
+            <option value="20">20 Flexible component, ductile material and connections (1.0, 2.5, 2.5)</option>
+            <option value="21">21 Flexible component, non-ductile material or connections (1.0, 2.5, 1.0)</option>
+            <option value="22">22 Elevator rails (1.0, 1.0, 2.5)</option>
+            <option value="cu">Other: enter Cp, Ar, Rp</option>
+          </select></label>
+          <label data-when="ofCat=cu">C<sub>p</sub><input id="ofCp" type="number" step="0.05" min="0" value="1.0"></label>
+          <label data-when="ofCat=cu">A<sub>r</sub><input id="ofAr" type="number" step="0.05" min="0" value="1.0"></label>
+          <label data-when="ofCat=cu">R<sub>p</sub><input id="ofRp" type="number" step="0.05" min="0.5" value="2.5"></label>
+          <label class="full">Mounting<select id="ofMount"><option value="fl">Anchored directly to the floor or roof (base mounted)</option><option value="iso">On vibration isolators with seismic snubbers</option><option value="sus">Suspended on hanger rods from the structure above, braced</option></select></label>
+          <label>Operating weight, W<sub>p</sub> <span class="u">kN</span><input id="ofWp" type="number" step="0.5" min="0" value="20"></label>
+          <label>Attachment height, h<sub>x</sub> <span class="u">m</span><input id="ofhx" type="number" step="0.5" min="0" value="12"></label>
+          <label>Building height, h<sub>n</sub> <span class="u">m</span><input id="ofhn" type="number" step="0.5" min="0.1" value="12"></label>
+          <label>Vertical seismic, fraction of W<sub>p</sub><input id="ofEv" type="number" step="0.05" min="0" value="0"></label>
+          <label class="check full"><input id="ofHeavy" type="checkbox"> Mass is more than 10% of the supporting floor mass</label>
+          <p class="hint">Categories 11 and 12 are flexible unless the period of the unit on its supports is 0.06 s or less (Sentence 4.1.8.18.(3)); units on isolators are flexibly connected. h<sub>x</sub> is the height of the floor or roof the unit is attached to, above the base of the building (0 at grade). NBC 4.1.8.18 has no vertical force for equipment; a vertical fraction is optional guidance (ASCE 7-16 uses 0.2 S<sub>DS</sub> W<sub>p</sub>).</p>
+        </fieldset>
+        <fieldset data-for="ofc">
+          <legend>Unit and support geometry</legend>
+          <label>Unit length, L <span class="u">mm</span><input id="ofL" type="number" step="25" value="2000"></label>
+          <label>Unit width, B <span class="u">mm</span><input id="ofB" type="number" step="25" value="1200"></label>
+          <label>Unit height <span class="u">mm</span><input id="ofH" type="number" step="25" value="1500"></label>
+          <label>Centre of mass height, h<sub>cg</sub> <span class="u">mm</span><input id="ofhcg" type="number" step="25" value="800"></label>
+          <label>CG offset along L, e<sub>x</sub> <span class="u">mm</span><input id="ofex" type="number" step="10" value="0"></label>
+          <label>CG offset along B, e<sub>y</sub> <span class="u">mm</span><input id="ofey" type="number" step="10" value="0"></label>
+          <label data-when="ofMount=fl,iso">Anchor spacing along L <span class="u">mm</span><input id="ofBx" type="number" step="25" value="1900"></label>
+          <label data-when="ofMount=fl,iso">Anchor spacing along B <span class="u">mm</span><input id="ofBy" type="number" step="25" value="1100"></label>
+          <label data-when="ofMount=fl">Anchors per long side<input id="ofNx" type="number" step="1" min="2" max="8" value="2"></label>
+          <label data-when="ofMount=fl">Anchors per short side<input id="ofNy" type="number" step="1" min="2" max="8" value="2"></label>
+          <label data-when="ofMount=iso">Isolators (one snubber each, 4 to 8)<select id="ofNiso"><option>4</option><option>6</option><option>8</option></select></label>
+          <label data-when="ofMount=iso">Anchors per snubber<select id="ofNas"><option>1</option><option selected>2</option><option>4</option></select></label>
+          <label data-when="ofMount=iso">Snubber impact factor<input id="ofImp" type="number" step="0.25" min="1" value="2"></label>
+          <label data-when="ofMount=iso">Snubber rated capacity, horizontal <span class="u">kN</span><input id="ofSnH" type="number" step="0.5" min="0" value="0"></label>
+          <label data-when="ofMount=iso">Snubber rated capacity, vertical <span class="u">kN</span><input id="ofSnV" type="number" step="0.5" min="0" value="0"></label>
+          <p class="hint" data-when="ofMount=fl,iso">Anchors sit on a rectangle around the base; the force is swept through every horizontal direction and the worst anchor is reported. Rigid base, elastic anchor group, no friction (Sentence 4.1.8.18.(7)(a)). Impact factor 2.0 for snubbers with a gap over 6 mm is ASCE 7-16 practice (guidance); NBC has no equivalent. Rated capacity 0 skips the snubber check.</p>
+        </fieldset>
+        <fieldset data-for="ofc" data-when="ofMount=sus">
+          <legend>Hanger rods and sway bracing</legend>
+          <label>Hanger rods<select id="ofNr"><option>2</option><option selected>4</option><option>6</option></select></label>
+          <label>Rod size<select id="ofRod"></select></label>
+          <label class="full">Rod material<select id="ofRodG"><option value="a36">ASTM A36 / A307 (Fy 250, Fu 400 MPa)</option><option value="b7">ASTM A193 B7 (Fy 720, Fu 860 MPa)</option></select></label>
+          <label>Rod length (unbraced) <span class="u">mm</span><input id="ofRodL" type="number" step="50" value="900"></label>
+          <label class="full">Sway brace<select id="ofBr"><option value="cable">Prestretched galvanized cable (tension only)</option><option value="strut">Steel strut (tension and compression)</option></select></label>
+          <label>Brace angle from horizontal <span class="u">°</span><input id="ofTh" type="number" step="5" min="15" max="75" value="45"></label>
+          <label>Braces resisting each direction<input id="ofNb" type="number" step="1" min="1" max="4" value="2"></label>
+          <label data-when="ofBr=cable">Cable<select id="ofCab"><option value="8.9">1/8″ 7×19 (MBS 8.9 kN)</option><option value="18.7" selected>3/16″ 7×19 (MBS 18.7 kN)</option><option value="31.1">1/4″ 7×19 (MBS 31.1 kN)</option><option value="43.6">5/16″ 7×19 (MBS 43.6 kN)</option><option value="64.1">3/8″ 7×19 (MBS 64.1 kN)</option></select></label>
+          <label data-when="ofBr=cable">φ on breaking strength<input id="ofCphi" type="number" step="0.05" min="0.2" max="0.8" value="0.5"></label>
+          <label data-when="ofBr=strut">Strut shape<select id="ofSfam"><option value="L">Angle</option><option value="HSQ">Square HSS</option><option value="HC">Round HSS</option><option value="P">Pipe</option></select></label>
+          <label data-when="ofBr=strut">Size<select id="ofSsec"></select></label>
+          <label data-when="ofBr=strut">Strut F<sub>y</sub> <span class="u">MPa</span><input id="ofSFy" type="number" step="5" value="300"></label>
+          <label>Drop from structure to unit <span class="u">mm</span><input id="ofDrop" type="number" step="50" value="900"></label>
+          <p class="hint">Cable braces work in tension only, so each direction needs its own cables; a cable's upward pull can put the nearest rod in compression (rod stiffener). Struts push and pull, so rods see both extra tension and compression. φ = 0.5 on the minimum breaking strength (a factor of safety of 2 at the factored seismic force) is common practice, not an NBC value; use the brace maker's rated load where given. End fittings and the unit's own attachment points are not checked.</p>
+        </fieldset>
+        <fieldset data-for="ofc">
+          <legend>Anchors</legend>
+          <label class="full">Anchor type<select id="ofAt"><option value="mech">Post-installed mechanical (wedge, sleeve or screw)</option><option value="adh">Post-installed adhesive</option><option value="cast">Cast-in headed bolt or stud</option><option value="bolt">Bolts to structural steel</option></select></label>
+          <label>Diameter<select id="ofAd"></select></label>
+          <label data-when="ofAt=mech,adh,cast">Effective embedment, h<sub>ef</sub> <span class="u">mm</span><input id="ofHef" type="number" step="5" value="80"></label>
+          <label data-when="ofAt=mech,adh,cast">Steel f<sub>uta</sub> <span class="u">MPa</span><input id="ofFu" type="number" step="5" value="690"></label>
+          <label data-when="ofAt=mech,adh,cast">Steel f<sub>ya</sub> <span class="u">MPa</span><input id="ofFya" type="number" step="5" value="550"></label>
+          <label data-when="ofAt=mech,adh,cast">Steel element<select id="ofDuct"><option value="d">Ductile (elongation ≥ 14%, RA ≥ 30%)</option><option value="b">Brittle</option></select></label>
+          <label data-when="ofAt=mech,adh">Anchor category (report)<select id="ofCatA"><option value="1">1 (low installation sensitivity)</option><option value="2">2</option><option value="3">3</option></select></label>
+          <label data-when="ofAt=mech">Pullout N<sub>p</sub> (report, cracked) <span class="u">kN</span><input id="ofNp" type="number" step="0.5" min="0" value="0"></label>
+          <label data-when="ofAt=adh">Bond τ<sub>cr</sub> (report) <span class="u">MPa</span><input id="ofTcr" type="number" step="0.1" min="0" value="5"></label>
+          <label data-when="ofAt=adh">Bond τ<sub>uncr</sub> (report) <span class="u">MPa</span><input id="ofTun" type="number" step="0.1" min="0" value="10"></label>
+          <label data-when="ofAt=mech,adh,cast">Concrete f′<sub>c</sub> <span class="u">MPa</span><input id="ofFc" type="number" step="1" value="25"></label>
+          <label data-when="ofAt=mech,adh,cast">Concrete thickness, h<sub>a</sub> <span class="u">mm</span><input id="ofHa" type="number" step="10" value="200"></label>
+          <label data-when="ofAt=mech,adh,cast">Nearest edge, c (0 = far) <span class="u">mm</span><input id="ofC" type="number" step="10" min="0" value="0"></label>
+          <label data-when="ofAt=mech,adh,cast">Concrete<select id="ofCrk"><option value="cracked">Cracked</option><option value="uncracked">Uncracked</option></select></label>
+          <label data-when="ofAt=mech,adh,cast">Supplementary reinforcement<select id="ofCond"><option value="B">None (Condition B)</option><option value="A">Present (Condition A)</option></select></label>
+          <label data-when="ofAt=bolt">Bolt grade<select id="ofBg"><option value="A307">ASTM A307 (Fu 414 MPa)</option><option value="A325">ASTM A325 (Fu 825 MPa)</option></select></label>
+          <p class="hint" data-when="ofAt=mech,adh,cast">Post-installed anchors must be qualified for seismic use (ACI 355.2 or 355.4, Sentence 4.1.8.18.(7)(d)): take N<sub>p</sub>, τ<sub>cr</sub>, category and f<sub>uta</sub> from the anchor's evaluation report (cracked, seismic values). N<sub>p</sub> = 0 means the report shows pullout does not govern. Lightweight concrete is not covered (λ = 1).</p>
+          <p class="hint" data-when="ofAt=bolt">Bolts to steel: CSA S16-19 Cl. 13.12.1.3 and 13.12.1.4, threads in the shear plane, no prying. Check the supporting steel separately.</p>
         </fieldset>
 
         <fieldset data-for="seat">
@@ -1061,6 +1169,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     <p>Beam and portal frame analysis: a linear elastic, first-order stiffness analysis with the NBCC 2020 load combinations (Table 4.1.3.2-A) and pattern live load on continuous spans (Cl. 4.1.5.3). Portal frames include notional lateral loads and U₂ sway amplification (CSA S16-19 Cl. 8.4). W members are checked for bending with lateral-torsional buckling (Cl. 13.5, 13.6), shear (Cl. 13.4) and axial load with bending (Cl. 13.8, 13.9), using properties computed from the tabulated d, b, t and w. Deflection limits are user inputs.</p>
     <p>Slab on grade: a column or post load through a base plate on a plain or reinforced concrete slab. Slab tension uses the Westergaard equations as corrected by Ioannides et al. (1985) for interior, edge and corner loads, against the modulus of rupture 0.6λ√f′c (CSA A23.3 Cl. 8.6.4) divided by a safety factor, as in ACI 360R and PCA practice. Punching uses the plain-concrete two-way shear of ACI 318 Cl. 14.5.5 with no subgrade relief, and bearing uses CSA A23.3 Cl. 10.8. For a reinforced slab, the ultimate capacity uses Meyerhof yield-line formulas (as in Concrete Society TR34) with mat moment resistances to CSA A23.3 Cl. 10.1, and punching uses CSA A23.3 Cl. 13.3.4 with the bottom-mat depth. These are guidance; CSA A23.3 has no slab-on-grade design clauses.</p>
     <p>Base plates cover axial load, shear and strong-axis moment on W columns (moment by the rectangular stress block of AISC Design Guide 1, as guidance); anchor rods are checked for concrete breakout, pull-out, side-face blowout and pry-out to CSA A23.3-19 Clause 17, or for required anchor reinforcement, and an optional shear lug is checked as guidance. End plate and brace connections work at W column flanges and HSS column walls (HSS wall checks are guidance). HSS beams are available on shear tabs. Column panel zone shear and stiffeners are checked for moment connections, and brace connections can be capacity designed for Type LD or MD braced frames (Clause 27). Not yet covered: local web buckling at copes, beam flexural capacity with flange holes, and other seismic systems.</p>
+    <p>Equipment seismic restraint: V<sub>p</sub> = 0.3 S(0.2) I<sub>E</sub> S<sub>p</sub> W<sub>p</sub> with S<sub>p</sub> = C<sub>p</sub>A<sub>r</sub>A<sub>x</sub>/R<sub>p</sub> (0.7 to 4.0) and the factors of Table 4.1.8.18 of NBC 2020, which BCBC 2024 adopts; S(0.2) is the larger of S<sub>a</sub>(0.2,X) and S<sub>a</sub>(0.5,X) for the site designation (NBC 2015 / BCBC 2018: F<sub>a</sub>S<sub>a</sub>(0.2)). Shallow anchors (h<sub>ef</sub>/d &lt; 8) use R<sub>p</sub> = 1.5 per Sentence 4.1.8.18.(7)(c). Base anchors come from a rigid-base elastic group with the force swept through every direction, 1.0D + 1.0E and no friction. Anchors are checked to CSA A23.3-19 Clause 17 (steel, breakout, pullout, bond, side-face blowout, shear breakout, pryout and interaction, with 0.75 on concrete tension modes where I<sub>E</sub>S(0.2) ≥ 0.35); post-installed values must come from a seismic evaluation report. Hanger rods, struts and bolts follow CSA S16-19; cable capacity is φ times the rated breaking strength, and the snubber impact factor is ASCE 7 practice (guidance). CSA S832 gives further guidance on operational and functional components.</p>
   </footer>
 </div>
 <footer class="site" role="contentinfo"><div class="fin">
@@ -1336,6 +1445,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       epN: v("epN"), epS: v("epS"), epG: v("epG"), epLe: v("epLe"), epB: v("epB"), epT: v("epT"), epD: v("epD"), epXu: v("epXu"), epSt: STEEL[$("epSt").value], epTop: v("epTop"), epClip: $("epClip").checked,
       hgT: $("hgT").value, hgSt: STEEL[$("hgSt").value], hgTf: v("hgTf"), hgR: $("hgR").value, hgG: v("hgG"), hgP: v("hgP"), hgD: v("hgD"), hgXu: v("hgXu"),
       mbFam: $("mbFam").value, mbSec: $("mbSec").value, mbSt: STEEL[$("mbSt").value], mbHC: $("mbHC").value, mbOri: $("mbOri").value, mbLeg: $("mbLeg").value, mbGap: v("mbGap"), mbAng: $("mbAng").value, cu: cuInputs(),
+      of: TYPE === "ofc" ? ofRead() : null,
       mbL: v("mbL"), mbFrm: $("mbFrm").value, mbKx: v("mbKx"), mbKy: v("mbKy"), mbKz: v("mbKz"), mbLy: v("mbLy"), mbLz: v("mbLz"), mbLu: v("mbLu"),
       mbCf: v("mbCf"), mbMx: v("mbMx"), mbMy: v("mbMy"), mbVy: v("mbVy"), mbVx: v("mbVx"), mbDiag: $("mbDiag").value, mbKap: v("mbKap"), mbW1: v("mbW1"), mbW2: v("mbW2"), mbAn: v("mbAn"), mbU: v("mbU"),
     };
@@ -4154,9 +4264,429 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     return { checks: out, b, a0, bp, ap, Tb, Pf, Lt, tee: { d: Dw / 2, bf, tf, w } };
   }
 
+
+  // ---------- Seismic restraint of mechanical and electrical equipment (OFCs) ----------
+  // NBC 2020 Article 4.1.8.18 (BCBC 2024 adopts it unchanged), anchors to CSA A23.3-19 Clause 17, steel to CSA S16-19.
+  // Clause numbers in Clause 17 follow the ACI 318-19 Chapter 17 layout that A23.3-19 adopted.
+  const OF_CAT = { // Cp, Ar, Rp from NBC 2020 Table 4.1.8.18
+    "11r": [1.0, 1.0, 1.25], "11f": [1.0, 2.5, 2.5], "12r": [1.5, 1.0, 1.25], "12f": [1.5, 2.5, 2.5],
+    "13": [0.7, 1.0, 2.5], "14": [1.0, 1.0, 2.5], "15": [1.0, 1.0, 3.0], "16": [1.5, 1.0, 3.0], "17": [1.0, 2.5, 5.0],
+    "18": [1.0, 1.0, 2.5], "19": [1.0, 1.0, 1.0], "20": [1.0, 2.5, 2.5], "21": [1.0, 2.5, 1.0], "22": [1.0, 1.0, 2.5],
+  };
+  // threaded diameters: d and pitch p in mm; tensile stress area At = π/4 (d − 0.9382p)², root diameter d3 = d − 1.2269p
+  const OF_D = (() => {
+    const D = {};
+    [["3/8", 9.525, 16], ["1/2", 12.7, 13], ["5/8", 15.875, 11], ["3/4", 19.05, 10], ["7/8", 22.225, 9], ["1", 25.4, 8]].forEach(([k, d, n]) => { D[k] = { d, p: 25.4 / n, imp: true }; });
+    [["M10", 10, 1.5], ["M12", 12, 1.75], ["M16", 16, 2], ["M20", 20, 2.5], ["M24", 24, 3]].forEach(([k, d, p]) => { D[k] = { d, p }; });
+    Object.values(D).forEach(o => { o.At = Math.PI / 4 * (o.d - 0.9382 * o.p) ** 2; o.d3 = o.d - 1.2269 * o.p; o.Ab = Math.PI / 4 * o.d * o.d; });
+    return D;
+  })();
+  const ofDName = k => OF_D[k].imp ? k + "″" : k;
+  $("ofAd").innerHTML = opts(Object.keys(OF_D), ofDName); $("ofAd").value = "1/2";
+  $("ofRod").innerHTML = opts(Object.keys(OF_D), ofDName); $("ofRod").value = "1/2";
+  const ofFillStrut = () => { const fm = $("ofSfam").value, cur = $("ofSsec").value, ks = MB_KEYS[fm] || [];
+    $("ofSsec").innerHTML = opts(ks, dispName);
+    $("ofSsec").value = ks.includes(cur) ? cur : ({ L: "L51x51x6.4", HSQ: "HSS51x51x4.8", HC: "HSS48x3.2", P: ks[2] })[fm] || ks[0];
+    if ($("ofSsec").selectedIndex < 0) $("ofSsec").selectedIndex = Math.min(2, ks.length - 1); };
+  ofFillStrut();
+  $("ofSfam").addEventListener("input", ofFillStrut);
+  $("ofLookBtn").addEventListener("click", async () => {
+    const msg = $("ofLookMsg");
+    if (!(window.NBCC && typeof NBCC.hazard === "function")) { msg.textContent = "The hazard lookup is not available on this page yet."; return; }
+    msg.textContent = "Looking up NRCan 2020 hazard values…";
+    try {
+      const h = await NBCC.hazard(+$("ofLat").value, +$("ofLon").value, $("ofSite").value);
+      $("ofCode").value = "2020"; $("ofSa02").value = (+h.sa0p2).toFixed(3); $("ofSa05").value = (+h.sa0p5).toFixed(3); $("ofSa10").value = (+h.sa1p0).toFixed(3);
+      msg.textContent = `${h.nearestTown ? `Built-in NBC 2020 values for ${h.nearestTown} (${h.km} km away). ` : ""}Site class ${$("ofSite").value}: Sa(0.2) = ${(+h.sa0p2).toFixed(3)}, Sa(0.5) = ${(+h.sa0p5).toFixed(3)}, Sa(1.0) = ${(+h.sa1p0).toFixed(3)}, PGA = ${(+h.pga).toFixed(3)} (2% in 50 years). Check against the NRCan calculator for the final design.`;
+      run();
+    } catch (e) { msg.textContent = "Lookup failed: " + (e && e.message ? e.message : e) + ". Enter the values from the NRCan 2020 seismic hazard calculator."; }
+  });
+
+  function ofRead() {
+    const v = id => { const el = $(id); return toSI(parseFloat(el.value), el.dataset.q); }, s = id => $(id).value;
+    return {
+      code: s("ofCode"), Sa02: v("ofSa02"), Sa05: v("ofSa05"), Sa10: v("ofSa10"), Fa: v("ofFa"), IE: +s("ofIE"),
+      cat: s("ofCat"), Cp: v("ofCp"), Ar: v("ofAr"), Rp: v("ofRp"), mount: s("ofMount"), Wp: v("ofWp") * 1000, hx: v("ofhx"), hn: v("ofhn"), ev: v("ofEv") || 0, heavy: $("ofHeavy").checked,
+      L: v("ofL"), B: v("ofB"), H: v("ofH"), hcg: v("ofhcg"), ex: v("ofex") || 0, ey: v("ofey") || 0, Bx: v("ofBx"), By: v("ofBy"),
+      nx: Math.max(2, Math.round(v("ofNx")) || 2), ny: Math.max(2, Math.round(v("ofNy")) || 2),
+      niso: +s("ofNiso"), nas: +s("ofNas"), imp: Math.max(1, v("ofImp") || 1), snH: (v("ofSnH") || 0) * 1000, snV: (v("ofSnV") || 0) * 1000,
+      nr: +s("ofNr"), rod: s("ofRod"), rodG: s("ofRodG"), rodL: v("ofRodL"), br: s("ofBr"), th: v("ofTh"), nb: Math.max(1, Math.round(v("ofNb")) || 1),
+      cab: +s("ofCab") * 1000, cphi: v("ofCphi"), sfam: s("ofSfam"), ssec: s("ofSsec"), sFy: v("ofSFy"), drop: v("ofDrop"),
+      at: s("ofAt"), ad: s("ofAd"), hef: v("ofHef"), fu: v("ofFu"), fya: v("ofFya"), duct: s("ofDuct"), catA: +s("ofCatA"), Np: (v("ofNp") || 0) * 1000,
+      tcr: v("ofTcr"), tun: v("ofTun"), fc: v("ofFc"), ha: v("ofHa"), c: v("ofC") || 0, crk: s("ofCrk"), cond: s("ofCond"), bg: s("ofBg"),
+    };
+  }
+
+  // design spectral acceleration, Seismic Category and the anchor seismic trigger
+  function ofHazard(O) {
+    const y20 = O.code === "2020";
+    const S02 = y20 ? Math.max(O.Sa02, O.Sa05) : O.Fa * O.Sa02;
+    const IES = O.IE * S02, IES1 = O.IE * O.Sa10;
+    const sc0 = IES < 0.2 ? 1 : IES < 0.35 ? 2 : IES <= 0.75 ? 3 : 4, sc1 = IES1 < 0.1 ? 1 : IES1 < 0.2 ? 2 : IES1 <= 0.3 ? 3 : 4;
+    const SC = Math.max(sc0, sc1), post = O.IE >= 1.5;
+    const exempt = !post && (y20 ? SC <= 2 : IES < 0.35);
+    return { y20, S02, IES, IES1, SC, exempt, seis: IES >= 0.35 };
+  }
+
+  // elastic anchor group on a rigid base, horizontal force F swept through 360°; tension positive
+  function ofGroup(pts, F, W, hcg, ex, ey) {
+    const n = pts.length, Sx = pts.reduce((a, p) => a + p[0] ** 2, 0), Sy = pts.reduce((a, p) => a + p[1] ** 2, 0), J = Sx + Sy;
+    let Tm = { T: -Infinity }, Vm = { V: -1 };
+    for (let a = 0; a < 360; a += 5) {
+      const t = a * Math.PI / 180, Fx = F * Math.cos(t), Fy = F * Math.sin(t), Mz = Fy * ex - Fx * ey;
+      pts.forEach(([x, y], i) => {
+        const T = -W / n - (W * ex + Fx * hcg) * x / Sx - (W * ey + Fy * hcg) * y / Sy;
+        const V = Math.hypot(Fx / n - (J ? Mz * y / J : 0), Fy / n + (J ? Mz * x / J : 0));
+        if (T > Tm.T + 1e-6) Tm = { T, V, a, i }; if (V > Vm.V + 1e-6) Vm = { T, V, a, i };
+      });
+    }
+    return { n, Sx, Sy, J, Tm, Vm };
+  }
+
+  // one anchor (or bolt) with tension N and shear V; sp = [spacing along x, along y] to neighbours (Infinity if none)
+  function ofAnchor(O, N, V, seis, sp, G, tag) {
+    const out = [], A = OF_D[O.ad], da = A.d, Ase = A.At, nm = ofDName(O.ad);
+    N = Math.max(N, 0);
+    if (O.at === "bolt") {
+      const Fu = O.bg === "A325" ? (A.imp ? 825 : 830) : 414;
+      const Tr = 0.75 * PHI.b * A.Ab * Fu, Vr = 0.60 * PHI.b * A.Ab * Fu * 0.70, u = Math.hypot(N / Tr, V / Vr);
+      out.push({ g: G, title: `${tag}: bolt tension and shear`, clause: "CSA S16-19 Cl. 13.12.1.3 and 13.12.1.4", demand: u, cap: 1, unitless: true, lines: [
+        `${nm} ${O.bg} bolt: A_b = ${f(A.Ab, 0)} mm², F_u = ${Fu} MPa`,
+        `T_r = 0.75 φ_b A_b F_u = 0.75 × ${PHI.b} × ${f(A.Ab, 0)} × ${Fu} = ${f(kN(Tr), 2)} kN;  T_f = ${f(kN(N), 2)} kN`,
+        `V_r = 0.60 φ_b A_b F_u × 0.70 (threads in the shear plane) = ${f(kN(Vr), 2)} kN;  V_f = ${f(kN(V), 2)} kN`,
+        { t: "res", s: `√[(T_f/T_r)² + (V_f/V_r)²] = ${f(u, 3)}` },
+        { t: "txt", s: "No prying assumed: the base angle or plate must be stiff enough, or check prying with the hanger tool." },
+      ]});
+      return out;
+    }
+    const fc = O.fc, lam = 1, PHI_C = 0.65, PHI_S = 0.85, cr = O.crk === "cracked", post = O.at !== "cast", adh = O.at === "adh", mech = O.at === "mech";
+    const hef = O.hef, c = O.c > 0 ? O.c : Infinity, sx = sp[0], sy = sp[1];
+    const futa = Math.min(O.fu, 1.9 * O.fya, 860);
+    const RsT = O.duct === "d" ? 0.80 : 0.70, RsV = O.duct === "d" ? 0.75 : 0.65;
+    const Rt = cond => post ? ({ A: [1.15, 1.0, 0.85], B: [1.0, 0.85, 0.75] })[cond][O.catA - 1] : cond === "A" ? 1.15 : 1.0;
+    const RcT = Rt(O.cond), RcV = O.cond === "A" ? 1.15 : 1.0, RpB = Rt("B");
+    const s75 = seis ? 0.75 : 1;
+    const fe = x => Number.isFinite(x) ? f(x, 0) : "far";
+    const lim = (a, b) => Math.min(a, b);
+    // tension
+    const Nsr = Ase * PHI_S * futa * RsT;
+    const kc = post ? 7 : 10, Nb = kc * PHI_C * lam * Math.sqrt(fc) * hef ** 1.5 * RcT;
+    const h15 = 1.5 * hef, ANc = (lim(h15, c) + lim(h15, sx / 2)) * (h15 + lim(h15, sy / 2)), ANco = 9 * hef * hef;
+    const psiEd = c < h15 ? 0.7 + 0.3 * c / h15 : 1, psiC = cr ? 1.0 : post ? 1.4 : 1.25;
+    const cac = adh ? 2 * hef : 4 * hef, psiCp = post && !cr ? Math.min(1, Math.max(Number.isFinite(c) ? c : cac, h15) / cac) : 1;
+    const Ncb0 = ANc / ANco * psiEd * psiC * psiCp * Nb, Ncbr = Ncb0 * s75;
+    const sTxt = `${seis ? " × 0.75 (seismic)" : ""}`;
+    const head = `${nm} ${adh ? "adhesive anchor" : mech ? "post-installed mechanical anchor" : "cast-in headed anchor"}, h_ef = ${f(hef, 0)} mm, A_se = ${f(Ase, 0)} mm², f_uta = ${f(futa, 0)} MPa (≤ 1.9 f_ya and 860)`;
+    if (N > 0) {
+      out.push({ g: G, title: `${tag}: steel in tension`, clause: "CSA A23.3-19 Cl. 17.6.1", demand: N, cap: Nsr, lines: [
+        head,
+        { t: "res", s: `N_sar = A_se φ_s f_uta R = ${f(Ase, 0)} × ${PHI_S} × ${f(futa, 0)} × ${RsT} = ${f(kN(Nsr), 2)} kN  vs  N_f = ${f(kN(N), 2)} kN` },
+      ]});
+      out.push({ g: G, title: `${tag}: concrete breakout in tension`, clause: `CSA A23.3-19 Cl. 17.6.2${seis ? ", 17.10" : ""}`, demand: N, cap: Ncbr, lines: [
+        `N_br = k φ_c λ √f′_c h_ef^1.5 R = ${kc} × ${PHI_C} × ${lam} × √${f(fc, 0)} × ${f(hef, 0)}^1.5 × ${RcT} = ${f(kN(Nb), 2)} kN (k = ${kc}, ${post ? "post-installed" : "cast-in"}; Condition ${O.cond}${post ? `, category ${O.catA}` : ""})`,
+        `A_Nc = [min(1.5h_ef, c) + min(1.5h_ef, s_x/2)] × [1.5h_ef + min(1.5h_ef, s_y/2)] = ${f(ANc, 0)} mm² (edge c = ${fe(c)}, spacing ${fe(sx)} × ${fe(sy)} mm);  A_Nco = 9h_ef² = ${f(ANco, 0)} mm²`,
+        `ψ_ed = ${f(psiEd, 3)};  ψ_c = ${psiC};  ψ_cp = ${f(psiCp, 3)}`,
+        { t: "res", s: `N_cbr = (A_Nc/A_Nco) ψ_ed ψ_c ψ_cp N_br${sTxt} = ${f(kN(Ncbr), 2)} kN  vs  N_f = ${f(kN(N), 2)} kN` },
+        { t: "txt", s: "Group effect is taken by splitting the projected areas at mid-spacing (each anchor's own share), which matches the group formula when every anchor carries the same force and is conservative for the most loaded one." },
+      ]});
+      if (mech && O.Np > 0) {
+        const Npr = PHI_C * O.Np * RpB * s75;
+        out.push({ g: G, title: `${tag}: pullout`, clause: `CSA A23.3-19 Cl. 17.6.3${seis ? ", 17.10" : ""}`, demand: N, cap: Npr, lines: [
+          { t: "res", s: `N_pr = φ_c N_p R${sTxt} = ${PHI_C} × ${f(kN(O.Np), 2)} × ${RpB}${seis ? " × 0.75" : ""} = ${f(kN(Npr), 2)} kN (N_p from the evaluation report, ${cr ? "cracked" : "uncracked"})` },
+        ]});
+      }
+      if (O.at === "cast") {
+        const F = 1.6 * da, Abrg = 0.866 * F * F - Math.PI * da * da / 4, psiP = cr ? 1.0 : 1.4, Npr = psiP * PHI_C * 8 * Abrg * fc * RpB * s75;
+        out.push({ g: G, title: `${tag}: pullout of the head`, clause: `CSA A23.3-19 Cl. 17.6.3${seis ? ", 17.10" : ""}`, demand: N, cap: Npr, lines: [
+          `Heavy hex head, across flats ≈ 1.6d: A_brg = ${f(Abrg, 0)} mm²`,
+          { t: "res", s: `N_pr = ψ_c,P φ_c 8 A_brg f′_c R${sTxt} = ${f(kN(Npr), 2)} kN` },
+        ]});
+        if (c < 0.4 * hef) {
+          const Nsb = 13.3 * c * Math.sqrt(Abrg) * PHI_C * lam * Math.sqrt(fc) * RcT * s75;
+          out.push({ g: G, title: `${tag}: side-face blowout`, clause: `CSA A23.3-19 Cl. 17.6.4 (c < 0.4h_ef)`, demand: N, cap: Nsb, lines: [
+            { t: "res", s: `N_sbr = 13.3 c √A_brg φ_c λ √f′_c R${sTxt} = ${f(kN(Nsb), 2)} kN` },
+          ]});
+        }
+      }
+      if (adh) {
+        const tau = cr ? O.tcr : O.tun, cNa = 10 * da * Math.sqrt(O.tun / 7.6);
+        const Nba = lam * PHI_C * tau * Math.PI * da * hef * RcT;
+        const ANa = (lim(cNa, c) + lim(cNa, sx / 2)) * (cNa + lim(cNa, sy / 2)), ANao = 4 * cNa * cNa;
+        const psiEdA = c < cNa ? 0.7 + 0.3 * c / cNa : 1, psiCpA = !cr ? Math.min(1, Math.max(Number.isFinite(c) ? c : cac, cNa) / cac) : 1;
+        const Nar = ANa / ANao * psiEdA * psiCpA * Nba * s75;
+        out.push({ g: G, title: `${tag}: adhesive bond`, clause: `CSA A23.3-19 Cl. 17.6.5${seis ? ", 17.10" : ""}`, demand: N, cap: Nar, lines: [
+          `τ = ${f(tau, 2)} MPa (${cr ? "cracked" : "uncracked"}, from the report);  c_Na = 10 d_a √(τ_uncr/7.6) = ${f(cNa, 0)} mm`,
+          `N_bar = λ_a φ_c τ π d_a h_ef R = ${f(kN(Nba), 2)} kN;  A_Na/A_Nao = ${f(ANa, 0)}/${f(ANao, 0)};  ψ_ed,Na = ${f(psiEdA, 3)};  ψ_cp,Na = ${f(psiCpA, 3)}`,
+          { t: "res", s: `N_ar${sTxt} = ${f(kN(Nar), 2)} kN  vs  N_f = ${f(kN(N), 2)} kN` },
+        ]});
+      }
+    }
+    // shear
+    const Vsr = Ase * PHI_S * 0.6 * futa * RsV;
+    let Vcbr = Infinity, Vcpr = Infinity, Vr = Vsr;
+    if (V > 0) {
+      out.push({ g: G, title: `${tag}: steel in shear`, clause: "CSA A23.3-19 Cl. 17.7.1", demand: V, cap: Vsr, lines: [
+        ...(N > 0 ? [] : [head]),
+        { t: "res", s: `V_sar = A_se φ_s 0.6 f_uta R = ${f(Ase, 0)} × ${PHI_S} × 0.6 × ${f(futa, 0)} × ${RsV} = ${f(kN(Vsr), 2)} kN  vs  V_f = ${f(kN(V), 2)} kN` },
+        ...(mech ? [{ t: "txt", s: "Sleeve and some screw anchors have a tested shear value in the evaluation report; use it where it is lower." }] : []),
+      ]});
+      if (Number.isFinite(c)) {
+        const c1 = c, le = Math.min(hef, 8 * da), k1 = Math.min(0.58 * (le / da) ** 0.2 * Math.sqrt(da), 3.75);
+        const Vb = k1 * PHI_C * lam * Math.sqrt(fc) * c1 ** 1.5 * RcV;
+        const s = Math.min(sx, sy), AVc = (1.5 * c1 + Math.min(1.5 * c1, s / 2)) * Math.min(1.5 * c1, O.ha), AVco = 4.5 * c1 * c1;
+        const psiH = Math.max(1, Math.sqrt(1.5 * c1 / O.ha)), psiCV = cr ? 1.0 : 1.4;
+        Vcbr = AVc / AVco * psiH * psiCV * Vb;
+        out.push({ g: G, title: `${tag}: concrete breakout in shear toward the edge`, clause: "CSA A23.3-19 Cl. 17.7.2", demand: V, cap: Vcbr, lines: [
+          `c₁ = ${f(c1, 0)} mm, l_e = min(h_ef, 8d_a) = ${f(le, 0)} mm;  V_br = min[0.58 (l_e/d_a)^0.2 √d_a, 3.75] φ_c λ √f′_c c₁^1.5 R = ${f(kN(Vb), 2)} kN`,
+          `A_Vc/A_Vco = ${f(AVc, 0)}/${f(AVco, 0)} (h_a = ${f(O.ha, 0)} mm);  ψ_h,V = ${f(psiH, 3)};  ψ_c,V = ${psiCV};  ψ_ed,V = 1 (one edge)`,
+          { t: "res", s: `V_cbr = ${f(kN(Vcbr), 2)} kN  vs  V_f = ${f(kN(V), 2)} kN (whole shear taken toward the edge, conservative)` },
+        ]});
+      }
+      const kcp = hef < 65 ? 1 : 2, base = Ncb0 * RpB / RcT;
+      let NaB = Infinity;
+      if (adh) { const cNa = 10 * da * Math.sqrt(O.tun / 7.6), tau = cr ? O.tcr : O.tun, ANa = (lim(cNa, c) + lim(cNa, sx / 2)) * (cNa + lim(cNa, sy / 2));
+        NaB = ANa / (4 * cNa * cNa) * (c < cNa ? 0.7 + 0.3 * c / cNa : 1) * lam * PHI_C * tau * Math.PI * da * hef * RpB; }
+      Vcpr = kcp * Math.min(base, NaB);
+      out.push({ g: G, title: `${tag}: concrete pryout`, clause: "CSA A23.3-19 Cl. 17.7.3", demand: V, cap: Vcpr, lines: [
+        { t: "res", s: `V_cpr = k_cp ${adh ? "min(N_cbr, N_ar)" : "N_cbr"} = ${kcp} × ${f(kN(Math.min(base, NaB)), 2)} = ${f(kN(Vcpr), 2)} kN (Condition B, without the seismic 0.75)` },
+      ]});
+      Vr = Math.min(Vsr, Vcbr, Vcpr);
+    }
+    if (N > 0 && V > 0) {
+      const Nr = Math.min(...out.filter(k => k.demand === N && k.title.startsWith(tag)).map(k => k.cap));
+      const rn = N / Nr, rv = V / Vr, u = rv <= 0.2 ? rn : rn <= 0.2 ? rv : (rn + rv) / 1.2;
+      out.push({ g: G, title: `${tag}: tension and shear interaction`, clause: "CSA A23.3-19 Cl. 17.8", demand: u, cap: 1, unitless: true, lines: [
+        `N_f/N_r = ${f(kN(N), 2)}/${f(kN(Nr), 2)} = ${f(rn, 3)};  V_f/V_r = ${f(kN(V), 2)}/${f(kN(Vr), 2)} = ${f(rv, 3)}`,
+        { t: "res", s: rv <= 0.2 ? `V_f ≤ 0.2V_r: full tension resistance, ratio ${f(u, 3)}` : rn <= 0.2 ? `N_f ≤ 0.2N_r: full shear resistance, ratio ${f(u, 3)}` : `(N_f/N_r + V_f/V_r)/1.2 = ${f(u, 3)}` },
+      ]});
+    }
+    return out;
+  }
+
+  // detailing rules for the chosen anchor (spacing, edge, thickness, seismic qualification)
+  function ofAnchorDetail(O, sMin, G, shallow, Rp, RpA) {
+    const A = OF_D[O.ad], da = A.d, post = O.at !== "cast", lines = [];
+    if (O.at === "bolt") return [{ g: G, title: "Bolts to steel: detailing", clause: "CSA S16-19 Cl. 22.3", kind: "detail", pass: true, warnOnly: true, lines: [
+      "Use snug-tight bolts with hardened washers; slotted holes need plate washers so the bolts take shear in bearing.",
+      `NBC 4.1.8.18.(7)(a): friction from gravity is not counted on. ${O.bg === "A307" ? "A307 bolts are not pretensioned; avoid them where load reverses on slip-critical details." : ""}`] }];
+    const sReq = post ? 6 * da : 4 * da, okS = sMin >= sReq;
+    lines.push(`Spacing ${Number.isFinite(sMin) ? f(sMin, 0) + " mm" : "single anchor"} ≥ ${post ? 6 : 4}d_a = ${f(sReq, 0)} mm (Cl. 17.9)   ${okS ? "OK" : "Review"}`);
+    let okC = true;
+    if (O.c > 0) { const cReq = O.at === "adh" ? 6 * da : O.at === "mech" ? 8 * da : 6 * da; okC = O.c >= cReq;
+      lines.push(`Edge distance ${f(O.c, 0)} mm ≥ ${O.at === "mech" ? 8 : 6}d_a = ${f(cReq, 0)} mm (Cl. 17.9 default; the report may allow less)   ${okC ? "OK" : "Review"}`); }
+    let okH = true;
+    if (post) { const hMax = Math.max(2 * O.ha / 3, O.ha - 100); okH = O.hef <= hMax;
+      lines.push(`h_ef = ${f(O.hef, 0)} ≤ max(2h_a/3, h_a − 100) = ${f(hMax, 0)} mm for h_a = ${f(O.ha, 0)} mm (Cl. 17.9.4)   ${okH ? "OK" : "Review: thicker concrete or shorter anchor"}`); }
+    lines.push(`h_ef/d = ${f(O.hef / da, 1)} ${shallow ? `< 8: shallow anchor, R_p = 1.5 for the anchors (NBC 4.1.8.18.(7)(c)); the tool uses min(R_p, 1.5) = ${RpA}` : `≥ 8: not shallow, the anchors use the component R_p = ${Rp}`}`);
+    if (post) lines.push("Post-installed anchors must be pre-qualified for seismic use by cyclic testing to ACI 355.2 (mechanical) or ACI 355.4 (adhesive), NBC 4.1.8.18.(7)(d). Drop-in and power-actuated fasteners are not for seismic tension ((7)(f)).");
+    lines.push("A23.3 Cl. 17.10 also asks for a ductile anchor failure or an attachment that yields first where the seismic tension is significant; the NBC R_p = 1.5 for shallow anchors is the Canadian route for equipment. Confirm with the anchor maker's design data.");
+    return [{ g: G, title: "Anchor detailing and seismic qualification", clause: "CSA A23.3-19 Cl. 17.9, 17.10; NBC 4.1.8.18.(7)", kind: "detail", pass: okS && okC && okH, warnOnly: true, lines }];
+  }
+
+  // S16 compression resistance, n = 1.34
+  const ofCr = (A, r, L, Fy) => { const lam = L / r * Math.sqrt(Fy / (Math.PI ** 2 * E)); return PHI.s * A * Fy * (1 + lam ** 2.68) ** (-1 / 1.34); };
+
+  function ofcDesign(I) {
+    const O = I.of, out = [], G0 = "Seismic design force", G1 = "Anchors", G2 = "Restraint", GN = "Code requirements";
+    const hz = ofHazard(O), iso = O.mount === "iso", sus = O.mount === "sus";
+    let catKey = O.cat, flexNote = "";
+    if (iso && (catKey === "11r" || catKey === "12r")) { catKey = catKey.slice(0, 2) + "f"; flexNote = "On isolators the unit is flexibly connected, so the flexible values of the category are used."; }
+    const [Cp, Ar, Rp] = catKey === "cu" ? [O.Cp, O.Ar, O.Rp] : OF_CAT[catKey];
+    const hr = O.hn > 0 ? Math.min(Math.max(O.hx / O.hn, 0), 1) : 0, Ax = 1 + 2 * hr;
+    const spRaw = rp => Cp * Ar * Ax / rp, spOf = rp => Math.min(4, Math.max(0.7, spRaw(rp)));
+    const Sp = spOf(Rp), Vp = 0.3 * hz.S02 * O.IE * Sp * O.Wp;
+    const A = OF_D[O.ad], conc = O.at !== "bolt", shallow = conc && O.hef / A.d < 8;
+    const RpA = shallow ? Math.min(Rp, 1.5) : Rp, SpA = spOf(RpA), VpA = 0.3 * hz.S02 * O.IE * SpA * O.Wp;
+    const catTxt = catKey === "cu" ? "user values" : `Category ${catKey.replace(/[rf]$/, "")}${/f$/.test(catKey) ? " (flexible)" : /r$/.test(catKey) ? " (rigid)" : ""}`;
+    const clampTxt = rp => { const s = spRaw(rp); return s > 4 ? " → 4.0 (maximum)" : s < 0.7 ? " → 0.7 (minimum)" : ""; };
+    out.push({ g: G0, title: "Design spectral acceleration and Seismic Category", clause: hz.y20 ? "NBC 2020 Cl. 4.1.8.4.(6), Table 4.1.8.5.-B" : "NBC 2015 Cl. 4.1.8.4", kind: "info", pass: true, lines: [
+      hz.y20 ? `S(0.2) = max[S_a(0.2,X), S_a(0.5,X)] = max(${f(O.Sa02, 3)}, ${f(O.Sa05, 3)}) = ${f(hz.S02, 3)} (Table 4.1.8.4.-C)` : `F_a S_a(0.2) = ${f(O.Fa, 2)} × ${f(O.Sa02, 3)} = ${f(hz.S02, 3)}`,
+      `I_E = ${O.IE};  I_E S(0.2) = ${f(hz.IES, 3)};  I_E S(1.0) = ${f(hz.IES1, 3)}`,
+      hz.y20 ? `Seismic Category SC${hz.SC} (the more severe of the I_E S(0.2) and I_E S(1.0) rows of Table 4.1.8.5.-B)` : `NBC 2015 has no Seismic Category; the exemption below uses I_E F_a S_a(0.2) < 0.35`,
+      hz.exempt ? { t: "txt", s: `Sentence 4.1.8.18.(2): ${hz.y20 ? `SC${hz.SC}` : "I_E F_a S_a(0.2) < 0.35"} and not post-disaster, so the NBC does not require Categories 6 to 22 to be designed for V_p. The design is shown anyway (owner, insurer or S832 may still ask for it). Isolated buildings and buildings with energy dissipation are not exempt.` }
+        : { t: "txt", s: `Sentence 4.1.8.18.(1) applies: the unit and its connections are designed for V_p.` },
+    ]});
+    out.push({ g: G0, title: "Lateral force on the component, V_p", clause: "NBC 2020 Sentence 4.1.8.18.(1), Table 4.1.8.18", kind: "info", pass: true, lines: [
+      `${catTxt}: C_p = ${Cp}, A_r = ${Ar}, R_p = ${Rp}${flexNote ? ". " + flexNote : ""}`,
+      `A_x = 1 + 2h_x/h_n = 1 + 2 × ${f(O.hx, 2)}/${f(O.hn, 2)} = ${f(Ax, 3)}`,
+      `S_p = C_p A_r A_x / R_p = ${Cp} × ${Ar} × ${f(Ax, 3)} / ${Rp} = ${f(spRaw(Rp), 3)}${clampTxt(Rp)}  (0.7 ≤ S_p ≤ 4.0)`,
+      { t: "res", s: `V_p = 0.3 S(0.2) I_E S_p W_p = 0.3 × ${f(hz.S02, 3)} × ${O.IE} × ${f(Sp, 3)} × ${f(kN(O.Wp), 2)} kN = ${f(kN(Vp), 2)} kN  (${f(Vp / O.Wp, 3)} W_p)` },
+      ...(RpA !== Rp ? [`Anchors (shallow, h_ef/d = ${f(O.hef / A.d, 1)} < 8): R_p = ${RpA}, S_p = ${f(spRaw(RpA), 3)}${clampTxt(RpA)} = ${f(SpA, 3)} → V_p,anchor = ${f(kN(VpA), 2)} kN (Sentence 4.1.8.18.(7)(c))`] : [`Anchors use the same V_p (${conc ? `h_ef/d = ${f(O.hef / A.d, 1)} ≥ 8` : "bolts to steel"}).`]),
+      ...(O.ev > 0 ? [`Vertical seismic (optional guidance): ±${f(O.ev, 2)} W_p = ${f(kN(O.ev * O.Wp), 2)} kN, applied with the horizontal force`] : []),
+      { t: "txt", s: "Load combination 1.0D + 1.0E (Table 4.1.3.2.-A case 5); dead load resisting uplift and overturning is taken at 1.0D (Sentence 4.1.3.2.(5)) less any vertical seismic." },
+    ]});
+    const R = { hz, Cp, Ar, Rp, Ax, Sp, Vp, RpA, SpA, VpA, shallow };
+    const Wup = O.Wp * (1 - O.ev), Wdn = O.Wp * (1 + O.ev);
+
+    if (!sus) {
+      // restraint points: anchors (floor) or isolator snubbers
+      const pts = [];
+      const nx = iso ? O.niso / 2 : O.nx, ny = iso ? 2 : O.ny;
+      for (let i = 0; i < nx; i++) { const x = -O.Bx / 2 + O.Bx * i / (nx - 1); pts.push([x, -O.By / 2], [x, O.By / 2]); }
+      for (let j = 1; j < ny - 1; j++) { const y = -O.By / 2 + O.By * j / (ny - 1); pts.push([-O.Bx / 2, y], [O.Bx / 2, y]); }
+      const k = iso ? O.imp : 1;
+      const gR = ofGroup(pts, Vp * k, Wup * (iso ? 1 : 1), O.hcg, O.ex, O.ey), gA = ofGroup(pts, VpA * k, Wup, O.hcg, O.ex, O.ey);
+      R.pts = pts; R.gR = gR; R.gA = gA;
+      const sx = nx > 1 ? O.Bx / (nx - 1) : Infinity, sy = ny > 1 ? O.By / (ny - 1) : Infinity;
+      const dir = a => `${a}° from the long axis`;
+      const T1 = Math.max(gA.Tm.T, 0), V1 = gA.Vm.V;
+      out.push({ g: G1, title: iso ? "Snubber and anchor forces from overturning" : "Anchor forces from overturning", clause: "Rigid base, elastic group, force swept through 360°", kind: "info", pass: true, lines: [
+        `${pts.length} ${iso ? "snubbers" : "anchors"} on ${f(O.Bx, 0)} × ${f(O.By, 0)} mm;  Σx² = ${f(gA.Sx / 1e6, 3)} m², Σy² = ${f(gA.Sy / 1e6, 3)} m²;  CG at h_cg = ${f(O.hcg, 0)} mm, offsets e_x = ${f(O.ex, 0)}, e_y = ${f(O.ey, 0)} mm`,
+        `T_i = −W/n − (W e_x + F_x h_cg) x_i/Σx² − (W e_y + F_y h_cg) y_i/Σy²;  V_i from F/n plus torsion F × e about the group centroid`,
+        ...(iso ? [`Snubber impact factor ${f(O.imp, 2)} on V_p (ASCE 7-16 practice for snubbers with a gap, guidance)`] : []),
+        `Uplift case W = ${f(1 - O.ev, 2)} W_p = ${f(kN(Wup), 2)} kN`,
+        `Max tension ${f(kN(T1), 2)} kN at ${dir(gA.Tm.a)} (shear there ${f(kN(gA.Tm.V), 2)} kN);  max shear ${f(kN(V1), 2)} kN at ${dir(gA.Vm.a)}`,
+        ...(gA.Tm.T <= 0 ? [{ t: "txt", s: "No uplift: the dead load holds the base down in every direction. The anchors still take the shear (friction is not counted on)." }] : []),
+        ...(RpA !== Rp || iso ? [`Restraint (component R_p): max tension ${f(kN(Math.max(gR.Tm.T, 0)), 2)} kN, max shear ${f(kN(gR.Vm.V), 2)} kN per ${iso ? "snubber" : "point"}`] : []),
+        { t: "txt", s: "Max tension and max shear are combined below even where they occur in different directions, which is conservative." },
+      ]});
+      if (iso) {
+        if (O.snH > 0) out.push({ g: G2, title: "Snubber horizontal capacity", clause: "Maker's rated load (with impact factor)", demand: gR.Vm.V, cap: O.snH, lines: [
+          { t: "res", s: `Snubber shear ${f(kN(gR.Vm.V), 2)} kN  vs  rated ${f(kN(O.snH), 2)} kN` },
+          { t: "txt", s: "Confirm the rating is an ultimate (factored) capacity; divide an allowable rating by the maker's factor before entering it, or use the certified seismic rating." }] });
+        if (O.snV > 0 && gR.Tm.T > 0) out.push({ g: G2, title: "Snubber vertical (uplift) capacity", clause: "Maker's rated load (with impact factor)", demand: gR.Tm.T, cap: O.snV, lines: [
+          { t: "res", s: `Snubber uplift ${f(kN(gR.Tm.T), 2)} kN  vs  rated ${f(kN(O.snV), 2)} kN` }] });
+        out.push(...ofAnchor(O, T1 / O.nas, Math.max(V1, gA.Tm.V) / O.nas, hz.seis, [Infinity, Infinity], G1, `Snubber anchor (${O.nas} per snubber)`));
+        out.push(...ofAnchorDetail(O, Infinity, G1, shallow, Rp, RpA));
+      } else {
+        out.push(...ofAnchor(O, T1, Math.max(V1, gA.Tm.V), hz.seis, [sx, sy], G1, "Base anchor"));
+        out.push(...ofAnchorDetail(O, Math.min(sx, sy), G1, shallow, Rp, RpA));
+      }
+      if (O.hcg > Math.min(O.Bx, O.By) && gA.Tm.T > 0) out.push({ g: G2, title: "Tall, narrow unit", clause: "Guidance", kind: "detail", pass: false, warnOnly: true, lines: [
+        `h_cg = ${f(O.hcg, 0)} mm exceeds the narrow anchor spacing ${f(Math.min(O.Bx, O.By), 0)} mm: consider top bracing to the wall or structure, and check the unit's own frame and base rails with the maker.`] });
+    } else {
+      // suspended: hanger rods plus sway braces
+      const th = O.th * Math.PI / 180, nb = O.nb, cs = Math.cos(th), sn = Math.sin(th);
+      const Fb = Vp / (nb * cs), FbA = VpA / (nb * cs);
+      const rd = OF_D[O.rod], rg = O.rodG === "b7" ? { Fy: 720, Fu: 860, n: "A193 B7" } : { Fy: 250, Fu: 400, n: "A36 / A307" };
+      const strut = O.br === "strut";
+      R.Fb = Fb; R.FbA = FbA;
+      out.push({ g: G2, title: "Brace and rod forces", clause: "Statics, V_p shared by the braces in each direction", kind: "info", pass: true, lines: [
+        `${nb} ${strut ? "strut" : "cable"}${nb > 1 ? "s" : ""} per direction at θ = ${f(O.th, 0)}° from horizontal: F_brace = V_p/(n cos θ) = ${f(kN(Vp), 2)}/(${nb} × ${f(cs, 3)}) = ${f(kN(Fb), 2)} kN`,
+        `Vertical component at the unit F sin θ = ${f(kN(Fb * sn), 2)} kN (${strut ? "down when the strut pushes, up when it pulls" : "upward pull at the cable end"})`,
+        `${O.nr} hanger rods: gravity share W_p/n = ${f(kN(O.Wp / O.nr), 2)} kN`,
+        ...(RpA !== Rp ? [`Anchors use V_p,anchor = ${f(kN(VpA), 2)} kN: F_brace = ${f(kN(FbA), 2)} kN`] : []),
+        { t: "txt", s: "Each direction is checked with the full V_p (orthogonal directions not combined). Rods must not be bent by the bracing (NBC 4.1.8.18.(11)): attach braces at the rod-to-unit connection, not part-way down a rod." },
+      ]});
+      // braces
+      const Lb = O.drop / sn;
+      if (!strut) {
+        const Tr = O.cphi * O.cab;
+        out.push({ g: G2, title: "Cable brace tension", clause: "Rated breaking strength × φ (guidance)", demand: Fb, cap: Tr, lines: [
+          `Cable length ≈ drop / sin θ = ${f(Lb, 0)} mm`,
+          { t: "res", s: `T_r = φ × MBS = ${f(O.cphi, 2)} × ${f(kN(O.cab), 1)} = ${f(kN(Tr), 2)} kN  vs  F = ${f(kN(Fb), 2)} kN` },
+          { t: "txt", s: "Use prestretched cable with rated end fittings (swaged or wedge type) and keep cables slightly slack so they do not carry vibration." }] });
+      } else {
+        let P = null; try { P = mbProps(mbGeom(O.sfam, O.ssec, I)); } catch (_) {}
+        if (P) {
+          const r = Math.min(...[P.rx, P.ry, P.ru, P.rv].filter(x => Number.isFinite(x) && x > 0)), KLr = Lb / r;
+          const Cr = ofCr(P.A, r, Lb, O.sFy), Tr = PHI.s * P.A * O.sFy;
+          out.push({ g: G2, title: "Strut in compression", clause: "CSA S16-19 Cl. 13.3.1 (n = 1.34), K = 1", demand: Fb, cap: Cr, lines: [
+            `${dispName(O.ssec)}: A = ${f(P.A, 0)} mm², r_min = ${f(r, 1)} mm, L = drop / sin θ = ${f(Lb, 0)} mm, KL/r = ${f(KLr, 0)} ${KLr <= 200 ? "≤ 200 OK" : "> 200 (Cl. 10.4.2.1 limit) NG"}`,
+            { t: "res", s: `C_r = φ A F_y (1 + λ^2n)^(−1/n) = ${f(kN(Cr), 2)} kN  vs  F = ${f(kN(Fb), 2)} kN` },
+            ...(O.sfam === "L" ? [{ t: "txt", s: "Single angle on its minor axis r_z, end eccentricity not included; for angles connected by one leg use the member tool (equivalent slenderness)." }] : [])] });
+          if (KLr > 200) out.push({ g: G2, title: "Strut slenderness", clause: "CSA S16-19 Cl. 10.4.2.1 (KL/r ≤ 200)", kind: "detail", pass: false, lines: [`KL/r = ${f(KLr, 0)} > 200: use a stiffer strut or a steeper angle.`] });
+          out.push({ g: G2, title: "Strut in tension", clause: "CSA S16-19 Cl. 13.2 (gross section yield)", demand: Fb, cap: Tr, lines: [
+            { t: "res", s: `T_r = φ A_g F_y = ${f(kN(Tr), 2)} kN  vs  F = ${f(kN(Fb), 2)} kN (end connections not checked)` }] });
+        }
+      }
+      // rods
+      const Ab = rd.Ab, Tr = 0.75 * PHI.b * Ab * rg.Fu;
+      const Tg = 1.4 * O.Wp / O.nr, Ts = Wdn / O.nr + (strut ? Fb * sn : 0), Tmax = Math.max(Tg, Ts);
+      out.push({ g: G2, title: "Hanger rod tension", clause: "CSA S16-19 Cl. 13.12.1.3", demand: Tmax, cap: Tr, lines: [
+        `${ofDName(O.rod)} ${rg.n} rod: A_b = ${f(Ab, 0)} mm², F_u = ${rg.Fu} MPa;  T_r = 0.75 φ_b A_b F_u = ${f(kN(Tr), 2)} kN`,
+        `Gravity 1.4D: ${f(kN(Tg), 2)} kN;  seismic 1.0D${O.ev > 0 ? " + vertical" : ""}${strut ? " + strut push F sin θ" : ""}: ${f(kN(Ts), 2)} kN`,
+        { t: "res", s: `T_f = ${f(kN(Tmax), 2)} kN  vs  T_r = ${f(kN(Tr), 2)} kN` }] });
+      const Cs = Fb * sn - Wup / O.nr;
+      R.rodC = Cs;
+      if (Cs > 0) {
+        const Ar = Math.PI / 4 * rd.d3 ** 2, r = rd.d3 / 4, Cr = ofCr(Ar, r, O.rodL, rg.Fy);
+        let lo = 10, hi = O.rodL; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (ofCr(Ar, r, m, rg.Fy) >= Cs) lo = m; else hi = m; }
+        const Lmax = ofCr(Ar, r, 10, rg.Fy) >= Cs ? Math.min(lo, 200 * r) : 0, slim = O.rodL / r > 200, bad = Cr < Cs || slim;
+        R.rodLmax = bad ? Lmax : null;
+        out.push({ g: G2, title: "Hanger rod compression (uplift from the brace)", clause: "CSA S16-19 Cl. 13.3.1 and 10.4.2.1, root area, K = 1", demand: Cs, cap: slim ? Math.min(Cr, Cs / 1.0001) : Cr, stiff: bad, lines: [
+          `C_f = F sin θ − W_p(1 − e_v)/n = ${f(kN(Fb * sn), 2)} − ${f(kN(Wup / O.nr), 2)} = ${f(kN(Cs), 2)} kN`,
+          `Root diameter ${f(rd.d3, 1)} mm: A = ${f(Ar, 0)} mm², r = d/4 = ${f(r, 2)} mm, L = ${f(O.rodL, 0)} mm, KL/r = ${f(O.rodL / r, 0)}`,
+          { t: "res", s: `C_r = ${f(kN(Cr), 2)} kN  vs  C_f = ${f(kN(Cs), 2)} kN` },
+          ...(slim ? [`KL/r = ${f(O.rodL / r, 0)} > 200, the S16 slenderness limit for compression members.`] : []),
+          ...(bad ? [Lmax > 0 ? `Add a rod stiffener (angle or strut channel clamped to the rod) so the unbraced rod length is ≤ ${f(Lmax, 0)} mm, or use a larger rod.` : "The rod cannot take this compression even when braced closely: use a larger rod or a strut post."] : []),
+        ]});
+      } else out.push({ g: G2, title: "Hanger rod compression", clause: "Statics", kind: "detail", pass: true, lines: [`F sin θ = ${f(kN(Fb * sn), 2)} kN ≤ W_p(1 − e_v)/n = ${f(kN(Wup / O.nr), 2)} kN: the rods stay in tension, no rod stiffener needed.`] });
+      // anchors at the structure above (single anchors)
+      const TgA = 1.4 * O.Wp / O.nr, TsA = Wdn / O.nr + (strut ? FbA * sn : 0);
+      const useG = TgA > TsA / (hz.seis ? 0.75 : 1);
+      out.push(...ofAnchor(O, useG ? TgA : TsA, 0, useG ? false : hz.seis, [Infinity, Infinity], G1, `Rod anchor (${useG ? "1.4D" : "1.0D + 1.0E"})`));
+      out.push(...ofAnchor(O, FbA * sn, FbA * cs, hz.seis, [Infinity, Infinity], G1, "Brace anchor"));
+      out.push(...ofAnchorDetail(O, Infinity, G1, shallow, Rp, RpA));
+    }
+    // code notes
+    const notes = [
+      `Deflections: elastic deflections of the unit and its restraints × R_p/I_E = ${f(Rp / O.IE, 2)} (Sentence 4.1.8.18.(9)); pipes, ducts and conduits crossing seismic joints or between floors must take the building drift (Article 4.1.8.13).`,
+      "Connections must support gravity loads too, and must not pass forces to the structure that were not designed for ((7) and (10)).",
+      "Rp for non-ductile connections such as adhesive joints or power-actuated fasteners is 1.0 ((7)(b)).",
+    ];
+    if (O.heavy) notes.unshift("The unit is heavier than 10% of the supporting floor: Sentence 4.1.8.18.(5) requires the lateral forces by rational analysis. The V_p here is only a starting point.");
+    out.push({ g: GN, title: "Other NBC 4.1.8.18 requirements", clause: "NBC 2020 Sentences 4.1.8.18.(5), (7), (9) to (11)", kind: "detail", pass: !O.heavy, warnOnly: true, lines: notes });
+    return { checks: out, ...R };
+  }
+
+  function drawOfc({ I, of }) {
+    const O = I.of, VW = 760, VH = 440, L = [], sus = O.mount === "sus", iso = O.mount === "iso";
+    const isoH = iso ? 120 : 0, H = O.H, gapX = Math.max(O.L, O.B) * 0.35 + 300;
+    const topY = sus ? -(H + O.drop) - 280 : -H - isoH - 40;
+    const px = O.L / 2 + gapX + (sus ? Math.max(0, O.drop / Math.tan(O.th * Math.PI / 180) - 200) : 0), py = sus ? -(H + O.drop) / 2 - O.L / 2 : -H / 2 - O.L / 2 - isoH / 2;
+    const extX = sus ? Math.max(350, O.drop / Math.tan(O.th * Math.PI / 180) + 150) : 350;
+    const v = cnView(VW, VH, [-O.L / 2 - extX - 50, px + O.B + 200], [Math.min(topY - 100, py - 60), Math.max(sus ? 150 : 100 + Math.max(O.ha || 200, 150), py + O.L + 110)]);
+    const { R: Rc, T, X, Y, dimH, dimV } = v, y0 = 0;
+    // world y: down positive in cnView; unit occupies y from -(H + isoH) to -isoH (base mounted) or -H..0 (suspended)
+    if (!sus) {
+      L.push(Rc(-O.L / 2 - 350, 0, O.L + 700, Math.max(O.ha || 200, 150), "var(--member)"), T(X(O.L / 2 + 345), Y(0) + 14, O.at === "bolt" ? "STEEL SUPPORT" : "CONCRETE", `fill="var(--muted)" text-anchor="end"`));
+      if (iso) [-1, 1].forEach(s => { const x = s * O.Bx / 2; L.push(Rc(x - 45, -isoH, 90, isoH, "var(--plate)"), `<path d="M${X(x - 25)} ${Y(-isoH * 0.75)} l${(50 * v.sc).toFixed(1)} ${(-isoH * 0.08 * v.sc).toFixed(1)} M${X(x - 25)} ${Y(-isoH * 0.5)} l${(50 * v.sc).toFixed(1)} ${(-isoH * 0.08 * v.sc).toFixed(1)} M${X(x - 25)} ${Y(-isoH * 0.25)} l${(50 * v.sc).toFixed(1)} ${(-isoH * 0.08 * v.sc).toFixed(1)}" stroke="var(--ink)" fill="none"/>`); });
+      L.push(Rc(-O.L / 2, -H - isoH, O.L, H, "var(--conn)", `stroke="var(--ink)" stroke-width="1.2"`), T(X(-O.L / 2) + 6, Y(-H - isoH) + 14, "UNIT", `fill="var(--ink)"`));
+      const xs = [...new Set(of.pts.map(p => p[0]))];
+      xs.forEach(x => L.push(`<rect x="${X(x) - 2.5}" y="${Y(-isoH - 20)}" width="5" height="${((O.at === "bolt" ? 40 : O.hef) + 20) * v.sc}" fill="var(--bolt)"/>`));
+      L.push(dimH(-O.Bx / 2, O.Bx / 2, 60 + Math.max(O.ha || 200, 150), `anchors ${fL(O.Bx)}`, false));
+      L.push(dimV(-isoH, -isoH - O.hcg, -O.L / 2 - 80, `h_cg ${fL(O.hcg)}`));
+    } else {
+      const ceil = -(H + O.drop), ext = Math.max(350, O.drop / Math.tan(O.th * Math.PI / 180) + 150);
+      L.push(Rc(-O.L / 2 - ext, ceil - 200, O.L + 2 * ext, 200, "var(--member)"), T(X(O.L / 2 + ext) - 4, Y(ceil - 200) + 14, "STRUCTURE ABOVE", `fill="var(--muted)" text-anchor="end"`));
+      L.push(Rc(-O.L / 2, -H, O.L, H, "var(--conn)", `stroke="var(--ink)" stroke-width="1.2"`), T(X(-O.L / 2) + 6, Y(-H) + 14, "UNIT"));
+      const rx = O.L / 2 - 60;
+      [-rx, rx].forEach(x => L.push(`<path d="M${X(x)} ${Y(ceil)}V${Y(-H)}" stroke="var(--bolt)" stroke-width="2.5"/>`));
+      const dx = O.drop / Math.tan(O.th * Math.PI / 180);
+      [[-rx, -1], [rx, 1]].forEach(([x, s]) => L.push(`<path d="M${X(x)} ${Y(-H)}L${X(x + s * dx)} ${Y(ceil)}" stroke="${O.br === "cable" ? "var(--bad)" : "var(--accent)"}" stroke-width="${O.br === "cable" ? 1.6 : 3}"${O.br === "cable" ? ` stroke-dasharray="6 3"` : ""}/>`));
+      L.push(T(X(rx + dx / 2) + 8, Y(-H - O.drop / 2), `${O.br === "cable" ? "cable" : "strut"} ${f(O.th, 0)}°`, `fill="${O.br === "cable" ? "var(--bad)" : "var(--accent)"}"`));
+      L.push(dimV(-H, ceil, -O.L / 2 - 80, `drop ${fL(O.drop)}`));
+      if (of.rodLmax) L.push(T(X(-rx) + 6, Y(ceil + O.drop / 2), `rod stiffener ≤ ${fL(of.rodLmax)}`, `fill="var(--bad)"`));
+    }
+    // CG and force arrow
+    const cgY = sus ? -H / 2 : -isoH - O.hcg, cgX = O.ex;
+    L.push(`<circle cx="${X(cgX)}" cy="${Y(cgY)}" r="6" fill="none" stroke="var(--ink)"/><path d="M${X(cgX) - 6} ${Y(cgY)}h12M${X(cgX)} ${Y(cgY) - 6}v12" stroke="var(--ink)"/>`);
+    L.push(`<path d="M${X(cgX) + 10} ${Y(cgY)}h60" stroke="var(--accent)" stroke-width="2.5"/><path d="M${X(cgX) + 74} ${Y(cgY)}l-10 -5v10z" fill="var(--accent)"/>`, T(X(cgX) + 16, Y(cgY) - 8, `V_p ${fF(of.Vp)}`, `fill="var(--accent)"`));
+    L.push(sus ? dimH(-O.L / 2, O.L / 2, 60, `L ${fL(O.L)}`, false) : dimH(-O.L / 2, O.L / 2, topY - 40, `L ${fL(O.L)}`));
+    L.push(T(X(-O.L / 2), sus ? Y(60) + 34 : Y(topY - 40) - 22, "ELEVATION", `fill="var(--muted)"`));
+    // plan
+    const P = (x, y) => [X(px + O.B / 2 + y), Y(py + O.L / 2 + x)]; // plan rotated: unit length runs down the page
+    L.push(Rc(px, py, O.B, O.L, "var(--conn)", `stroke="var(--ink)" stroke-width="1.2"`));
+    L.push(T(X(px), Y(py) - 22, "PLAN", `fill="var(--muted)"`));
+    if (!sus) of.pts.forEach(([x, y]) => { const [a, b] = P(x, y); L.push(`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${iso ? 7 : 4}" fill="${iso ? "var(--plate)" : "var(--bolt)"}" stroke="var(--ink)"/>`); });
+    else { const rx = O.L / 2 - 60, ry = O.B / 2 - 40, rods = O.nr === 2 ? [[-rx, 0], [rx, 0]] : O.nr === 4 ? [[-rx, -ry], [-rx, ry], [rx, -ry], [rx, ry]] : [[-rx, -ry], [-rx, ry], [0, -ry], [0, ry], [rx, -ry], [rx, ry]];
+      rods.forEach(([x, y]) => { const [a, b] = P(x, y); L.push(`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="4" fill="var(--bolt)"/>`); });
+      const dx = Math.min(O.drop / Math.tan(O.th * Math.PI / 180), 500), col = O.br === "cable" ? "var(--bad)" : "var(--accent)";
+      [[-rx, -ry, 0, -1], [rx, ry, 0, 1], [-rx, ry, -1, 0], [rx, -ry, 1, 0]].forEach(([x, y, ux, uy]) => { const [a, b] = P(x, y), [c, d] = P(x + ux * dx, y + uy * dx); L.push(`<path d="M${a} ${b}L${c} ${d}" stroke="${col}" stroke-width="1.6"${O.br === "cable" ? ` stroke-dasharray="6 3"` : ""}/>`); }); }
+    const [ga, gb] = P(O.ex, O.ey); L.push(`<circle cx="${ga.toFixed(1)}" cy="${gb.toFixed(1)}" r="5" fill="none" stroke="var(--ink)"/>`);
+    if (!sus) L.push(dimV(py + O.L / 2 - O.Bx / 2, py + O.L / 2 + O.Bx / 2, px + O.B + 60, fL(O.Bx), false), dimH(px + O.B / 2 - O.By / 2, px + O.B / 2 + O.By / 2, py + O.L + 70, fL(O.By), false));
+    $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Elevation and plan of the equipment restraint">${L.join("")}</svg>`;
+  }
+
   function design(I) {
     if (window.NBCL && NBCL.types.includes(I.type)) return NBCL.design(I);
     const B = boltProps(I);
+    if (I.type === "ofc") {
+      const of = ofcDesign(I);
+      for (const c of of.checks) { if (c.kind) continue; c.ratio = c.demand / c.cap; c.pass = c.ratio <= 1.0; }
+      return { I, B, checks: of.checks, of };
+    }
     if (I.type === "seat" || I.type === "sep" || I.type === "hanger") {
       const r = I.type === "seat" ? seated(I, B) : I.type === "sep" ? shearEndPlate(I, B) : hanger(I, B);
       for (const c of r.checks) { if (c.kind) continue; c.ratio = c.demand / c.cap; c.pass = c.ratio <= 1.0; }
@@ -4230,6 +4760,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     if (I.type === "hss" && I.hfConn === "weld" && I.hfJ === "column" && I.hfM > 0) kv.push(["M<sub>f</sub>", fM(I.hfM * 1e6)]);
     if (I.type === "hanger") kv.splice(0, 1, ["T<sub>f</sub>", fF(I.hgTf * 1000)], ["Bolt force with prying", fF(R.hg.Tb)]);
     if (I.type === "member") { const m = R.mb; kv.splice(0, 1, [m.Cf >= 0 ? "C<sub>f</sub>" : "T<sub>f</sub>", fF(Math.abs(m.Cf))], ["M<sub>fx</sub>", fM(m.Mx)], ...(m.My > 0 ? [["M<sub>fy</sub>", fM(m.My)]] : []), ["Mass", imp(UNITS) ? `${f(m.P.mass * 0.67197, 1)} lb/ft` : `${f(m.P.mass, 1)} kg/m`]); }
+    if (I.type === "ofc") kv.splice(0, 1, ["V<sub>p</sub>", fF(R.of.Vp)], ["V<sub>p</sub>/W<sub>p</sub>", f(R.of.Vp / I.of.Wp, 3)], ["S<sub>p</sub>", f(R.of.Sp, 2)], ["I<sub>E</sub>S(0.2)", f(R.of.hz.IES, 3)]);
     kv.push(["Max utilization", f(gov.ratio, 2)]);
     const gp = Math.min(gov.ratio, 1) * 100;
     $("gauge").className = "gauge " + (gov.ratio > 1 ? "bad" : gov.ratio > 0.95 ? "warn" : "");
@@ -4238,8 +4769,8 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     $("miniBadge").className = $("badge").className; $("miniBadge").textContent = $("badge").textContent; $("miniVal").textContent = f(gov.ratio, 2);
     const tb = document.querySelector(`#types button[data-type="${TYPE}"]`);
     const tb2 = curBtn();
-    $("tbType").innerHTML = `<small>${TYPE === "analysis" ? "Analysis" : TYPE === "member" ? "Member" : TYPE === "slab" || TYPE === "base" ? "Foundation" : "Connection"}</small>${tb2 ? [...tb2.childNodes].find(n => n.nodeType === 3).textContent.trim() : TYPE}`;
-    const mems = (I.type === "splice" ? [I.sps] : I.type === "base" ? [I.col] : I.type === "brace" ? [I.brc, I.col, I.bm] : I.type === "hss" ? [I.hfBm, I.hfSup] : I.type === "member" ? [{ name: R.mb.g.name }] : I.type === "hanger" ? [{ name: I.hgT.replace(/x/g, "×") }] : I.type === "analysis" ? [{ name: dispName(I.anSec) }, ...(I.anKind === "portal" ? [{ name: dispName(I.anCol) }] : [])] : I.type === "slab" ? [{ name: `${I.sgType === "reinforced" ? "Reinforced" : "Plain"} slab h = ${fL(I.sgh)}${imp(UNITS) ? "" : " mm"}, f′c ${f(I.sgfc,0)} MPa` }, { name: dispName(I.sgCol) }] : [I.bm, I.col]).filter(m => m && m.name).map(m => m.name);
+    $("tbType").innerHTML = `<small>${TYPE === "analysis" ? "Analysis" : TYPE === "member" ? "Member" : TYPE === "slab" || TYPE === "base" ? "Foundation" : TYPE === "ofc" ? "Seismic restraint" : "Connection"}</small>${tb2 ? [...tb2.childNodes].find(n => n.nodeType === 3).textContent.trim() : TYPE}`;
+    const mems = (I.type === "splice" ? [I.sps] : I.type === "base" ? [I.col] : I.type === "brace" ? [I.brc, I.col, I.bm] : I.type === "hss" ? [I.hfBm, I.hfSup] : I.type === "member" ? [{ name: R.mb.g.name }] : I.type === "hanger" ? [{ name: I.hgT.replace(/x/g, "×") }] : I.type === "analysis" ? [{ name: dispName(I.anSec) }, ...(I.anKind === "portal" ? [{ name: dispName(I.anCol) }] : [])] : I.type === "ofc" ? [{ name: `${({ fl: "Base-mounted", iso: "Isolated", sus: "Suspended" })[I.of.mount]} unit, W<sub>p</sub> ${fF(I.of.Wp)}` }] : I.type === "slab" ? [{ name: `${I.sgType === "reinforced" ? "Reinforced" : "Plain"} slab h = ${fL(I.sgh)}${imp(UNITS) ? "" : " mm"}, f′c ${f(I.sgfc,0)} MPa` }, { name: dispName(I.sgCol) }] : [I.bm, I.col]).filter(m => m && m.name).map(m => m.name);
     $("tbMem").innerHTML = `<small>Members</small>${mems.join(" · ")}`;
     $("kv").innerHTML = kv.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
     $("gov").innerHTML = `Governed by <b>${gov.g.toLowerCase()}: ${gov.title.toLowerCase()}</b> (${gov.clause}).` +
@@ -4769,6 +5300,36 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
         else box(N.x - 120, N.x + 120, N.y - d - 30, N.y - d, -150, 150, C.pl, `Support ${String.fromCharCode(65 + k)}: ${fx[2] ? "fixed" : fx[0] ? "pinned" : "roller"}`); });
       return;
     }
+    if (I.type === "ofc") {
+      const O = I.of, sus = O.mount === "sus", iso = O.mount === "iso", isoH = iso ? 120 : 0, H = O.H, of = R.of;
+      const seg = (a, b, dia, col, label) => { const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), d = vb.clone().sub(va), len = d.length();
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(dia / 2, dia / 2, len, 10), mat(col, { metalness: 0.5 }));
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); m.position.copy(va.clone().add(vb).multiplyScalar(0.5)); add(m, label); };
+      const unitLbl = `Unit ${fL(O.L)} × ${fL(O.B)} × ${fL(H)}, W_p = ${fF(O.Wp)}, V_p = ${fF(of.Vp)}`;
+      const aLbl = O.at === "bolt" ? `${ofDName(O.ad)} ${O.bg} bolt` : `${ofDName(O.ad)} ${O.at === "adh" ? "adhesive" : O.at === "mech" ? "mechanical" : "cast-in"} anchor, h_ef ${fL(O.hef)}`;
+      if (!sus) {
+        const ext = 400, th = O.at === "bolt" ? 20 : Math.max(O.ha || 200, 120);
+        box(-O.L / 2 - ext, O.L / 2 + ext, -th, 0, -O.B / 2 - ext, O.B / 2 + ext, O.at === "bolt" ? C.sup : "#c9c4b8", O.at === "bolt" ? "Steel support" : `Concrete ${fL(O.ha)} thick, f′c ${f(O.fc, 0)} MPa`);
+        of.pts.forEach(([x, z]) => {
+          if (iso) { box(x - 60, x + 60, 0, isoH, z - 60, z + 60, C.pl, `Isolator with seismic snubber (impact factor ${f(O.imp, 2)})`);
+            [-1, 1].slice(0, Math.min(2, O.nas)).forEach(s => bolt([x + s * 90, 0, z], "y", 2 * (O.at === "bolt" ? 30 : O.hef / 2) + 30, OF_D[O.ad].d, aLbl)); }
+          else bolt([x, -(O.at === "bolt" ? 10 : O.hef / 2) + 20, z], "y", (O.at === "bolt" ? 40 : O.hef) + 40, OF_D[O.ad].d, aLbl);
+        });
+        box(-O.L / 2, O.L / 2, isoH, isoH + H, -O.B / 2, O.B / 2, C.mem, unitLbl);
+      } else {
+        const ceil = H + O.drop, ex3 = O.drop / Math.tan(O.th * Math.PI / 180) + 250;
+        box(-O.L / 2 - ex3, O.L / 2 + ex3, ceil, ceil + 200, -O.B / 2 - ex3, O.B / 2 + ex3, "#c9c4b8", "Structure above");
+        box(-O.L / 2, O.L / 2, 0, H, -O.B / 2, O.B / 2, C.mem, unitLbl);
+        const rx = O.L / 2 - 60, rz = O.B / 2 - 40, rods = O.nr === 2 ? [[-rx, 0], [rx, 0]] : O.nr === 4 ? [[-rx, -rz], [-rx, rz], [rx, -rz], [rx, rz]] : [[-rx, -rz], [-rx, rz], [0, -rz], [0, rz], [rx, -rz], [rx, rz]];
+        const rd = OF_D[O.rod];
+        rods.forEach(([x, z]) => seg([x, H, z], [x, ceil, z], rd.d, C.bolt, `${ofDName(O.rod)} hanger rod`));
+        const dx = O.drop / Math.tan(O.th * Math.PI / 180), col = O.br === "cable" ? C.weld : C.pl, dia = O.br === "cable" ? 6 : 40;
+        const lbl = O.br === "cable" ? `Cable brace at ${f(O.th, 0)}°, F = ${fF(of.Fb)}` : `Strut ${dispName(O.ssec)} at ${f(O.th, 0)}°, F = ${fF(of.Fb)}`;
+        const br = O.br === "cable" ? [[-rx, -rz, 0, -1], [rx, rz, 0, 1], [-rx, rz, -1, 0], [rx, -rz, 1, 0], [rx, -rz, 0, -1], [-rx, rz, 0, 1], [-rx, -rz, -1, 0], [rx, rz, 1, 0]] : [[-rx, -rz, 0, -1], [rx, rz, -1, 0]];
+        br.forEach(([x, z, ux, uz]) => seg([x, H, z], [x + ux * dx, ceil, z + uz * dx], dia, col, lbl));
+      }
+      return;
+    }
     if (I.type === "slab") {
       const h = I.sgh, c1 = I.sgc1, c2 = I.sgc2, loc = I.sgLoc, ell = R.sg.ell, J = I.sgJ;
       const px = loc === "interior" ? 0 : c1 / 2, pz = loc === "corner" ? c2 / 2 : 0;
@@ -5006,7 +5567,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   function show3D(R) {
     if (!V3.on) return;
     if (!init3D()) { $("pick").textContent = "The 3D viewer could not load. Check your internet connection and reload the page."; return; }
-    const key = R.I.type + R.I.face + (R.I.spk || "") + (R.I.type === "hss" ? R.I.hfJ + R.I.hfConn : "") + (R.I.type === "slab" ? R.I.sgLoc : "") + (R.I.type === "analysis" ? R.I.anKind + R.I.anN + R.I.anL.join() + R.I.anH : "") + (R.I.type === "member" ? R.I.mbFam + R.I.mbL : "") + (R.I.type === "seat" ? R.I.stK : "");
+    const key = R.I.type + R.I.face + (R.I.spk || "") + (R.I.type === "hss" ? R.I.hfJ + R.I.hfConn : "") + (R.I.type === "slab" ? R.I.sgLoc : "") + (R.I.type === "analysis" ? R.I.anKind + R.I.anN + R.I.anL.join() + R.I.anH : "") + (R.I.type === "member" ? R.I.mbFam + R.I.mbL : "") + (R.I.type === "seat" ? R.I.stK : "") + (R.I.type === "ofc" ? R.I.of.mount + R.I.of.L + R.I.of.H + R.I.of.drop : "");
     build3D(R); outline3D(); select3D(null);
     if (key !== V3.key) { V3.key = key; size3D(); fit3D(); }
   }
@@ -5186,6 +5747,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     if (R.I.type === "splice") return drawSplice(R);
     if (R.I.type === "hss") { if (!V3.on) $("viewTitle").textContent = "Elevation and plan"; return drawHSS(R); }
     if (R.I.type === "slab") { if (!V3.on) $("viewTitle").textContent = "Plan and section"; return drawSlab(R); }
+    if (R.I.type === "ofc") { if (!V3.on) $("viewTitle").textContent = "Elevation and plan"; return drawOfc(R); }
     if (R.I.type === "analysis") { if (!V3.on) $("viewTitle").textContent = "Loads and diagrams"; return drawAnalysis(R); }
     if (R.I.type === "base") { if (!V3.on) $("viewTitle").textContent = "Plan"; return drawBase(R); }
     if (!V3.on) $("viewTitle").textContent = "Elevation";
@@ -5453,7 +6015,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const rows = strength.map((c, i) => `<tr><td>${esc(c.g)}</td><td>${c.title}</td><td>${c.clause}</td><td class="n">${f(c.ratio, 2)}</td><td>${c.pass ? "OK" : c.warnOnly ? "Review" : "Fails"}</td></tr>`).join("");
     const det = checks.filter(c => c.kind === "detail").map(c => `<tr><td>${esc(c.g)}</td><td>${c.title}</td><td>${c.clause}</td><td>${c.pass ? "OK" : c.warnOnly ? "Review" : "NG"}</td></tr>`).join("");
     const html = `<section class="rpt">
-      <div class="tb"><div>${LOGO ? `<img class="logo" alt="" src="${LOGO}">` : ""}${$("rpCo").value ? `<div style="font-weight:700">${esc($("rpCo").value)}</div>` : ""}<h1>${LOADT.includes(TYPE) ? "Design loads" : TYPE === "analysis" ? "Structural analysis" : TYPE === "member" ? "Member design" : TYPE === "slab" ? "Slab on grade design" : "Connection design"} calculation</h1><div>${esc(typeName)}${$("rpMark").value ? " · " + esc($("rpMark").value) : ""}</div></div>
+      <div class="tb"><div>${LOGO ? `<img class="logo" alt="" src="${LOGO}">` : ""}${$("rpCo").value ? `<div style="font-weight:700">${esc($("rpCo").value)}</div>` : ""}<h1>${LOADT.includes(TYPE) ? "Design loads" : TYPE === "analysis" ? "Structural analysis" : TYPE === "member" ? "Member design" : TYPE === "slab" ? "Slab on grade design" : TYPE === "ofc" ? "Seismic restraint design" : "Connection design"} calculation</h1><div>${esc(typeName)}${$("rpMark").value ? " · " + esc($("rpMark").value) : ""}</div></div>
         <div class="meta">${$("rpProj").value ? esc($("rpProj").value) + "<br>" : ""}${$("rpJob").value ? "Job " + esc($("rpJob").value) + "<br>" : ""}${$("rpBy").value ? "By " + esc($("rpBy").value) + " · " : ""}${date}<br>CSA S16-19 limit states design · ${imp(UNITS) ? "imperial input, SI working" : "SI units"}</div></div>
       <div class="disclaimer">${document.querySelector(".wrap > .disclaimer").innerHTML}</div>
       <h2>Result</h2>
@@ -5529,6 +6091,8 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     }
     if (TYPE === "slab" && I.sgType === "reinforced") { const nm = I.sgMat === "both" ? 2 : 1;
       return prod({ sgh: range(100, 300, 25), sgBar: ["10M", "15M", "20M", "25M"], sgSp: range(150, 500, 50) }).map(c => ({ c, cost: c.sgh + SGBAR[c.sgBar].A * 1000 / c.sgSp * 0.05 * nm })); }
+    if (TYPE === "ofc") { const ds = Object.keys(OF_D).filter(k => !!OF_D[k].imp === !!OF_D[I.of.ad].imp);
+      return I.of.at === "bolt" ? ds.map(k => ({ c: { ofAd: k }, cost: OF_D[k].d })) : prod({ ofAd: ds, ofHef: range(50, 200, 10) }).filter(c => c.ofHef <= Math.max(2 * I.of.ha / 3, I.of.ha - 100)).map(c => ({ c, cost: OF_D[c.ofAd].d ** 2 * c.ofHef })); }
     if (TYPE === "slab") return prod({ sgh: range(100, 300, 25), sgfc: ["25", "30", "35", "40"] }).map(c => ({ c, cost: c.sgh * 100 + +c.sgfc }));
     if (TYPE === "hss") {
       if (I.hfConn === "weld") return prod({ hfD: [5, 6, 8, 10, 12] }).map(c => ({ c, cost: c.hfD }));
@@ -5651,7 +6215,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const h = location.hash.slice(1);
     const map = { beam: ["analysis", "beam"], frame: ["analysis", "portal"] };
     const [t, k] = map[h] || [h];
-    if (!["moment", "shear", "endplate", "angle", "brace", "splice", "base", "hss", "slab", "analysis", "member", "seat", "sep", "hanger", "snow", "wind", "seismic", "climate"].includes(t)) { document.body.classList.add("home"); return; }
+    if (!["moment", "shear", "endplate", "angle", "brace", "splice", "base", "hss", "slab", "analysis", "member", "seat", "sep", "hanger", "ofc", "snow", "wind", "seismic", "climate"].includes(t)) { document.body.classList.add("home"); return; }
     if (k && (k === "portal") !== ($("anKind").value === "portal")) { $("anKind").value = k === "portal" ? "portal" : "ss"; anDefaults(); }
     TYPE = t; applyType(); run();
   }
@@ -5659,7 +6223,8 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     document.querySelectorAll("[data-for]").forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(TYPE); });
     const pf = $("anKind").value === "portal";
     document.querySelectorAll("#types button[data-type]").forEach(b => b.classList.remove("on"));
-    document.querySelectorAll(".legend").forEach(el => { el.hidden = TYPE === "analysis" || TYPE === "member" || LOADT.includes(TYPE); });
+    document.querySelectorAll(".legend").forEach(el => { el.hidden = TYPE === "analysis" || TYPE === "member" || TYPE === "ofc" || LOADT.includes(TYPE); });
+    $("ofLook").hidden = !(window.NBCC && typeof NBCC.hazard === "function");
     $("autoBtn").hidden = LOADT.includes(TYPE);
     document.body.classList.remove("home");
     const tb = curBtn();
@@ -5763,7 +6328,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   $("reset3d").addEventListener("click", () => { if (V3.ready) fit3D(); });
   $("uIMP").addEventListener("click", () => setUnits("imp"));
   $("f").addEventListener("submit", e => e.preventDefault());
-  try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace", "splice", "base", "hss", "slab", "analysis", "member", "seat", "sep", "hanger", "snow", "wind", "seismic", "climate"].includes(t)) TYPE = t; } catch (_) {}
+  try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace", "splice", "base", "hss", "slab", "analysis", "member", "seat", "sep", "hanger", "ofc", "snow", "wind", "seismic", "climate"].includes(t)) TYPE = t; } catch (_) {}
   fillHF();
   window.CD = { setUnits, design, read, buildReport, reportHTML, snapshot, restore, autoSize, mbGeom, mbProps, MB_KEYS, setMC: s => { MC_SLOPE = s; }, setType: t => { TYPE = t; applyType(); run(); } };
   anDefaults();

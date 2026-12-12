@@ -36,8 +36,20 @@
   async function hazard(lat, lon, site = "C") {
     const t = townAt(+lat, +lon), sc = String(site).toUpperCase();
     if (t && t.hz && t.hz[sc]) return { ...t.hz[sc], builtIn: true };
-    const d = await gql(`query{ NBC2020(latitude: ${(+lat).toFixed(4)}, longitude: ${(+lon).toFixed(4)}){ X: ${siteSel(site)}{ ${FIELDS} } } }`);
-    return d.X[0];
+    try {
+      const d = await gql(`query{ NBC2020(latitude: ${(+lat).toFixed(4)}, longitude: ${(+lon).toFixed(4)}){ X: ${siteSel(site)}{ ${FIELDS} } } }`);
+      return d.X[0];
+    } catch (e) {
+      // the live service is usually refused by browsers; fall back to a built-in town within 10 km and say which one
+      const n = nearestTown(+lat, +lon);
+      if (n && n.km <= 10 && n.t.hz && n.t.hz[sc]) return { ...n.t.hz[sc], builtIn: true, nearestTown: n.t.name + ", " + n.t.prov, km: +n.km.toFixed(1) };
+      throw new Error("no Table C-2 town within 10 km has built-in values and the NRCan service could not be reached from the browser");
+    }
+  }
+  function nearestTown(lat, lon) {
+    let best = null;
+    TOWNS.forEach(t => { const dy = (t.lat - lat) * 111.2, dx = (t.lon - lon) * 111.2 * Math.cos(lat * Math.PI / 180), km = Math.hypot(dx, dy); if (!best || km < best.km) best = { t, km }; });
+    return best;
   }
   async function hazardAll(lat, lon) {
     const t = townAt(+lat, +lon); if (t && t.hz) return t.hz;
@@ -55,7 +67,7 @@
     if (s0 <= 0 || s1 <= 0) return s0 + (s1 - s0) * (T - t0) / (t1 - t0);
     return Math.exp(Math.log(s0) + (Math.log(s1) - Math.log(s0)) * (Math.log(T) - Math.log(t0)) / (Math.log(t1) - Math.log(t0)));
   }
-  window.NBCC = { towns: TOWNS, climate, townAt, hazard, hazardAll, designS };
+  window.NBCC = { towns: TOWNS, climate, townAt, nearestTown, hazard, hazardAll, designS };
 
   // ---------- helpers ----------
   const f = (x, d = 2) => (x == null || !isFinite(x)) ? "–" : (+x).toFixed(d);
