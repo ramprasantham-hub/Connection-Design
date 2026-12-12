@@ -18,6 +18,12 @@ Browser-based structural design and analysis tools for Canadian practice: steel 
 | Slab on grade | Column / post load | Plain slab: Westergaard/Ioannides interior, edge and corner stress vs MOR/SF, deflection, punching (ACI 318 plain concrete) and bearing (A23.3 10.8). Reinforced slab: Meyerhof/TR34 yield-line capacity with A23.3 mat moments, A23.3 13.3.4 punching, minimum steel and ductility checks; guidance |
 | Brace gusset (slotted HSS) | Axial | Gusset at W beam to W column flange or HSS column wall (uniform force method; HSS wall per AISC K1, guidance) |
 
+## Member design
+
+| Tool | Covers |
+|---|---|
+| Beam-column design | Pick a shape family (W, WWF, HP, M, S, C, MC, WT, single angle, double angle, square, rectangular and round HSS, pipe), then a size from the CISC Handbook dimension tables. Properties are computed from the dimensions (fillets, flange slopes and HSS corners included). S16-19 checks: class (Tables 1 and 2), compression with flexural, torsional and flexural-torsional buckling (Cl. 13.3, effective area for class 4), tension (Cl. 13.2), moment with lateral-torsional buckling (Cl. 13.5, 13.6, Wagner coefficient for tees and double angles), shear (Cl. 13.4.1.1), and axial plus bending (Cl. 13.8.2, 13.8.3, 13.9). Single angles loaded through one leg use the AISC 360 E5 equivalent slenderness (guidance). Auto-size picks the lightest size in the family. |
+
 ## Analysis
 
 | Tool | Covers |
