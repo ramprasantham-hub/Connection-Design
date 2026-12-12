@@ -183,6 +183,15 @@ main.results { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
 .gauge b { position: relative; font: 700 1.15rem var(--f-mono); line-height: 1; text-align: center; }
 .gauge b small { display: block; font: 600 0.56rem var(--f-display); letter-spacing: 0.1em; color: var(--muted); margin-top: 3px; }
 .gauge.bad { --gc: var(--bad); }
+.gauge.ldg { width: auto; min-width: 84px; height: auto; border-radius: 12px; padding: 10px 12px; background: var(--accent-soft); }
+.gauge.ldg::before { display: none; }
+.gauge.ldg b small { letter-spacing: 0.02em; }
+table.ldt { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 4px 0 8px; }
+table.ldt th, table.ldt td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.ldt th { font-weight: 500; color: var(--muted); width: 58%; }
+table.ldt td { font-family: var(--f-mono); font-size: 0.86rem; }
+.ldimp { color: var(--accent); font-size: 0.85em; white-space: nowrap; }
+.ldsend { margin: 6px 0 4px; display: flex; flex-wrap: wrap; gap: 8px; }
 .gauge.warn { --gc: var(--warn); }
 .badge { display: inline-flex; align-self: center; justify-self: start; font: 700 0.95rem var(--f-display); letter-spacing: 0.06em; text-transform: uppercase; padding: 7px 14px; border-radius: 999px; }
 .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin: auto 8px auto 0; }
@@ -415,6 +424,12 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     <section class="cat"><h2>Member design <span>CSA S16-19</span></h2><div class="cards">
     <button type="button" data-type="member"><svg viewBox="0 0 48 32" aria-hidden="true"><path class="c" d="M4 4h14v3h-5.5v18H18v3H4v-3h5.5V7H4z"/><path d="M24 16h20"/><path d="M24 12l-4 4 4 4M44 12l4 4-4 4"/><path d="M28 24q6 -5 12 0" stroke-dasharray="2 2"/></svg>Beam-column design<span class="desc">W, WWF, HP, M, S, channels, tees, single and double angles, square, rectangular and round HSS, pipe</span><small>Axial · flexure · shear · interaction</small></button>
     </div></section>
+    <section class="cat"><h2>Design loads <span>NBCC 2020</span></h2><div class="cards">
+    <button type="button" data-type="climate"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M24 29s-9-9.5-9-16a9 9 0 0 1 18 0c0 6.5-9 16-9 16z"/><circle class="c" cx="24" cy="13" r="3.5"/></svg>Climatic data<span class="desc">NBC 2020 Appendix C values for 680 locations, with NRCan seismic hazard by site class</span><small>Table C-2 · seismic hazard</small></button>
+    <button type="button" data-type="snow"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 30V18h14v-8h26v20"/><path class="c" d="M18 10h26v-3H18zM4 18h14v-6L4 16z"/><path d="M8 4l1 2M14 2l1 2M28 2l1 2M38 3l1 2" stroke-dasharray="1 2"/></svg>Snow load<span class="desc">Roof snow load with large-roof, exposure and slope factors, gable unbalanced load and drifts at steps and projections</span><small>Cl. 4.1.6</small></button>
+    <button type="button" data-type="wind"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M22 30V14l10-6 10 6v16z"/><path class="c" d="M3 12h13M3 18h15M3 24h13"/><path d="M14 9l3 3-3 3M16 15l3 3-3 3M14 21l3 3-3 3"/></svg>Wind load<span class="desc">Static procedure: exposure, topography, low-building and general pressure coefficients, cladding and internal pressure</span><small>Cl. 4.1.7</small></button>
+    <button type="button" data-type="seismic"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M14 30V4h20v26M14 13h20M14 21h20"/><path class="c" d="M2 30h44" /><path d="M2 27l4-3 4 4 4-4 4 3" /><path class="c" d="M36 6h8M36 14h6M36 22h4"/></svg>Seismic load<span class="desc">Equivalent static force procedure: NRCan 2020 hazard, period, higher-mode factor, base shear and storey forces</span><small>Cl. 4.1.8.11</small></button>
+    </div></section>
     <section class="cat"><h2>Structural analysis <span>NBCC 2020 · CSA S16-19</span></h2><div class="cards">
     <button type="button" data-type="analysis" data-kind="ss"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 14h40"/><path class="c" d="M8 4h32v6H8z"/><path d="M4 14l-3 6h6zM44 14l-3 6h6z"/><path d="M4 26q20 -10 40 0" stroke-dasharray="2 2"/></svg>Beam analysis<span class="desc">Simply supported, cantilever and continuous beams with point, uniform, partial, linear and moment loads</span><small>Shear · moment · deflection</small></button>
     <button type="button" data-type="analysis" data-kind="portal"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M10 30V6h28v24"/><path d="M7 30h6M35 30h6"/><path class="c" d="M2 6h6"/><path d="M8 6l-3 -2v4z"/><path d="M10 6q14 8 28 0" stroke-dasharray="2 2"/></svg>Portal frame analysis<span class="desc">Single or multi-bay portal frames, pinned or fixed bases, gravity and lateral loads</span><small>Frame · S16 Cl. 8.4</small></button>
@@ -438,6 +453,86 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
           <div class="btnrow full"><button type="button" id="svLoad">Load</button><button type="button" id="svDel">Delete</button><button type="button" id="svPrintAll">Print all</button></div>
           <div class="btnrow full"><button type="button" id="svExport">Export file</button><label class="filebtn">Import file<input id="svImport" type="file" accept=".json,application/json" hidden></label></div>
           <p class="hint" id="svMsg">Designs are kept in this browser. Export a file to back them up or move them to another device.</p>
+        </fieldset>
+
+        <fieldset data-for="snow wind seismic climate">
+          <legend>Site (NBC 2020 Appendix C)</legend>
+          <label class="full">Location<input id="ldTown" type="text" list="ldTowns" value="Vancouver (City Hall), BC" placeholder="Type a town, e.g. Calgary" autocomplete="off"></label>
+          <datalist id="ldTowns"></datalist>
+          <label data-for="snow wind seismic">Importance category<select id="ldImp"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option><option value="post">Post-disaster</option></select></label>
+          <label data-for="snow">Ground snow, S<sub>s</sub> <span class="lu">kPa</span><input id="ldSs" type="number" step="0.1" min="0"></label>
+          <label data-for="snow">Rain, S<sub>r</sub> <span class="lu">kPa</span><input id="ldSr" type="number" step="0.1" min="0"></label>
+          <label data-for="wind">Wind, q<sub>1/50</sub> <span class="lu">kPa</span><input id="ldQ50" type="number" step="0.01" min="0"></label>
+          <label data-for="wind">Wind, q<sub>1/10</sub> <span class="lu">kPa</span><input id="ldQ10" type="number" step="0.01" min="0"></label>
+          <label data-for="seismic">Latitude<input id="ldLat" type="number" step="0.0001"></label>
+          <label data-for="seismic">Longitude<input id="ldLon" type="number" step="0.0001"></label>
+          <p class="hint full" data-for="snow wind climate">Picking a location fills the NBC 2020 Table C-2 values. You can overwrite them, for example for a different elevation.</p>
+        </fieldset>
+        <fieldset data-for="seismic">
+          <legend>Seismic hazard (NRCan 2020)</legend>
+          <label>Site designation<select id="ldSite"><option value="A">X<sub>A</sub>, class A hard rock</option><option value="B">X<sub>B</sub>, class B rock</option><option value="C" selected>X<sub>C</sub>, class C very dense soil, soft rock</option><option value="D">X<sub>D</sub>, class D stiff soil</option><option value="E">X<sub>E</sub>, class E soft soil</option><option value="V">X<sub>V</sub>, measured V<sub>s30</sub></option><option value="F">X<sub>F</sub>, site-specific</option></select></label>
+          <label data-when="ldSite=V">V<sub>s30</sub> <span class="lu">m/s</span><input id="ldVs" type="number" step="10" min="140" max="3000" value="450"></label>
+          <div class="btnrow full"><button type="button" id="ldGet">Get NRCan values</button><button type="button" id="ldHere">Nearest town to me</button></div>
+          <p class="hint full" id="ldHzMsg">NRCan 2020 values are built in for every NBC Table C-2 town (site classes A to E). For other sites, type in the values from NRCan's seismic hazard tool.</p>
+          <label>S<sub>a</sub>(0.2) <span class="lu">g</span><input id="ldSa02" type="number" step="0.001" min="0"></label>
+          <label>S<sub>a</sub>(0.5) <span class="lu">g</span><input id="ldSa05" type="number" step="0.001" min="0"></label>
+          <label>S<sub>a</sub>(1.0) <span class="lu">g</span><input id="ldSa10" type="number" step="0.001" min="0"></label>
+          <label>S<sub>a</sub>(2.0) <span class="lu">g</span><input id="ldSa20" type="number" step="0.001" min="0"></label>
+          <label>S<sub>a</sub>(5.0) <span class="lu">g</span><input id="ldSa50" type="number" step="0.0001" min="0"></label>
+          <label>S<sub>a</sub>(10) <span class="lu">g</span><input id="ldSa100" type="number" step="0.0001" min="0"></label>
+          <label>PGA <span class="lu">g</span><input id="ldPGA" type="number" step="0.001" min="0"></label>
+        </fieldset>
+        <fieldset data-for="seismic">
+          <legend>Building and SFRS</legend>
+          <label class="full">Seismic force resisting system<select id="eqSys"></select></label>
+          <label class="full">System for period and higher modes<select id="eqTa"><option value="auto">From the SFRS</option><option value="mrfS">Steel moment frame</option><option value="mrfC">Concrete moment frame</option><option value="mrfO">Other moment frame</option><option value="brace">Braced frame</option><option value="wall">Shear walls, wall-frame</option><option value="cwall">Coupled walls</option><option value="other">Other</option></select></label>
+          <label>Storeys, N<input id="eqN" type="number" step="1" min="1" max="30" value="1"></label>
+          <label>First storey height <span class="lu">m</span><input id="eqH1" type="number" step="0.1" min="0.5" value="6"></label>
+          <label data-when="eqN=2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30">Typical storey height <span class="lu">m</span><input id="eqHt" type="number" step="0.1" min="0.5" value="3.6"></label>
+          <label data-when="eqN=2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30">Seismic weight per floor <span class="lu">kN</span><input id="eqWf" type="number" step="10" min="0" value="3000"></label>
+          <label>Seismic weight at roof <span class="lu">kN</span><input id="eqWr" type="number" step="10" min="0" value="1500"></label>
+          <label class="check full" data-when="eqN=1"><input id="eqDeck" type="checkbox"> Steel deck or wood roof diaphragm (Sentence 4.1.8.11.(4))</label>
+          <label data-when="eqN=1">Diaphragm length, L <span class="lu">m</span><input id="eqLd" type="number" step="1" min="0" value="30"></label>
+          <label>Period from analysis (0 = none) <span class="lu">s</span><input id="eqTm" type="number" step="0.01" min="0" value="0"></label>
+          <p class="hint full">Weight W<sub>i</sub> = dead load plus 25% of the design snow load, 60% of storage loads and the full contents of tanks (Sentence 4.1.8.11.(5)).</p>
+        </fieldset>
+        <fieldset data-for="snow">
+          <legend>Roof</legend>
+          <label>Roof shape<select id="snRoof"><option value="flat">Flat or shed</option><option value="gable">Gable</option></select></label>
+          <label>Roof slope, α <span class="lu">°</span><input id="snSlope" type="number" step="1" min="0" max="90" value="0"></label>
+          <label>Roof width <span class="lu">m</span><input id="snW" type="number" step="0.5" min="1" value="30"></label>
+          <label>Roof length <span class="lu">m</span><input id="snL" type="number" step="0.5" min="1" value="60"></label>
+          <label>Exposure<select id="snExp"><option value="shelt">Sheltered, C<sub>w</sub> = 1.0</option><option value="rural">Exposed, rural, C<sub>w</sub> = 0.75</option><option value="north">Exposed, north of treeline, C<sub>w</sub> = 0.5</option></select></label>
+          <label>Mean roof height (low roof check) <span class="lu">m</span><input id="snHt" type="number" step="0.1" min="0" value="6"></label>
+          <label class="check full"><input id="snSlip" type="checkbox"> Unobstructed slippery roof (snow and ice slide off completely)</label>
+          <label class="full">Drift<select id="snDrift"><option value="none">None</option><option value="step">Lower roof next to a higher roof</option><option value="proj">Beside a roof projection (penthouse, equipment)</option></select></label>
+          <label data-when="snDrift=step">Step height, h <span class="lu">m</span><input id="snH" type="number" step="0.1" min="0" value="3"></label>
+          <label data-when="snDrift=step">Horizontal gap, a <span class="lu">m</span><input id="snGap" type="number" step="0.1" min="0" value="0"></label>
+          <label data-when="snDrift=step">Upper roof width <span class="lu">m</span><input id="snUW" type="number" step="0.5" min="1" value="20"></label>
+          <label data-when="snDrift=step">Upper roof length <span class="lu">m</span><input id="snUL" type="number" step="0.5" min="1" value="40"></label>
+          <label data-when="snDrift=step">Upper roof parapet <span class="lu">m</span><input id="snHpU" type="number" step="0.1" min="0" value="0"></label>
+          <label data-when="snDrift=step">Lower roof parapet <span class="lu">m</span><input id="snHpL" type="number" step="0.1" min="0" value="0"></label>
+          <label data-when="snDrift=proj">Projection height, h <span class="lu">m</span><input id="snPH" type="number" step="0.1" min="0" value="2"></label>
+          <label data-when="snDrift=proj">Projection length, l<sub>0</sub> <span class="lu">m</span><input id="snPL" type="number" step="0.1" min="0" value="6"></label>
+          <label class="full">Member spacing for a line load (0 = none) <span class="lu">m</span><input id="snTrib" type="number" step="0.1" min="0" value="6"></label>
+          <p class="hint full" data-when="snDrift=step">Width and length are the lower roof's plan. Step height runs from the lower roof to the top of the upper roof's parapet.</p>
+        </fieldset>
+        <fieldset data-for="wind">
+          <legend>Building</legend>
+          <label>Eave height, H <span class="lu">m</span><input id="wdH" type="number" step="0.1" min="1" value="8"></label>
+          <label>Roof slope <span class="lu">°</span><input id="wdSlope" type="number" step="1" min="0" max="60" value="0"></label>
+          <label>Length along ridge <span class="lu">m</span><input id="wdL" type="number" step="0.5" min="1" value="60"></label>
+          <label>Width across ridge <span class="lu">m</span><input id="wdW" type="number" step="0.5" min="1" value="30"></label>
+          <label>Terrain<select id="wdTerr"><option value="open">Open</option><option value="rough">Rough (suburban, urban, wooded)</option><option value="mid">Between open and rough</option></select></label>
+          <label>Openings (internal pressure)<select id="wdCpi"><option value="1">Category 1, few small openings</option><option value="2" selected>Category 2, non-uniform openings</option><option value="3">Category 3, large openings</option></select></label>
+          <label>Topography<select id="wdTopo"><option value="none">Flat</option><option value="hill2">2-D hill</option><option value="esc2">2-D escarpment</option><option value="hill3">3-D hill</option></select></label>
+          <label data-when="wdTopo=hill2,esc2,hill3">Hill height, H<sub>h</sub> <span class="lu">m</span><input id="wdHh" type="number" step="1" min="0" value="30"></label>
+          <label data-when="wdTopo=hill2,esc2,hill3">Half-height distance, L<sub>h</sub> <span class="lu">m</span><input id="wdLh" type="number" step="1" min="0" value="100"></label>
+          <label data-when="wdTopo=hill2,esc2,hill3">Distance from crest, x (− upwind) <span class="lu">m</span><input id="wdX" type="number" step="1" value="0"></label>
+          <label data-when="wdTopo=hill2,esc2,hill3">Height above ground, z (0 = h) <span class="lu">m</span><input id="wdZ" type="number" step="0.5" min="0" value="0"></label>
+          <label>Cladding tributary area <span class="lu">m²</span><input id="wdA" type="number" step="0.5" min="0.1" value="2"></label>
+          <label>Frame spacing (0 = none) <span class="lu">m</span><input id="wdBay" type="number" step="0.1" min="0" value="6"></label>
+          <label class="check full"><input id="wdPar" type="checkbox"> Perimeter parapet 1 m or higher</label>
         </fieldset>
 
         <fieldset data-for="shear moment endplate angle brace seat sep">
@@ -960,6 +1055,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   </div>
 
   <footer class="notes">
+    <p>Design loads to the National Building Code of Canada 2020, Division B, Part 4, as specified (unfactored) loads. Climatic values are NBC 2020 Appendix C Table C-2 (680 locations; town coordinates are approximate). Snow: Article 4.1.6.2 with the large-roof C<sub>b</sub>, exposure, slope and accumulation factors, partial loading (4.1.6.3), drifts at higher roofs (4.1.6.5, 4.1.6.6, Cases I to III with the lower roof as the Case II and III source) and beside projections (4.1.6.7), and gable unbalanced loads (4.1.6.9); arch roofs, valleys, sliding and solar panels are not covered. Wind: the static procedure (4.1.7.3) with topographic factor (4.1.7.4), general pressure coefficients (4.1.7.5), low-building C<sub>g</sub>C<sub>p</sub> (Table 4.1.7.6 and Figures 4.1.7.6.-B and -C read on a log scale) and internal pressure (4.1.7.7); dynamically sensitive buildings need the dynamic or wind tunnel procedure. Earthquake: the equivalent static force procedure (4.1.8.11) with 2% in 50 years spectral values from NRCan's 2020 seismic hazard model for the chosen site designation (4.1.8.4), Table 4.1.8.9 R<sub>d</sub>, R<sub>o</sub> and height limits, Table 4.1.8.11 M<sub>v</sub> and J; irregularities (4.1.8.6), the conditions for using the static procedure (4.1.8.7) and torsion (4.1.8.11.(9) to (11)) must be checked separately.</p>
     <p>Method: limit states design to CSA S16-19. Imperial mode converts inputs and results; all calculations run in SI. Eccentrically loaded bolt groups use the instantaneous centre of rotation method of the CISC Handbook (Crawford and Kulak load-deformation curve), which reproduces Handbook Tables 3-14 to 3-20. In-plane weld groups use an elastic line analysis with the directional strength increase of Cl. 13.13.2.2 (conservative). Shear tab and double-angle outstanding-leg welds use the Picard and Beaulieu out-of-plane method from the CISC Handbook; shear tab bolt groups use the Handbook effective eccentricity (Astaneh), single angles welded along the heel and ends follow the Lipson tests, and double angles with one bolt line are concentric. Moment connection flange forces are M<sub>f</sub>/d as in the Handbook examples, and the web connection carries the shear without eccentricity. Section dimensions, bolt hole sizes (Table 3-48) and edge distances follow the CISC Handbook of Steel Construction; resistances follow S16-19.</p>
     <p>HSS to HSS joints (HSS beam to HSS column or HSS girder) cover a beam welded all round to the wall (shear, plus moment at a column), a welded shear tab with the beam through-bolted, and an end plate with through-bolts. HSS wall and weld checks follow AISC 360-16 Chapter K and CIDECT as guidance, because CSA S16 has no HSS joint clauses; girder torsion from a one-sided beam is flagged but not checked.</p>
     <p>Beam and portal frame analysis: a linear elastic, first-order stiffness analysis with the NBCC 2020 load combinations (Table 4.1.3.2-A) and pattern live load on continuous spans (Cl. 4.1.5.3). Portal frames include notional lateral loads and U₂ sway amplification (CSA S16-19 Cl. 8.4). W members are checked for bending with lateral-torsional buckling (Cl. 13.5, 13.6), shear (Cl. 13.4) and axial load with bending (Cl. 13.8, 13.9), using properties computed from the tabulated d, b, t and w. Deflection limits are user inputs.</p>
@@ -976,6 +1072,9 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
 <div id="report" aria-hidden="true"></div>
 <script>(function () { const h = document.querySelector("header.top"); const set = () => document.documentElement.style.setProperty("--headh", h.offsetHeight + "px"); set(); if (window.ResizeObserver) new ResizeObserver(set).observe(h); else addEventListener("resize", set); })();</script>
 
+<script src="nbc-climate.js"></script>
+<script src="nbc-seismic.js"></script>
+<script src="loads.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -1157,6 +1256,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   document.querySelectorAll(".steel-p").forEach(el => { el.innerHTML = opts(["350W", "300W", "A572", "A36"], k => STEEL[k].name); el.value = "350W"; });
 
   let TYPE = "shear";
+  const LOADT = ["snow", "wind", "seismic", "climate"];
 
   // ---------- Units: everything is computed in SI; imperial is a display and input layer ----------
   const U = {
@@ -4055,6 +4155,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   }
 
   function design(I) {
+    if (window.NBCL && NBCL.types.includes(I.type)) return NBCL.design(I);
     const B = boltProps(I);
     if (I.type === "seat" || I.type === "sep" || I.type === "hanger") {
       const r = I.type === "seat" ? seated(I, B) : I.type === "sep" ? shearEndPlate(I, B) : hanger(I, B);
@@ -4109,6 +4210,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   }
 
   function render(R) {
+    if (R.loads) { NBCL.render(R); $("tbType").innerHTML = `<small>Design loads</small>${{ snow: "Snow load", wind: "Wind load", seismic: "Seismic load", climate: "Climatic data" }[R.I.type]}`; draw(R); return; }
     const { checks, I } = R;
     const strength = checks.filter(c => !c.kind);
     const gov = strength.reduce((a, c) => (c.ratio > a.ratio ? c : a));
@@ -4594,6 +4696,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       const m = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)), mat(c));
       m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return add(m, label, parent);
     };
+    if (R.loads) { (NBCL.model(R) || []).forEach(b => box(...b)); return; }
     const bolt = (p, axis, len, dia, label, parent) => {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(dia / 2, dia / 2, len, 14), mat(C.bolt, { metalness: 0.6 }));
       if (axis === "x") m.rotation.z = Math.PI / 2; if (axis === "z") m.rotation.x = Math.PI / 2;
@@ -5074,6 +5177,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Section and side view of a hanger tee with prying">${L.join("")}</svg>`;
   }
   function drawSketch(R) {
+    if (R.loads) { if (!V3.on) $("viewTitle").textContent = { snow: "Roof section", wind: "Section across the ridge", seismic: "Spectrum and storey forces", climate: "Location" }[R.I.type]; $("sketch").innerHTML = R.loads.svg || ""; return; }
     if (R.I.type === "seat") { if (!V3.on) $("viewTitle").textContent = "Elevation"; return drawSeat(R); }
     if (R.I.type === "sep") { if (!V3.on) $("viewTitle").textContent = "Elevation and end view"; return drawSep(R); }
     if (R.I.type === "hanger") { if (!V3.on) $("viewTitle").textContent = "Section and side view"; return drawHanger(R); }
@@ -5349,16 +5453,16 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const rows = strength.map((c, i) => `<tr><td>${esc(c.g)}</td><td>${c.title}</td><td>${c.clause}</td><td class="n">${f(c.ratio, 2)}</td><td>${c.pass ? "OK" : c.warnOnly ? "Review" : "Fails"}</td></tr>`).join("");
     const det = checks.filter(c => c.kind === "detail").map(c => `<tr><td>${esc(c.g)}</td><td>${c.title}</td><td>${c.clause}</td><td>${c.pass ? "OK" : c.warnOnly ? "Review" : "NG"}</td></tr>`).join("");
     const html = `<section class="rpt">
-      <div class="tb"><div>${LOGO ? `<img class="logo" alt="" src="${LOGO}">` : ""}${$("rpCo").value ? `<div style="font-weight:700">${esc($("rpCo").value)}</div>` : ""}<h1>${TYPE === "analysis" ? "Structural analysis" : TYPE === "member" ? "Member design" : TYPE === "slab" ? "Slab on grade design" : "Connection design"} calculation</h1><div>${esc(typeName)}${$("rpMark").value ? " · " + esc($("rpMark").value) : ""}</div></div>
+      <div class="tb"><div>${LOGO ? `<img class="logo" alt="" src="${LOGO}">` : ""}${$("rpCo").value ? `<div style="font-weight:700">${esc($("rpCo").value)}</div>` : ""}<h1>${LOADT.includes(TYPE) ? "Design loads" : TYPE === "analysis" ? "Structural analysis" : TYPE === "member" ? "Member design" : TYPE === "slab" ? "Slab on grade design" : "Connection design"} calculation</h1><div>${esc(typeName)}${$("rpMark").value ? " · " + esc($("rpMark").value) : ""}</div></div>
         <div class="meta">${$("rpProj").value ? esc($("rpProj").value) + "<br>" : ""}${$("rpJob").value ? "Job " + esc($("rpJob").value) + "<br>" : ""}${$("rpBy").value ? "By " + esc($("rpBy").value) + " · " : ""}${date}<br>CSA S16-19 limit states design · ${imp(UNITS) ? "imperial input, SI working" : "SI units"}</div></div>
       <div class="disclaimer">${document.querySelector(".wrap > .disclaimer").innerHTML}</div>
       <h2>Result</h2>
       <div class="verdict">${document.querySelector(".verdict").innerHTML}</div>
-      <h2>${TYPE === "base" ? "Plan" : TYPE === "brace" || TYPE === "splice" ? "Drawing" : "Elevation"}${shot ? " and 3D view" : ""}</h2>
+      <h2>${R.loads ? "Drawing" : TYPE === "base" ? "Plan" : TYPE === "brace" || TYPE === "splice" ? "Drawing" : "Elevation"}${shot ? " and 3D view" : ""}</h2>
       <div class="figs ${shot ? "" : "one"}"><div class="fig">${sketchHTML()}</div>${shot}</div>
       <h2>Input</h2><div class="inp">${groups}</div>
-      <h2>Summary of checks</h2>
-      <table><tr><th>Group</th><th>Limit state</th><th>Clause</th><th>Ratio</th><th>Status</th></tr>${rows}</table>
+      ${R.loads ? `<h2>Summary</h2><table>${R.loads.sum.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>` : `<h2>Summary of checks</h2>
+      <table><tr><th>Group</th><th>Limit state</th><th>Clause</th><th>Ratio</th><th>Status</th></tr>${rows}</table>`}
       ${det ? `<table style="margin-top:6px"><tr><th>Group</th><th>Detailing check</th><th>Reference</th><th>Status</th></tr>${det}</table>` : ""}
       <h2>Calculations</h2>${$("sheet").innerHTML}
       <h2>Method and limitations</h2><div class="notes">${document.querySelector(".wrap > footer").innerHTML}</div>
@@ -5547,7 +5651,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const h = location.hash.slice(1);
     const map = { beam: ["analysis", "beam"], frame: ["analysis", "portal"] };
     const [t, k] = map[h] || [h];
-    if (!["moment", "shear", "endplate", "angle", "brace", "splice", "base", "hss", "slab", "analysis", "member", "seat", "sep", "hanger"].includes(t)) { document.body.classList.add("home"); return; }
+    if (!["moment", "shear", "endplate", "angle", "brace", "splice", "base", "hss", "slab", "analysis", "member", "seat", "sep", "hanger", "snow", "wind", "seismic", "climate"].includes(t)) { document.body.classList.add("home"); return; }
     if (k && (k === "portal") !== ($("anKind").value === "portal")) { $("anKind").value = k === "portal" ? "portal" : "ss"; anDefaults(); }
     TYPE = t; applyType(); run();
   }
@@ -5555,7 +5659,8 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     document.querySelectorAll("[data-for]").forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(TYPE); });
     const pf = $("anKind").value === "portal";
     document.querySelectorAll("#types button[data-type]").forEach(b => b.classList.remove("on"));
-    document.querySelectorAll(".legend").forEach(el => { el.hidden = TYPE === "analysis" || TYPE === "member"; });
+    document.querySelectorAll(".legend").forEach(el => { el.hidden = TYPE === "analysis" || TYPE === "member" || LOADT.includes(TYPE); });
+    $("autoBtn").hidden = LOADT.includes(TYPE);
     document.body.classList.remove("home");
     const tb = curBtn();
     $("crumbCat").textContent = tb ? tb.closest(".cat").querySelector("h2").firstChild.textContent.trim() : "";
@@ -5658,7 +5763,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   $("reset3d").addEventListener("click", () => { if (V3.ready) fit3D(); });
   $("uIMP").addEventListener("click", () => setUnits("imp"));
   $("f").addEventListener("submit", e => e.preventDefault());
-  try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace", "splice", "base", "hss", "slab", "analysis", "member", "seat", "sep", "hanger"].includes(t)) TYPE = t; } catch (_) {}
+  try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace", "splice", "base", "hss", "slab", "analysis", "member", "seat", "sep", "hanger", "snow", "wind", "seismic", "climate"].includes(t)) TYPE = t; } catch (_) {}
   fillHF();
   window.CD = { setUnits, design, read, buildReport, reportHTML, snapshot, restore, autoSize, mbGeom, mbProps, MB_KEYS, setMC: s => { MC_SLOPE = s; }, setType: t => { TYPE = t; applyType(); run(); } };
   anDefaults();

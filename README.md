@@ -34,9 +34,20 @@ Browser-based structural design and analysis tools for Canadian practice: steel 
 | Beam analysis | Simply supported, cantilever and continuous beams (pinned, roller, fixed or free ends); point, full and partial uniform, linear and moment loads by case (D, L, S, W); NBCC 2020 combinations with pattern live load; shear, moment and deflection diagrams; reactions; any Handbook shape family (W, WWF, HP, M, S, C, MC, WT, L, 2L, HSS, pipe) checked with the full member design tool checks (class, compression, tension, bending with lateral-torsional buckling, shear, Cl. 13.8 and 13.9 interaction) for the governing combination, plus deflection |
 | Portal frame analysis | 1–5 bays, pinned or fixed bases, gravity loads on beams, lateral point and uniform loads on columns (checked both directions); notional loads and U₂ amplification (S16 Cl. 8.4); moment, shear, axial and deflected-shape diagrams; beam and column shapes from any Handbook family, checked with the full member design tool checks (Cl. 13.8, 13.9) for each combination, and wind drift |
 
+## Design loads (NBCC 2020)
+
+| Tool | Covers |
+|---|---|
+| Climatic data | NBC 2020 Appendix C Table C-2 for all 680 listed towns (design temperatures, degree-days, rain, ground snow S_s and rain S_r, wind q10 and q50) plus the NRCan 2020 seismic hazard (S_a(T), PGA) for site classes A to E at each town |
+| Snow load | NBC 4.1.6: importance, C_b (large roofs), wind exposure C_w, slope C_s (slippery or not), gable unbalanced load, drift at a step to a higher roof and behind projections (Cases I to III), partial loading; line load on a member, sent to beam or portal frame analysis |
+| Wind load | NBC 4.1.7: exposure C_e (open, rough, intermediate), topography C_t (hills, escarpments), internal pressure categories 1 to 3, low-building C_gC_p zones (Fig. 4.1.7.6) or the general static method (Cl. 4.1.7.5), cladding pressures by tributary area, dynamic-sensitivity check; column line loads sent to the portal frame |
+| Seismic load | NBC 4.1.8: S(T) design spectrum from NRCan 2020 values (built in for every Table C-2 town, or typed in from the NRCan tool), Seismic Category, Table 4.1.8.9 SFRS (R_d, R_o, height limits) for steel, concrete, timber, masonry and cold-formed steel, T_a formulas, M_v, base shear limits, F_t and storey force distribution |
+
+Snow and wind are our own implementation of NBC 2020 Part 4; nothing is copied from third-party calculators. Town coordinates are approximate, so for an exact address use the [NRCan 2020 seismic hazard tool](https://earthquakescanada.nrcan.gc.ca/hazard-alea/interpolat/nbc2020-cnb2020-en.php) and type the values in. Data files: `nbc-climate.js`, `nbc-seismic.js`; logic: `loads.js`.
+
 ## Glossary
 
-Terms in the inputs, results and calculation sheet have a dotted underline: tap or hover to see a plain-language explanation with its S16-19 clause. The full searchable glossary (127 terms across connections, base plates, slab on grade, member design and analysis) is at `#glossary`, linked from the home page and from every tool. Entries are in `glossary-terms.js`; the behaviour is in `glossary.js` and `glossary.css`. Underlining can be switched off on the glossary page.
+Terms in the inputs, results and calculation sheet have a dotted underline: tap or hover to see a plain-language explanation with its S16-19 clause. The full searchable glossary (across connections, base plates, slab on grade, member design, analysis and design loads) is at `#glossary`, linked from the home page and from every tool. Entries are in `glossary-terms.js`; the behaviour is in `glossary.js` and `glossary.css`. Underlining can be switched off on the glossary page.
 
 Every design can be printed as a calculation report (Print report button, or Save as PDF). Planned: moment base plates on HSS columns, concrete breakout, weak-axis end plates.
 
