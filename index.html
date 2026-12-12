@@ -2602,14 +2602,14 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const Cf = I.Cf * 1000, Tf = I.Tf * 1000, Vf = I.Vf * 1000;
     const out = [];
     const PHI_C = 0.65, PHI_AR = 0.67;
-    const hole = rod.d + 8, edge = 1.5 * rod.d + 10;
+    const hole = rod.d + (rod.d <= 28 ? 6 : 12), edge = 1.5 * rod.d + 10;   // CISC Handbook suggested anchor rod hole sizes
     const eN = (N - I.rsx) / 2, eB = (Bp - I.rsz) / 2;
     const clearF = (col.d / 2 - col.t) - I.rsx / 2, clearW = I.rsz / 2 - col.w / 2;
     const rodsInside = I.rsx < col.d - 2 * col.t;
     const okD = N >= col.d + 50 && Bp >= col.b + 50 && eN >= edge && eB >= edge && I.pN >= N && I.pB >= Bp && (rodsInside ? clearF >= rod.d + 15 && clearW >= rod.d + 15 : true);
     out.push({ g: G1, title: "Plate, pier and rod layout", clause: "Detailing guidance (CISC base plate practice)", kind: "detail", pass: okD, lines: [
       `Plate ${f(N,0)} × ${f(Bp,0)} ≥ column ${col.d} × ${col.b} plus 25 each side   ${N >= col.d + 50 && Bp >= col.b + 50 ? "OK" : "NG"}`,
-      `Rod holes d + 8 = ${f(hole,1)} mm;  edge distances ${f(eN,0)} and ${f(eB,0)} ≥ 1.5d + 10 = ${f(edge,0)} mm   ${eN >= edge && eB >= edge ? "OK" : "NG"}`,
+      `Rod holes ${f(hole,1)} mm (CISC Handbook suggested size, d + ${rod.d <= 28 ? 6 : 12});  edge distances ${f(eN,0)} and ${f(eB,0)} ≥ 1.5d + 10 = ${f(edge,0)} mm   ${eN >= edge && eB >= edge ? "OK" : "NG"}`,
       rodsInside ? `Rods between the flanges: nut clearance to flange ${f(clearF,0)} and to web ${f(clearW,0)} ≥ d + 15 = ${f(rod.d + 15,0)} mm   ${clearF >= rod.d + 15 && clearW >= rod.d + 15 ? "OK" : "NG"}` : `Rods outside the column flanges`,
       `Pier ${f(I.pN,0)} × ${f(I.pB,0)} at least as large as the plate   ${I.pN >= N && I.pB >= Bp ? "OK" : "NG"}`,
       ...(I.Mf > 0 && rodsInside ? [`Moment base with rods between the flanges: the rod lever arm is short. Rods outside the flanges (rod spacing > d) are usual for moment bases.`] : []),
@@ -2674,13 +2674,18 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       ]});
 
       const m = (N - 0.95 * col.d) / 2, n = (Bp - 0.8 * col.b) / 2, np = Math.sqrt(col.d * col.b) / 4;
-      const l = Math.max(m, n, np);
-      const fp = Cf / A1;
-      const treq = l * Math.sqrt(2 * fp / (PHI.s * P.Fy));
-      out.push({ g: G1, title: "Plate bending under bearing", clause: "Cl. 13.5 plastic, cantilever method (CISC Handbook)", demand: treq, cap: tp, unitless: true, lines: [
-        `m = (N − 0.95d)/2 = ${f(m,1)};  n = (B − 0.8b)/2 = ${f(n,1)};  n′ = √(db)/4 = ${f(np,1)} mm  →  ℓ = ${f(l,1)} mm`,
-        `Bearing pressure f_p = C_f / A₁ = ${f(fp,2)} MPa`,
+      const l = Math.max(m, n);
+      const fp = Cf / A1, Fyp = tp > 65 && P.Fy === 300 ? 280 : P.Fy;
+      const treq = l * Math.sqrt(2 * fp / (PHI.s * Fyp));
+      out.push({ g: G1, title: "Plate bending under bearing", clause: "Cl. 13.5 plastic, CISC Handbook column base plate method", demand: treq, cap: tp, unitless: true, lines: [
+        `Load spread over 0.95d × 0.80b;  m = (N − 0.95d)/2 = ${f(m,1)};  n = (B − 0.8b)/2 = ${f(n,1)} mm  →  ℓ = ${f(l,1)} mm`,
+        `Bearing pressure f_p = C_f / (N B) = ${f(fp,2)} MPa${Fyp !== P.Fy ? ";  F_y = 280 MPa for 300W plate over 65 mm" : ""}`,
         { t: "res", s: `t_req = ℓ √(2 f_p / φ F_y) = ${f(treq,1)} mm  vs  t_p = ${f(tp,1)} mm` },
+      ]});
+      const tDef = l / 5, tNp = np * Math.sqrt(2 * fp / (PHI.s * Fyp));
+      out.push({ g: G1, title: "Plate stiffness and small overhangs", clause: "CISC Handbook (t ≥ overhang/5); AISC Design Guide 1 n′ (guidance)", kind: "detail", pass: tp >= tDef - 0.01 && tp >= tNp - 0.01, warnOnly: true, lines: [
+        `To limit plate deflection, t_p ≥ ℓ/5 = ${f(tDef,1)} mm   ${tp >= tDef - 0.01 ? "OK" : "Review"}`,
+        `When m and n are small, the area inside the column flanges governs: n′ = √(db)/4 = ${f(np,1)} mm needs t = ${f(tNp,1)} mm   ${tp >= tNp - 0.01 ? "OK" : "Review"}`,
       ]});
 
     }
