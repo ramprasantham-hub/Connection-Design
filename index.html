@@ -1051,10 +1051,38 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     "L102x102x7.9": "L4×4×5/16", "L102x102x9.5": "L4×4×3/8", "L102x89x9.5 LLO": "L4×3-1/2×3/8 LLO", "L127x89x9.5 LLO": "L5×3-1/2×3/8 LLO", "L127x127x9.5": "L5×5×3/8", "L152x102x9.5 LLB": "L6×4×3/8 LLB", "L152x152x9.5": "L6×6×3/8",
   };
   let UNITS = "si";
-  const dispName = k => UNITS === "imp" && IMPN[k] ? IMPN[k] : k.replace(/x/g, "×");
+  // imperial designations for every Handbook family: nominal depth series and lb/ft (snapped to the standard US designations), plate and wall sizes in inches
+  const IMP_D = { 75: 3, 76: 3, 100: 4, 102: 4, 127: 5, 130: 5, 150: 6, 152: 6, 180: 7, 178: 7, 200: 8, 203: 8, 230: 9, 229: 9, 250: 10, 254: 10, 310: 12, 318: 12.5, 330: 13, 360: 14, 380: 15, 410: 16, 460: 18, 510: 20, 530: 21, 610: 24, 690: 27, 760: 30, 840: 33, 920: 36, 1000: 40, 1100: 44 };
+  const IMP_STD = {
+    C: { 3: [6, 5, 4.1, 3.5], 4: [7.25, 6.25, 5.4, 4.5], 5: [9, 6.7], 6: [13, 10.5, 8.2], 7: [14.75, 12.25, 9.8], 8: [18.75, 13.75, 11.5], 9: [20, 15, 13.4], 10: [30, 25, 20, 15.3], 12: [30, 25, 20.7], 15: [50, 40, 33.9] },
+    MC: { 3: [7.1], 4: [13.8], 6: [18, 16.3, 15.3, 15.1, 12], 7: [22.7, 19.1], 8: [22.8, 21.4, 20, 18.7, 8.5], 9: [25.4, 23.9], 10: [41.1, 33.6, 28.5, 25, 22, 8.4, 6.5], 12: [50, 45, 40, 35, 31, 14.3, 10.6], 13: [50, 40, 35, 31.8], 18: [58, 51.9, 45.8, 42.7] },
+    S: { 3: [7.5, 5.7], 4: [9.5, 7.7], 5: [10], 6: [17.25, 12.5], 8: [23, 18.4], 10: [35, 25.4], 12: [50, 40.8, 35, 31.8], 15: [50, 42.9], 18: [70, 54.7], 20: [96, 86, 75, 66], 24: [121, 106, 100, 90, 80] },
+    M: { 3: [2.9], 4: [6, 4.08, 3.45, 3.2], 5: [18.9], 6: [4.4, 3.7], 8: [6.5, 6.2], 10: [9, 8, 7.5], 12: [11.8, 10.8, 10], 12.5: [12.4, 11.6] },
+  };
+  const inFrac = mm => { const n = Math.round(mm / 25.4 * 16), w = Math.floor(n / 16); let r = n % 16, d = 16; while (r && r % 2 === 0) { r /= 2; d /= 2; } return (w ? String(w) : "") + (r ? (w ? "-" : "") + `${r}/${d}` : (w ? "" : "0")); };
+  const tFrac = mm => inFrac(({ 13: 12.7, 16: 15.9, 19: 19.05, 22: 22.2, 25: 25.4 })[mm] || mm);
+  const impW = (fam, dmm, kg) => {
+    const dn = IMP_D[dmm]; if (!dn) return null;
+    const lb = kg * 0.671969, L = (IMP_STD[fam] || {})[dn];
+    if (L) { const best = L.reduce((a, b) => Math.abs(b - lb) < Math.abs(a - lb) ? b : a); if (Math.abs(best - lb) < 0.08 * lb + 0.3) return `${fam}${dn}×${best}`; }
+    if (fam === "W" && dn === 6 && Math.abs(lb - 8.5) < 0.4) return "W6×8.5";
+    return `${fam}${dn}×${["W", "HP"].includes(fam) || lb >= 15 ? Math.round(lb) : +lb.toFixed(1)}`;
+  };
+  function impName(k) {
+    let m;
+    if ((m = /^(W|HP|M|S|C|MC)(\d+)x([\d.]+)$/.exec(k))) return impW(m[1], +m[2], +m[3]);
+    if ((m = /^WT(\d+(?:\.\d+)?)x([\d.]+)$/.exec(k))) { const w = impW("W", Math.round(+m[1] * 2), +m[2] * 2); if (!w) return null; const [, dn, lb] = /^W([\d.]+)×([\d.]+)$/.exec(w); return `WT${+dn / 2}×${+lb / 2}`; }
+    if ((m = /^(2?)L(\d+)x(\d+)x([\d.]+)$/.exec(k))) return `${m[1]}L${inFrac(+m[2])}×${inFrac(+m[3])}×${tFrac(+m[4])}`;
+    if ((m = /^HSS(\d+)x(\d+)x([\d.]+)$/.exec(k))) return `HSS${inFrac(+m[1])}×${inFrac(+m[2])}×${tFrac(+m[3])}`;
+    if ((m = /^HSS(\d+)x([\d.]+)$/.exec(k))) { const OD = { 33: 1.315, 42: 1.66, 48: 1.9, 60: 2.375, 73: 2.875, 89: 3.5, 102: 4, 114: 4.5, 127: 5, 141: 5.563, 152: 6, 168: 6.625, 178: 7, 219: 8.625, 245: 9.625, 273: 10.75, 324: 12.75, 356: 14, 406: 16, 457: 18, 508: 20, 559: 22, 610: 24 }[+m[1]] || +(+m[1] / 25.4).toFixed(3);
+      const tw = Math.round((({ 13: 12.7, 16: 15.9 })[+m[2]] || +m[2]) / 25.4 * 16) / 16;
+      return `HSS${OD.toFixed(3)}×${tw.toFixed(3)}`; }
+    return null;
+  }
+  const dispName = k => UNITS === "imp" ? (IMPN[k] || impName(k) || k.replace(/x/g, "×")) : k.replace(/x/g, "×");
   function relabelSections() {
     const cuOf = { mbSec: "mbFam", anSec: "anFamB", anCol: "anFamC" };
-    ["col", "bm", "brc", "ang", "sps", "bpc", "hfSup", "hfBm", "sgCol", "anSec", "anCol", "mbSec"].forEach(id => { const cu = cuOf[id] && $(cuOf[id]) && $(cuOf[id]).value === "CU";
+    ["col", "bm", "brc", "ang", "sps", "bpc", "hfSup", "hfBm", "sgCol", "anSec", "anCol", "mbSec", "stAng", "hgT"].forEach(id => { const cu = cuOf[id] && $(cuOf[id]) && $(cuOf[id]).value === "CU";
       $(id).querySelectorAll("option").forEach(o => { o.textContent = !cu ? dispName(o.value) : o.value !== "__cu" ? o.value : id === "mbSec" ? "As entered below (unsaved)" : "Section in the member tool builder"; }); });
   }
   const hss = k => { const [B, t] = HSS[k]; return { name: dispName(k), B, t, d: B, b: B, w: t, hss: true }; };
@@ -3317,7 +3345,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   const MB_STEEL = fam => ["HSQ", "HRE"].includes(fam) ? ["350WC", "A500C"] : fam === "HC" ? ["350WC", "A500CR"] : fam === "P" ? ["A53B"] : ["345WM", "350W", "300W", "A992", "A572", "A36"];
   const MB_STD = { W: "345WM", WWF: "350W", HP: "345WM", M: "300W", S: "300W", C: "300W", MC: "300W", WT: "345WM", L: "300W", "2L": "300W", HSQ: "350WC", HRE: "350WC", HC: "350WC", P: "A53B", CU: "350W" };
   const mbChosen = {};
-  const secLbl = fm => fm === "CU" ? (k => k === "__cu" ? "As entered below (unsaved)" : esc(k)) : hName;
+  const secLbl = fm => fm === "CU" ? (k => k === "__cu" ? "As entered below (unsaved)" : esc(k)) : dispName;
   function fillMbSec() {
     const fm = $("mbFam").value, keys = MB_KEYS[fm] || [];
     $("mbSec").innerHTML = opts(keys, secLbl(fm));
@@ -3386,7 +3414,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   const AN_FAM_DEF = { anFamB: "W310x39", anFamC: "W310x60" };
   function anFill(id) {
     const sel = id === "anFamB" ? "anSec" : "anCol", fm = $(id).value, keys = MB_KEYS[fm] || [], cur = $(sel).value;
-    $(sel).innerHTML = opts(keys, fm === "CU" ? (k => k === "__cu" ? "Section in the member tool builder" : esc(k)) : hName);
+    $(sel).innerHTML = opts(keys, fm === "CU" ? (k => k === "__cu" ? "Section in the member tool builder" : esc(k)) : dispName);
     $(sel).value = keys.includes(cur) ? cur : fm === "W" ? AN_FAM_DEF[id] : keys.includes(MB_DEF[fm]) ? MB_DEF[fm] : keys[0];
     relabelSections();
   }
@@ -3447,7 +3475,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   const cuDefOf = (key, I) => (key && key !== "__cu" && CU_LIB[key]) || (I && I.cu) || cuInputs();
   function mbGeom(fam, key, I) {
     if (fam === "CU") return cuGeom(cuDefOf(key, I), key, I);
-    const nm = key.replace(/x/g, "×");
+    const nm = dispName(key);
     if (["W", "WWF", "HP", "M", "S"].includes(fam)) {
       const [d, b, t, w, r] = SEC.I[key], sl = fam === "S" ? 1 / 6 : 0, bo = (b - w) / 2, tw0 = t + sl * bo / 2; // S flanges slope 1:6, t is the mean thickness
       const R = [[-w / 2, w / 2, -d / 2 + tw0, d / 2 - tw0]];
