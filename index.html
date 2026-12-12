@@ -764,8 +764,8 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
             <option value="490">E49XX</option><option value="550">E55XX</option><option value="430">E43XX</option>
           </select></label>
           <label>Beam setback <span class="u">mm</span><input id="gap" type="number" step="1" value="13"></label>
-          <label class="full">Eccentricity on tab weld<select id="ecc">
-            <option value="a">Full, M = V·e (rigid support)</option><option value="0">None (flexible support)</option>
+          <label class="full">Support stiffness (CISC shear tab method)<select id="ecc">
+            <option value="a">Rigid: column flange, column web or HSS wall</option><option value="0">Flexible: girder web</option>
           </select></label>
         </fieldset>
         <fieldset id="rptFields">
@@ -840,7 +840,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   </div>
 
   <footer class="notes">
-    <p>Method: limit states design to CSA S16-19. Imperial mode converts inputs and results; all calculations run in SI. Bolt groups use the elastic method, which is conservative compared with the instantaneous centre tables in the CISC Handbook. Weld groups use an elastic line analysis with the directional strength increase of Cl. 13.13.2.2. Flange force in moment connections is M<sub>f</sub> divided by the distance between flange plate centroids.</p>
+    <p>Method: limit states design to CSA S16-19. Imperial mode converts inputs and results; all calculations run in SI. Eccentrically loaded bolt groups use the instantaneous centre of rotation method of the CISC Handbook (Crawford and Kulak load-deformation curve), which reproduces Handbook Tables 3-14 to 3-20. In-plane weld groups use an elastic line analysis with the directional strength increase of Cl. 13.13.2.2 (conservative). Shear tab and double-angle outstanding-leg welds use the Picard and Beaulieu out-of-plane method from the CISC Handbook; shear tab bolt groups use the Handbook effective eccentricity (Astaneh), single angles welded along the heel and ends follow the Lipson tests, and double angles with one bolt line are concentric. Moment connection flange forces are M<sub>f</sub>/d as in the Handbook examples, and the web connection carries the shear without eccentricity. Section dimensions, bolt hole sizes (Table 3-48) and edge distances follow the CISC Handbook of Steel Construction; resistances follow S16-19.</p>
     <p>HSS to HSS joints (HSS beam to HSS column or HSS girder) cover a beam welded all round to the wall (shear, plus moment at a column), a welded shear tab with the beam through-bolted, and an end plate with through-bolts. HSS wall and weld checks follow AISC 360-16 Chapter K and CIDECT as guidance, because CSA S16 has no HSS joint clauses; girder torsion from a one-sided beam is flagged but not checked.</p>
     <p>Beam and portal frame analysis: a linear elastic, first-order stiffness analysis with the NBCC 2020 load combinations (Table 4.1.3.2-A) and pattern live load on continuous spans (Cl. 4.1.5.3). Portal frames include notional lateral loads and U₂ sway amplification (CSA S16-19 Cl. 8.4). W members are checked for bending with lateral-torsional buckling (Cl. 13.5, 13.6), shear (Cl. 13.4) and axial load with bending (Cl. 13.8, 13.9), using properties computed from the tabulated d, b, t and w. Deflection limits are user inputs.</p>
     <p>Slab on grade: a column or post load through a base plate on a plain or reinforced concrete slab. Slab tension uses the Westergaard equations as corrected by Ioannides et al. (1985) for interior, edge and corner loads, against the modulus of rupture 0.6λ√f′c (CSA A23.3 Cl. 8.6.4) divided by a safety factor, as in ACI 360R and PCA practice. Punching uses the plain-concrete two-way shear of ACI 318 Cl. 14.5.5 with no subgrade relief, and bearing uses CSA A23.3 Cl. 10.8. For a reinforced slab, the ultimate capacity uses Meyerhof yield-line formulas (as in Concrete Society TR34) with mat moment resistances to CSA A23.3 Cl. 10.1, and punching uses CSA A23.3 Cl. 13.3.4 with the bottom-mat depth. These are guidance; CSA A23.3 has no slab-on-grade design clauses.</p>
@@ -861,7 +861,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
 <script>
 (() => {
   // ---------- Data ----------
-  // W shapes: d, bf (b), tf (t), tw (w) in mm. Values for common CISC sizes; verify against the Handbook.
+  // W shapes: d, bf (b), tf (t), tw (w) in mm. Checked against the CISC Handbook Part 6 dimension tables.
   const W = {
     "W200x46": [203, 203, 11.0, 7.2], "W200x59": [210, 205, 14.2, 9.1],
     "W250x49": [247, 202, 11.0, 7.4], "W250x67": [257, 204, 15.7, 8.9], "W250x89": [260, 256, 17.3, 10.7],
@@ -892,9 +892,10 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     "HSS305x152x9.5": [305, 152, 9.5], "HSS305x203x9.5": [305, 203, 9.5], "HSS356x254x9.5": [356, 254, 9.5],
     "HSS406x203x12.7": [406, 203, 12.7], "HSS152x102x6.4": [152, 102, 6.4], "HSS178x127x6.4": [178, 127, 6.4], "HSS203x152x6.4": [203, 152, 6.4], "HSS203x152x9.5": [203, 152, 9.5],
   };
+  // hole diameters per CISC Handbook Table 3-48 (nominal); net-area diameter = hole + 2 mm (S16 Cl. 12.3.2), edge distances per S16 Table 6
   const BOLTS = {
-    "3/4": { d: 19.05, Ab: 285, hole: 20.6, edge: { sheared: 32, cut: 25 }, imp: true },
-    "7/8": { d: 22.23, Ab: 388, hole: 23.8, edge: { sheared: 38, cut: 28 }, imp: true },
+    "3/4": { d: 19.05, Ab: 285, hole: 22, edge: { sheared: 32, cut: 25 }, imp: true },
+    "7/8": { d: 22.23, Ab: 388, hole: 24, edge: { sheared: 38, cut: 28 }, imp: true },
     "1":   { d: 25.4,  Ab: 507, hole: 27.0, edge: { sheared: 44, cut: 32 }, imp: true },
     "M20": { d: 20, Ab: 314, hole: 22, edge: { sheared: 34, cut: 26 }, imp: false },
     "M22": { d: 22, Ab: 380, hole: 24, edge: { sheared: 38, cut: 28 }, imp: false },
@@ -1175,19 +1176,28 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     return out;
   }
 
-  // Elastic bolt group: nc vertical lines at spacing sc, rows at ys (from centroid); load V at e from the group centroid
+  // Bolt group under eccentric shear: instantaneous centre of rotation method (CISC Handbook Part 3, Tables 3-14 to 3-20;
+  // Crawford and Kulak 1971: R = R_ult(1 − e^(−μΔ))^λ, μ = 10 /in, λ = 0.55, Δ_max = 0.34 in). nc vertical lines at sc, rows at ys, load V at e.
+  function icCoef(xs, ys, e) {
+    const mu = 10 / 25.4, lam = 0.55, dmx = 8.64, Rm = Math.pow(1 - Math.exp(-mu * dmx), lam), n = xs.length;
+    if (e < 0.5) return { C: n, r0: Infinity };
+    const res = r0 => { let dm = 0; const d = xs.map((x, i) => { const v = Math.hypot(x + r0, ys[i]); dm = Math.max(dm, v); return v; });
+      let M = 0, V = 0; d.forEach((di, i) => { const R = Math.pow(1 - Math.exp(-mu * dmx * di / dm), lam) / Rm; M += R * di; V += di > 0 ? R * (xs[i] + r0) / di : 0; });
+      return { Pm: M / (e + r0), Pv: V }; };
+    let lo = 1e-6, hi = 1e7;
+    for (let k = 0; k < 120; k++) { const mid = Math.sqrt(lo * hi), r = res(mid); if (r.Pm > r.Pv) lo = mid; else hi = mid; }
+    const r0 = Math.sqrt(lo * hi);
+    return { C: Math.min(res(r0).Pv, n), r0 };
+  }
   function eccGroup(V, nc, sc, ys, e) {
-    const xs = Array.from({ length: nc }, (_, i) => (i - (nc - 1) / 2) * sc);
-    const N = nc * ys.length;
-    const Ip = ys.length * xs.reduce((a, x) => a + x * x, 0) + nc * ys.reduce((a, y) => a + y * y, 0);
-    const xmax = Math.max(...xs.map(Math.abs)), ymax = Math.max(...ys.map(Math.abs));
-    const M = V * e;
-    const Rv = V / N + (Ip > 0 ? M * xmax / Ip : 0), Rh = Ip > 0 ? M * ymax / Ip : 0, Rmax = Math.hypot(Rv, Rh);
-    return { N, Ip, xmax, ymax, M, Rv, Rh, Rmax, C: Rmax > 0 ? V / Rmax : N };
+    const xs1 = Array.from({ length: nc }, (_, i) => (i - (nc - 1) / 2) * sc);
+    const X = [], Y = []; xs1.forEach(x => ys.forEach(y => { X.push(x); Y.push(y); }));
+    const N = X.length, ic = icCoef(X, Y, Math.abs(e));
+    return { N, e, M: V * e, C: ic.C, r0: ic.r0 };
   }
   const groupLines = (g, e, eTxt, nc, n) => [
-    `${g.N} bolts (${nc} line${nc > 1 ? "s" : ""} × ${n});  e = ${eTxt} = ${f(e,0)} mm;  I_p = Σ(x² + y²) = ${f(g.Ip,0)} mm²`,
-    `R_v = V_f/N${nc > 1 ? " + M x_max/I_p" : ""} = ${f(kN(g.Rv))} kN;  R_h = M y_max/I_p = ${f(kN(g.Rh))} kN;  R_max = ${f(kN(g.Rmax))} kN`,
+    `${g.N} bolts (${nc} line${nc > 1 ? "s" : ""} × ${n});  e = ${eTxt} = ${f(e,0)} mm`,
+    `Instantaneous centre method (CISC Handbook Tables 3-14 to 3-20): centre of rotation ${Number.isFinite(g.r0) ? f(g.r0,0) + " mm from the group centroid" : "at infinity (concentric)"}; coefficient C = ${f(g.C,2)}`,
   ];
   // C-shaped fillet weld: two horizontal legs of length b, one vertical leg of length d at their far end.
   // e0 = distance from the load line to the open end. Elastic method, line properties.
@@ -1199,7 +1209,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const fx = M * (d / 2) / Ip, fy = V / L + M * Math.max(xb, b - xb) / Ip;
     return { L, xb, Ip, e, M, fx, fy, fr: Math.hypot(fx, fy) };
   }
-  const minFillet = t => t <= 12 ? 5 : t <= 20 ? 6 : 8; // CSA W59 minimum fillet by thicker part
+  const minFillet = t => t <= 6 ? 3 : t <= 12 ? 5 : t <= 20 ? 6 : 8; // CSA W59 minimum fillet by thicker part (CISC Handbook welding data)
 
   // ---------- Column or post load on a slab on grade (plain concrete) ----------
   // Westergaard / Ioannides closed forms; guidance (CSA A23.3 has no slab-on-grade design clauses).
@@ -1776,6 +1786,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
         [`Width ratio β = ${isG ? "H_b/H" : "B_b/B"} = ${f(beta,3)}; 0.25 ≤ β ≤ 1.0`, beta >= 0.25 && beta <= 1],
         ...(M ? [[`Beam aspect ratio 0.5 ≤ H_b/B_b = ${f(Hb / Bb,2)} ≤ 2.0`, Hb / Bb >= 0.5 && Hb / Bb <= 2]] : []),
         [`Support F_y = ${SS.Fy} ≤ 360 MPa and F_y/F_u = ${f(SS.Fy / SS.Fu,2)} ≤ 0.8`, SS.Fy <= 360 && SS.Fy / SS.Fu <= 0.8 + 1e-9],
+        [`CISC Handbook: beam width ${f(bChord,0)} equal to the support face, or ≤ face − 6t = ${f(face - 6 * t,0)} mm so fillet welds sit on the flat`, bChord >= face - 1e-6 || bChord <= face - 6 * t + 1e-6],
       ];
       out.push({ g: G0, title: "HSS joint limits of applicability", clause: "AISC 360-16 Tables K3.2A and K4.2A (guidance)", kind: "detail", pass: lim.every(x => x[1]), warnOnly: true, lines: [
         { t: "txt", s: "The wall formulas below are only validated inside these limits. Outside them, use a stiffened detail or a finite element check." },
@@ -1865,12 +1876,12 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       ]});
       const Brp = bearing(tp, d, P.Fu), Brw = bearing(tb, d, BS.Fu), Rb = Math.min(Bt.Vr, Brp, Brw);
       const grp = eccGroup(V, 1, 0, geo.ys, a);
-      out.push({ g: GC, title: "Bolt group, eccentric shear", clause: "Cl. 13.12.1.2; elastic method", demand: V, cap: grp.C * Rb, lines: [
+      out.push({ g: GC, title: "Bolt group, eccentric shear", clause: "Cl. 13.12.1.2; CISC Handbook instantaneous centre method", demand: V, cap: grp.C * Rb, lines: [
         ...boltShearLines(Bt, I),
         `Bearing: tab 3φ_br t d F_u = ${f(kN(Brp))} kN;  near beam wall (t = ${tb}) = ${f(kN(Brw))} kN per bolt`,
         `Governing per bolt = ${f(kN(Rb))} kN`,
         ...groupLines(grp, a, "a", 1, n),
-        { t: "res", s: `C = V_f / R_max = ${f(grp.C,2)};  V_r = C × ${f(kN(Rb))} = ${f(kN(grp.C * Rb))} kN` },
+        { t: "res", s: `V_r = C × ${f(kN(Rb))} = ${f(grp.C,2)} × ${f(kN(Rb))} = ${f(kN(grp.C * Rb))} kN` },
       ]});
       const Vry = PHI.s * 0.66 * P.Fy * h * tp;
       out.push({ g: GC, title: "Tab shear yielding", clause: "Cl. 13.4.1.1", demand: V, cap: Vry, lines: [
@@ -1981,11 +1992,13 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       const minPitch = 2.7 * d;
       leEnd = I.a - I.gap;
       const clearFlange = !isW || I.a + I.gap >= (col.b - col.w) / 2 + 15;
-      const ok1 = !(isG && bm.hss) && I.s >= minPitch && (nc === 1 || sc >= minPitch) && I.lev >= minEdge && I.leh >= minEdge && Math.max(I.lev, I.leh) <= maxEdge && h <= room && leEnd >= minEdge && fitsWeb && clearFlange;
+      const hbEdge = Math.max(1.5 * d, 35);
+      const ok1 = !(isG && bm.hss) && I.s >= minPitch && (nc === 1 || sc >= minPitch) && I.lev >= Math.max(minEdge, hbEdge) && I.leh >= minEdge && Math.max(I.lev, I.leh) <= maxEdge && h <= room && leEnd >= minEdge && fitsWeb && clearFlange;
       out.push({ g: G, title: "Bolt spacing, edge distances and fit", clause: "Cl. 22.3.1, 22.3.2 (Table 6), 22.3.4", kind: "detail", pass: ok1, lines: [
         `Pitch s = ${f(I.s,0)} mm ${I.s >= minPitch ? "≥" : "<"} 2.7d = ${f(minPitch)} mm   ${I.s >= minPitch ? "OK" : "NG"}`,
         ...(nc > 1 ? [`${nc} vertical bolt lines at s_c = ${f(sc,0)} mm ≥ 2.7d   ${sc >= minPitch ? "OK" : "NG"}`] : []),
         `Min edge (${I.edge === "sheared" ? "sheared" : "gas cut / rolled"}) = ${minEdge} mm;  l_ev = ${f(I.lev,0)}, l_eh = ${f(I.leh,0)}   ${I.lev >= minEdge && I.leh >= minEdge ? "OK" : "NG"}`,
+        `CISC Handbook shear tab: top and bottom edge ≥ max(1.5d, 35 mm) = ${f(hbEdge,0)} mm   ${I.lev >= hbEdge ? "OK" : "NG"}`,
         `Max edge = min(12 t_p, 150) = ${f(maxEdge,0)} mm   ${Math.max(I.lev, I.leh) <= maxEdge ? "OK" : "NG"}`,
         `Beam end distance = a − setback = ${f(leEnd,0)} mm ≥ ${minEdge}   ${leEnd >= minEdge ? "OK" : "NG"}`,
         `Tab ${f(tabW,0)} wide × h = 2 l_ev + (n − 1)s = ${f(h,0)} mm ${h <= room ? "≤" : ">"} available web depth ${f(room,0)} mm${isG ? " (below cope, between girder flanges)" : ""}   ${h <= room ? "OK" : "NG"}`,
@@ -1993,22 +2006,29 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
         ...(isW ? [`Beam flange b = ${f(bm.b,0)} mm fits between column flanges, clear ${f(col.d - 2 * col.t,0)} mm − 10   ${fitsWeb ? "OK" : "NG"}`] : []),
         ...(isW ? [`Bolts clear column flange tips: a + setback = ${f(I.a + I.gap,0)} ≥ (b − w)/2 + 15 = ${f((col.b - col.w) / 2 + 15,0)} mm   ${clearFlange ? "OK" : "NG"}`] : []),
       ]});
-      const ductT = d / 2 + 2;
-      out.push({ g: G, title: "Tab thickness for rotation", clause: "Detailing guidance; verify against CISC Handbook shear tab method", kind: "detail", pass: I.tp <= ductT, warnOnly: true, lines: [
-        { t: "txt", s: "A thin tab lets the connection rotate by bearing deformation at the holes instead of bolt fracture." + (nc > 1 ? " With two or more bolt lines the connection is stiffer; the larger eccentricity to the group centroid is used below." : "") },
-        `t_p = ${f(I.tp,0)} mm  ≤  d/2 + 2 = ${f(ductT)} mm   ${I.tp <= ductT ? "OK" : "Review"}`,
+      const ductT = d / 2 + 2, okTp = I.tp <= ductT && I.tp >= 6, okA = I.a <= 90, okN = n >= 2 && n <= 7 && nc === 1, okSt = P.Fy <= 350;
+      out.push({ g: G, title: "Shear tab proportions (rotation capacity)", clause: "CISC Handbook shear tab connections (Astaneh et al. 1989)", kind: "detail", pass: okTp && okA && okN && okSt, warnOnly: true, lines: [
+        { t: "txt", s: "A thin tab lets the connection rotate by bearing deformation at the holes instead of bolt fracture. The Handbook method was tested with 2 to 7 bolts in one line, standard or short-slotted holes, and a = 75 mm." },
+        `6 mm ≤ t_p = ${f(I.tp,0)} mm ≤ d/2 + 2 = ${f(ductT)} mm   ${okTp ? "OK" : "Review"}`,
+        `Weld line to bolt line a = ${f(I.a,0)} mm (tested at 75 mm)   ${okA ? "OK" : "Review: outside the tested range"}`,
+        `${n} bolts in ${nc} line${nc > 1 ? "s" : ""}   ${okN ? "OK" : "Review: outside the Handbook method; the bolt group below uses the full eccentricity"}`,
+        `Tab steel F_y = ${P.Fy} MPa   ${okSt ? "OK" : "Review: the Handbook advises against high-strength tab material"}`,
       ]});
 
       const Brp = bearing(I.tp, d, P.Fu), Brw = bearing(bm.w, d, Wb.Fu);
       const Rb = Math.min(B.Vr, Brp, Brw);
-      const e = I.a + (nc - 1) * sc / 2;
+      const astaneh = nc === 1 && n >= 2 && n <= 7;
+      const eR = Math.abs((n - 1) * 25.4 - I.a), rigid = I.ecc === "a";
+      const mom = I.type === "moment";
+      const e = mom ? 0 : astaneh ? (rigid ? eR : Math.max(eR, I.a)) : I.a + (nc - 1) * sc / 2;
       const grp = eccGroup(Vf, nc, sc, ys, e);
-      out.push({ g: G, title: "Bolt group, eccentric shear", clause: "Cl. 13.12.1.2; elastic method", demand: Vf, cap: grp.C * Rb, lines: [
+      out.push({ g: G, title: mom ? "Bolt group, shear" : "Bolt group, eccentric shear", clause: mom ? "Cl. 13.12.1.2; CISC Handbook moment connections: web connection takes the vertical shear, eccentricity neglected" : "Cl. 13.12.1.2; CISC Handbook instantaneous centre method", demand: Vf, cap: grp.C * Rb, lines: [
         ...boltShearLines(B, I),
         `Bearing: plate 3φ_br t d F_u = ${f(kN(Brp))} kN;  ${bm.hss ? "near HSS wall" : "beam web"} (t = ${bm.w}) = ${f(kN(Brw))} kN per bolt`,
         `Governing per bolt = ${f(kN(Rb))} kN`,
-        ...groupLines(grp, e, nc > 1 ? "a + (n_c − 1)s_c/2" : "a", nc, n),
-        { t: "res", s: `C = V_f / R_max = ${f(grp.C,2)};  V_r = C × ${f(kN(Rb))} = ${f(kN(grp.C * Rb))} kN` },
+        ...(astaneh && !mom ? [`Effective eccentricity (CISC Handbook / Astaneh, ${rigid ? "rigid" : "flexible"} support): e_r = |(n − 1)(25.4 mm) − a| = ${f(eR,0)} mm${rigid ? "" : `; flexible e = max(e_r, a)`}`] : []),
+        ...groupLines(grp, e, mom ? "neglected (moment connection)" : astaneh ? "effective eccentricity" : nc > 1 ? "a + (n_c − 1)s_c/2" : "a", nc, n),
+        { t: "res", s: `V_r = C × ${f(kN(Rb))} = ${f(grp.C,2)} × ${f(kN(Rb))} = ${f(kN(grp.C * Rb))} kN` },
       ]});
 
       const Vry = PHI.s * 0.66 * P.Fy * h * I.tp;
@@ -2034,7 +2054,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
         `Net: φ_u Z_net F_u = ${PHI.u} × ${f(Zn / 1e3,1)}e3 × ${P.Fu} = ${f(PHI.u * Zn * P.Fu / 1e6, 2)} kN·m`,
         { t: "res", s: `M_r = ${f(Mr / 1e6, 2)} kN·m` },
       ]});
-      eW = e;
+      eW = I.a;
     } else {
       const Lo = tabW - I.gap, tMax = Math.max(I.tp, bm.w), Dmin = minFillet(tMax), Dmax = I.tp >= 6 ? I.tp - 2 : I.tp;
       const okW = h <= room && Lo >= 50 && I.Dtb >= Dmin && I.Dtb <= Dmax && fitsWeb && !(isG && bm.hss);
@@ -2071,25 +2091,24 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       eW = cw.e;
     }
 
-    const L = h, Mw = I.ecc === "a" ? Vf * eW : 0;
-    const fv = Vf / (2 * L), fm = Mw * (L / 2) / (2 * L ** 3 / 12), fr = Math.hypot(fv, fm);
-    const th = Math.atan2(fm, fv), k = 1 + 0.5 * Math.pow(Math.sin(th), 1.5);
-    const vw = 0.67 * PHI.w * 0.707 * I.D * I.Xu * k;
-    const vbase = 0.67 * PHI.w * I.D * Math.min(P.Fu, supFu);
-    const vr = Math.min(vw, vbase);
-    out.push({ g: G, title: `Tab welds to ${({ flange: "column flange", web: "column web", hss: "HSS wall", girder: "girder web" })[I.face]}`, clause: "Cl. 13.13.2.2", demand: fr, cap: vr, perLen: true, lines: [
-      `Two fillets, L = ${f(L,0)} mm, D = ${f(I.D,0)} mm;  e = ${I.ecc === "a" ? f(eW,0) + " mm" : "0 (flexible support)"};  f_v = V_f/2L = ${f(fv,1)} N/mm;  f_m = ${f(fm,1)} N/mm`,
-      `f_r = ${f(fr,1)} N/mm at θ = ${f(th * 180 / Math.PI,1)}°`,
-      `Weld metal: 0.67 φ_w (0.707D) X_u (1 + 0.5 sin^1.5 θ) = ${f(vw,1)} N/mm`,
-      `Base metal: 0.67 φ_w D F_u,min = ${f(vbase,1)} N/mm`,
-      { t: "res", s: `v_r = ${f(vr,1)} N/mm` },
+    // pair of vertical fillets with out-of-plane eccentricity: CISC Handbook (Picard and Beaulieu 1991, rectangular bearing block)
+    const L = h, eWe = I.ecc === "a" && I.type !== "moment" ? eW : 0, alpha = eWe / L;
+    const Q = P.Fy * I.tp / (I.Xu * I.D), P0 = 2 * 0.67 * PHI.w * 0.7071 * I.Xu * I.D * L;
+    const Pa = a_ => 0.5 * PHI.w * P.Fy * I.tp * L / (a_ * (Q + 2));
+    const Pw = alpha >= 0.4 ? Pa(alpha) : P0 + alpha * alpha * (Pa(0.4) - P0) / 0.16;
+    const baseK = Math.min(1, I.D * Math.min(P.Fu, supFu) / (0.7071 * I.D * I.Xu)), Pr = Pw * baseK;
+    out.push({ g: G, title: `Tab welds to ${({ flange: "column flange", web: "column web", hss: "HSS wall", girder: "girder web" })[I.face]}`, clause: "Cl. 13.13.2.2; CISC Handbook eccentric welds, shear and moment (Picard and Beaulieu)", demand: Vf, cap: Pr, lines: [
+      `Two fillets, L = ${f(L,0)} mm, D = ${f(I.D,0)} mm;  load eccentricity aL = ${eWe ? f(eWe,0) + " mm" : I.type === "moment" ? "0 (moment connection: shear only)" : "0 (flexible support)"};  a = ${f(alpha,3)}`,
+      `P₀ = 2(0.67)φ_w(0.7071)X_u D L = ${f(kN(P0))} kN;  Q = F_y t/(X_u D) = ${P.Fy} × ${f(I.tp,0)} / (${I.Xu} × ${f(I.D,0)}) = ${f(Q,3)}`,
+      alpha >= 0.4 ? `a ≥ 0.40: P = 0.5φ_w F_y t L / (a(Q + 2)) = ${f(kN(Pw))} kN` : `a < 0.40: P = P₀ + a²(P₀.₄ − P₀)/0.16, P₀.₄ = ${f(kN(Pa(0.4)))} kN → P = ${f(kN(Pw))} kN`,
+      ...(baseK < 1 ? [`Base metal: D F_u,min < 0.707 D X_u, so scale by ${f(baseK,3)}`] : []),
+      ...(I.tp > 40 ? [{ t: "txt", s: "The Handbook expression is for t ≤ 40 mm." }] : []),
+      { t: "res", s: `V_r = ${f(kN(Pr))} kN` },
     ]});
-
-    const need = PHI.s * P.Fy * I.tp, have = 2 * 0.67 * PHI.w * 0.707 * I.D * I.Xu * 1.5;
-    const supTear = 0.67 * PHI.w * supT * supFu;
-    out.push({ g: G, title: "Weld develops tab; support thickness", clause: "Detailing guidance", kind: "detail", pass: have >= need && supTear * 2 >= have * 0.5, warnOnly: true, lines: [
-      `Tab yield φ F_y t_p = ${f(need,0)} N/mm vs two transverse welds ${f(have,0)} N/mm   ${have >= need ? "OK" : "Review"}`,
-      `D_min ≈ ${f(need / (2 * 0.67 * PHI.w * 0.707 * I.Xu * 1.5),1)} mm. Support ${I.face} thickness ${f(supT,1)} mm`,
+    const Dreq = 0.75 * I.tp, supTear = 0.67 * PHI.w * supT * supFu, wTwo = 2 * 0.67 * PHI.w * 0.707 * I.D * I.Xu;
+    out.push({ g: G, title: "Weld develops the tab; support thickness", clause: "CISC Handbook shear tab method (D ≥ ¾t_p)", kind: "detail", pass: I.D >= Dreq - 0.01 && supTear * 2 >= wTwo * 0.5, warnOnly: true, lines: [
+      `Fillet size D = ${f(I.D,0)} mm ≥ 0.75 t_p = ${f(Dreq,1)} mm   ${I.D >= Dreq - 0.01 ? "OK" : "Review: weld may not develop the tab"}`,
+      `Support ${I.face} thickness ${f(supT,1)} mm`,
     ]});
     if (isG) out.push(...copedBeam(I, B, cope, cy, h, leEnd, Vf, n, I.s, I.lev, nc, sc));
     if (bm.hss) {
@@ -2142,6 +2161,8 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const { cope, cy, room } = webZone(I);
     const ys = anyBolt ? Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * s) : [];
     const out = [];
+    // CISC Handbook single-angle welded-bolted connection (Lipson tests, Table 3-40): one bolt line in the beam web, outstanding leg welded along heel and ends
+    const lipson = single && boltB && !boltS && nc === 1 && n >= 2 && n <= 12;
 
     const minEdge = B.edge[I.edge], toeEdge = B.edge.cut;
     const leEnd = boltB ? I.g1 - I.gap : 0, toe1 = L1 - I.g1 - (nc - 1) * sc, toe2 = L2 - I.g2, Lo = L1 - I.gap;
@@ -2165,8 +2186,13 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       ...(isW ? [`Beam flange b = ${bm.b} fits between column flanges   ${bm.b <= col.d - 2 * col.t - 10 ? "OK" : "NG"}`] : []),
       ...(isH && boltS ? ["Bolting to an HSS wall needs blind bolts or through-bolts. Weld the support legs instead.   NG"] : []),
     ]});
-    out.push({ g: G, title: "Angle thickness for rotation", clause: "Detailing guidance; thin outstanding legs let the end rotate", kind: "detail", pass: ta <= 16 && L2 >= 75, warnOnly: true, lines: [
-      `t = ${ta} mm ≤ 16 mm and outstanding leg ${L2} ≥ 75 mm   ${ta <= 16 && L2 >= 75 ? "OK" : "Review"}`,
+    const Dw = Math.max(boltB ? 0 : I.Dab, boltS ? 0 : I.Da), tMinW = Dw ? Dw + 2 : 0, hMin = bm.d / 2;
+    const okT = ta >= 6 && ta <= 16 && L2 >= 75 && ta >= tMinW && h >= hMin;
+    out.push({ g: G, title: "Angle proportions (flexibility and stability)", clause: "CISC Handbook double- and single-angle connections (detailing)", kind: "detail", pass: okT, warnOnly: true, lines: [
+      `Thickness t = ${ta} mm: minimum 6 mm (practical), keep ≤ 16 mm so the end can rotate   ${ta >= 6 && ta <= 16 ? "OK" : "Review"}`,
+      ...(Dw ? [`Welded leg: t ≥ D + 2 = ${tMinW} mm   ${ta >= tMinW ? "OK" : "Review"}`] : []),
+      `Outstanding leg ${L2} ≥ 75 mm   ${L2 >= 75 ? "OK" : "Review"}`,
+      `Angle length h = ${f(h,0)} ≥ d/2 = ${f(hMin,0)} mm for stiffness and stability of the beam end   ${h >= hMin ? "OK" : "Review"}`,
       ...(single ? [{ t: "txt", s: "A single angle loads the beam web on one side only. The small torsion is normally taken by the floor deck or bracing; confirm the beam is restrained." }] : []),
     ]});
 
@@ -2176,21 +2202,33 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       const Brw = bearing(bm.w, d, Wb.Fu);
       if (single) {
         const Rb = Math.min(B.Vr, Brw, bearing(ta, d, P.Fu));
+        if (lipson) {
+          out.push({ g: G, title: "Bolts through beam web (single shear)", clause: "Cl. 13.12.1.2; CISC Handbook single-angle connections (Lipson): bolts concentric", demand: Vf, cap: n * Rb, lines: [
+            ...boltShearLines(B, I),
+            `Bearing: beam web (w = ${bm.w}) ${f(kN(Brw))} kN;  angle ${f(kN(bearing(ta, d, P.Fu)))} kN;  governing ${f(kN(Rb))} kN per bolt`,
+            { t: "txt", s: "Tests on angles welded to the support along the heel and ends, one line of 2 to 12 bolts in the beam web, failed in the bolts at full shear capacity, so the eccentricity is not applied (test angle 102×76×9.5, 76 mm leg welded)." },
+            { t: "res", s: `V_r = n × ${f(kN(Rb))} = ${n} × ${f(kN(Rb))} = ${f(kN(n * Rb))} kN` },
+          ]});
+        } else {
         eB = I.g1 + (nc - 1) * sc / 2;
         const grp = eccGroup(Vf, nc, sc, ys, eB);
-        out.push({ g: G, title: "Bolts through beam web (single shear)", clause: "Cl. 13.12.1.2; elastic method", demand: Vf, cap: grp.C * Rb, lines: [
+        out.push({ g: G, title: "Bolts through beam web (single shear)", clause: "Cl. 13.12.1.2; CISC Handbook instantaneous centre method", demand: Vf, cap: grp.C * Rb, lines: [
           ...boltShearLines(B, I),
           `Bearing: beam web (w = ${bm.w}) ${f(kN(Brw))} kN;  angle ${f(kN(bearing(ta, d, P.Fu)))} kN;  governing ${f(kN(Rb))} kN per bolt`,
           ...groupLines(grp, eB, nc > 1 ? "g₁ + (n_c − 1)s_c/2 (heel to centroid)" : "g₁ (heel to bolt line)", nc, n),
           { t: "res", s: `C = ${f(grp.C,2)};  V_r = C × ${f(kN(Rb))} = ${f(kN(grp.C * Rb))} kN` },
         ]});
+        }
       } else {
         const Vr2 = 2 * B.Vr, Bra = 2 * bearing(ta, d, P.Fu), Rb = Math.min(Vr2, Brw, Bra), N = n * nc;
-        out.push({ g: G, title: "Bolts through beam web (double shear)", clause: "Cl. 13.12.1.2; eccentricity neglected for double angles (verify for long legs)", demand: Vf, cap: N * Rb, lines: [
+        if (nc > 1) eB = I.g1 + (nc - 1) * sc / 2;
+        const grp = nc > 1 ? eccGroup(Vf, nc, sc, ys, eB) : null, capB = grp ? grp.C * Rb : N * Rb;
+        out.push({ g: G, title: "Bolts through beam web (double shear)", clause: nc > 1 ? "Cl. 13.12.1.2; CISC Handbook: two bolt lines, eccentricity included (instantaneous centre)" : "Cl. 13.12.1.2; CISC Handbook double-angle connections: one bolt line, concentric", demand: Vf, cap: capB, lines: [
           ...boltShearLines(B, I),
           `Two shear planes: 2 × ${f(kN(B.Vr))} = ${f(kN(Vr2))} kN per bolt`,
           `Bearing: beam web (w = ${bm.w}) ${f(kN(Brw))} kN;  two angles ${f(kN(Bra))} kN per bolt`,
-          { t: "res", s: `V_r = N × min = ${N} × ${f(kN(Rb))} = ${f(kN(N * Rb))} kN` },
+          ...(grp ? [...groupLines(grp, eB, "g₁ + (n_c − 1)s_c/2 (heel to centroid)", nc, n), { t: "res", s: `C = ${f(grp.C,2)};  V_r = C × ${f(kN(Rb))} = ${f(kN(capB))} kN` }]
+            : [{ t: "txt", s: "Tests show eccentricity does not reduce the ultimate strength of a single bolt line in the web-framing leg." }, { t: "res", s: `V_r = N × min = ${N} × ${f(kN(Rb))} = ${f(kN(N * Rb))} kN` }]),
         ]});
       }
     } else {
@@ -2224,7 +2262,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       ]});
     }
 
-    if (single) {
+    if (single && !lipson) {
       const Zg = ta * h * h / 4;
       const MrB = PHI.s * Zg * P.Fy;
       out.push({ g: G, title: "Beam leg flexure at the heel", clause: "Cl. 13.5 (gross section, in-plane)", demand: Vf * eB, cap: MrB, moment: true, lines: [
@@ -2238,7 +2276,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       const Brs = bearing(supT, d, C.Fu), Ra = Math.min(B.Vr, bearing(ta, d, P.Fu));
       if (single) {
         const eS = I.g2 + bm.w / 2, grp = eccGroup(Vf, 1, 0, ys, eS), Rb = Math.min(Ra, Brs);
-        out.push({ g: Gs, title: "Bolts to support (eccentric)", clause: "Cl. 13.12.1.2; elastic method", demand: Vf, cap: grp.C * Rb, lines: [
+        out.push({ g: Gs, title: "Bolts to support (eccentric)", clause: "Cl. 13.12.1.2; CISC Handbook instantaneous centre method", demand: Vf, cap: grp.C * Rb, lines: [
           `${n} bolts in single shear: min(V_r ${f(kN(B.Vr))}, angle bearing ${f(kN(bearing(ta, d, P.Fu)))}, support bearing (t = ${supT}) ${f(kN(Brs))}) = ${f(kN(Rb))} kN`,
           ...groupLines(grp, eS, "g₂ + w/2 (bolt line to beam web centre)", 1, n),
           { t: "res", s: `C = ${f(grp.C,2)};  V_r = ${f(kN(grp.C * Rb))} kN` },
@@ -2279,6 +2317,31 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
         how = [`One fillet along each toe, L = ${f(Lw,0)} mm, e = outstanding leg = ${e} mm (returns ignored)`,
           `f_r = V_f / (2L²) × √(L² + 20.25 e²) = ${f(fr,1)} N/mm`];
       }
+      if (!single) {
+        // CISC Handbook (Table 3-38 basis): out-of-plane eccentricity, Picard and Beaulieu pair of vertical welds; no reduction above 310 mm
+        const tb = 2 * ta, alpha = h > 310 ? 0 : L2 / Lw, Q = P.Fy * tb / (I.Xu * I.Da);
+        const P0 = 2 * 0.67 * PHI.w * 0.7071 * I.Xu * I.Da * Lw, Pa = a_ => 0.5 * PHI.w * P.Fy * tb * Lw / (a_ * (Q + 2));
+        const Pw = Math.min(P0, alpha >= 0.4 ? Pa(alpha) : P0 + alpha * alpha * (Pa(0.4) - P0) / 0.16);
+        const kB = Math.min(1, vbase / vw, vsup / vw), Pr = Pw * kB;
+        out.push({ g: Gs, title: "Welds of outstanding legs to support", clause: "Cl. 13.13.2.2; CISC Handbook double angles: out-of-plane eccentricity (Picard and Beaulieu)", demand: Vf, cap: Pr, lines: [
+          `One fillet along each angle toe, L = ${f(Lw,0)} mm, D = ${I.Da} mm;  eccentricity = outstanding leg ${L2} mm${h > 310 ? " (angles over 310 mm long: no reduction)" : ""};  a = ${f(alpha,3)}`,
+          `P₀ = 2(0.67)φ_w(0.7071)X_u D L = ${f(kN(P0))} kN;  bearing thickness 2t = ${tb} mm;  Q = F_y(2t)/(X_u D) = ${f(Q,3)}`,
+          alpha >= 0.4 ? `a ≥ 0.40: P = 0.5φ_w F_y (2t) L / (a(Q + 2)) = ${f(kN(Pw))} kN` : `a < 0.40: P = ${f(kN(Pw))} kN`,
+          ...(kB < 1 ? [`Base metal / support ${!(isW || isG) ? "" : "web shared by both sides "}governs: scale by ${f(kB,3)}`] : []),
+          { t: "res", s: `V_r = ${f(kN(Pr))} kN` },
+        ]});
+      } else if (lipson) {
+        // CISC Handbook Table 3-40: weld capacity = V_r of n ¾" A325 bolts (threads excluded, φ_b 0.67, S16.1-94) × D/6.35
+        const Rb34 = 0.60 * 0.67 * 285 * 825, Pl = n * Rb34 * I.Da / 6.35, kB = Math.min(1, vbase / vw, vsup / vw), Pr = Pl * kB;
+        out.push({ g: Gs, title: "Welds of outstanding leg to support (heel and ends)", clause: "CISC Handbook single-angle connections (Lipson tests, Table 3-40 basis)", demand: Vf, cap: Pr, lines: [
+          `Weld along the heel and both ends of the ${L2} mm leg, D = ${I.Da} mm`,
+          `A 6.35 mm fillet matched the shear capacity of the ¾" A325 bolts in the tests: ${f(kN(Rb34))} kN per bolt (threads excluded, φ_b = 0.67)`,
+          `P = n × ${f(kN(Rb34))} × D/6.35 = ${n} × ${f(kN(Rb34))} × ${I.Da}/6.35 = ${f(kN(Pl))} kN`,
+          ...(kB < 1 ? [`Base metal / support governs: scale by ${f(kB,3)}`] : []),
+          { t: "txt", s: "Valid for angles similar to the 102×76×9.5 test angles with E49XX welds; use the elastic check for other proportions." },
+          { t: "res", s: `V_r = ${f(kN(Pr))} kN` },
+        ]});
+      } else
       out.push({ g: Gs, title: "Welds of outstanding leg to support", clause: "Cl. 13.13.2.2; elastic method", demand: fr, cap: vr, perLen: true, lines: [
         ...how,
         `Weld metal (θ = 0°, conservative): 0.67 φ_w (0.707D) X_u = ${f(vw,1)} N/mm`,
@@ -2862,13 +2925,11 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     ]});
     const Rw = Math.min(2 * B.Vr, bearing(m.w, d, S.Fu), 2 * bearing(I.stw, d, P.Fu));
     const ys = Array.from({ length: nw }, (_, i) => (i - (nw - 1) / 2) * I.spw);
-    const sumY2 = ys.reduce((a, y) => a + y * y, 0), ymax = (nw - 1) / 2 * I.spw;
-    const Rv = Vf / nw, Rh = sumY2 ? Vf * ew * ymax / sumY2 : 0, Rmax = Math.hypot(Rv, Rh);
-    const C = Rmax > 0 ? Vf / Rmax : nw;
-    out.push({ g: G2, title: "Web bolts, eccentric shear", clause: "Cl. 13.12.1.2; elastic method, double shear", demand: Vf, cap: C * Rw, lines: [
+    const wg = eccGroup(Vf, 1, 0, ys, ew), C = wg.C;
+    out.push({ g: G2, title: "Web bolts, eccentric shear", clause: "Cl. 13.12.1.2; CISC Handbook instantaneous centre method, double shear", demand: Vf, cap: C * Rw, lines: [
       `Per bolt: min(2 × V_r ${f(kN(2 * B.Vr))}, web bearing ${f(kN(bearing(m.w, d, S.Fu)))}, two plates ${f(kN(2 * bearing(I.stw, d, P.Fu)))}) = ${f(kN(Rw))} kN`,
       `e = gap/2 + end distance = ${f(ew,1)} mm from the joint centreline`,
-      `R_v = ${f(kN(Rv))} kN;  R_h = ${f(kN(Rh))} kN;  C = ${f(C,2)}`,
+      ...groupLines(wg, ew, "gap/2 + end distance", 1, nw),
       { t: "res", s: `V_r = C × ${f(kN(Rw))} = ${f(kN(C * Rw))} kN` },
     ]});
     const Vy = 2 * PHI.s * 0.66 * P.Fy * hw * I.stw, Vu = 2 * PHI.u * 0.6 * P.Fu * (hw - nw * dn) * I.stw;
@@ -2902,7 +2963,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const G1 = "Flange plates", G2 = "Column";
     const bm = I.bm, col = I.col, P = I.pst, Wb = I.bst, C = I.cst;
     const d = B.d, dn = B.dn, nr = I.nr, nb = 2 * nr;
-    const arm = bm.d + I.tfp;
+    const arm = bm.d;   // CISC Handbook moment connection examples: flange force = M / d (conservative vs d + t_fp)
     const Mf = I.Mf * 1e6, Ff = Mf / arm;
     const out = [];
 
@@ -2918,7 +2979,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     ]});
 
     out.push({ g: G1, title: "Flange force", clause: "From M_f", kind: "info", pass: true, lines: [
-      { t: "res", s: `F_f = M_f / (d + t_fp) = ${f(I.Mf,1)} × 10⁶ / (${f(bm.d,0)} + ${f(I.tfp,0)}) = ${f(kN(Ff))} kN tension and compression` },
+      { t: "res", s: `F_f = M_f / d = ${f(I.Mf,1)} × 10⁶ / ${f(bm.d,0)} = ${f(kN(Ff))} kN tension and compression (CISC Handbook; conservative)` },
     ]});
 
     const Brp = bearing(I.tfp, d, P.Fu), Brf = bearing(bm.t, d, Wb.Fu);
@@ -2987,6 +3048,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   // ---------- Column joint: panel zone shear and stiffener sizing (W column, strong axis) ----------
   const STD_PL = [6, 8, 10, 12, 14, 16, 20, 22, 25, 28, 32, 38, 45, 50];
   const upPl = t => STD_PL.find(x => x >= t - 1e-6) || Math.ceil(t);
+  const hc0 = c => c.d - 2 * c.t - 2 * 15;
   function columnJoint(I, Ff, BrC, TrC, tbf) {
     const G = "Column joint", col = I.col, C = I.cst, out = [];
     const dc = col.d, Vr = PHI.s * 0.55 * C.Fy * col.w * dc;
@@ -2999,16 +3061,19 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     if (Ff > Rmin) {
       const Fys = 350, bsMax = (col.b - col.w) / 2, clip = 15;
       const excess = Ff - Rmin, AsReq = excess / (PHI.s * Fys);
-      const bs = Math.floor(bsMax - 2), lim = 200 / Math.sqrt(Fys);
-      const tReq = Math.max(tbf / 2, AsReq / (2 * (bs - clip)), bs / lim);
+      const bs = Math.floor(Math.min(bsMax - 2, Math.max(I.bm.b / 2, 75))), lim = 145 / Math.sqrt(Fys);   // about half the beam flange width, as in the Handbook examples
+      const bEff = Math.min(bs, I.bm.b / 2 - col.w / 2) - clip;   // CISC Handbook: only the width within the beam flange, clear of the column fillet, counts
+      const tReq = Math.max(tbf / 2, AsReq / (2 * bEff), bs / lim);
       const ts = upPl(tReq);
-      const Fst = excess / 2, Lw = 2 * (bs - clip);
-      const vw = 0.67 * PHI.w * 0.707 * I.Xu * 1.5;
+      const Fst = excess / 2, Lw = 2 * bEff;
+      const vw = 0.67 * PHI.w * 0.707 * I.Xu * 1.5, vw0 = 0.67 * PHI.w * 0.707 * I.Xu;
       const Dreq = Math.max(minFillet(col.t), Math.ceil(Fst / (Lw * vw)));
+      const Lweb = hc0(col), DwReq = Math.max(minFillet(Math.max(col.w, ts)), Math.ceil(Fst / (Lweb * vw0)));
       out.push({ g: G, title: "Transverse stiffeners (designed)", clause: "Cl. 21.3; stiffener pair at each beam flange level", kind: "detail", pass: true, warnOnly: true, lines: [
         `Excess force F_f − min(B_r, T_r) = ${f(kN(Ff))} − ${f(kN(Rmin))} = ${f(kN(excess))} kN;  A_s ≥ excess / (φ F_y) = ${f(AsReq,0)} mm² (pair, F_y = ${Fys} MPa)`,
-        `Width b_s = (b − w)/2 − 2 = ${bs} mm with ${clip} mm corner clips;  limits t_s ≥ t_b/2 = ${f(tbf / 2,1)}, ≥ A_s/2(b_s − clip) = ${f(AsReq / (2 * (bs - clip)),1)}, ≥ b_s/(200/√F_y) = ${f(bs / lim,1)} mm`,
-        { t: "res", s: `Use PL ${ts} × ${bs} on each side of the column web at each beam flange level (4 plates, ${fT(ts)} thick). Fillet to the column flange D ≥ ${Dreq} mm both sides` },
+        `Width b_s ≈ half the beam flange, ≤ (b_c − w)/2 − 2: ${bs} mm;  effective width within the beam flange, clear of the ${clip} mm corner clip = ${f(bEff,0)} mm (CISC Handbook)`,
+        `Limits: t_s ≥ t_b/2 = ${f(tbf / 2,1)};  ≥ A_s/(2 b_eff) = ${f(AsReq / (2 * bEff),1)};  ≥ b_s/(145/√F_y) = ${f(bs / lim,1)} mm (Class 1, to match the beam)`,
+        { t: "res", s: `Use PL ${ts} × ${bs} on each side of the column web at each beam flange level (4 plates, ${fT(ts)} thick). Fillet to the column flange D ≥ ${Dreq} mm both sides of each end; fillet to the column web D ≥ ${DwReq} mm (one side, length ≈ ${f(Lweb,0)} mm)` },
       ]});
     }
     return out;
