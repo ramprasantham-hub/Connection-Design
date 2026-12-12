@@ -9,6 +9,7 @@
   const PROV = { BC: "British Columbia", AB: "Alberta", SK: "Saskatchewan", MB: "Manitoba", ON: "Ontario", QC: "Quebec", NB: "New Brunswick", NS: "Nova Scotia", PE: "Prince Edward Island", NL: "Newfoundland and Labrador", YT: "Yukon", NT: "Northwest Territories", NU: "Nunavut" };
   const KEYS = ["prov", "name", "elev", "tJan25", "tJan1", "tJulDry", "tJulWet", "dd", "r15", "r1d", "rAnn", "mi", "ppn", "drwp", "Ss", "Sr", "q10", "q50", "lat", "lon"];
   const label = r => `${r[1]}, ${r[0]}`;
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const HZ = window.NBC_HZ || [];
   const HK = ["sa0p2", "sa0p5", "sa1p0", "sa2p0", "sa5p0", "sa10p0", "pga"];
   const TOWNS = ROWS.map((r, j) => { const o = {}; KEYS.forEach((k, i) => { o[k] = r[i]; }); o.label = label(r); if (HZ[j]) { o.hz = {}; ["A", "B", "C", "D", "E"].forEach((c, n) => { o.hz[c] = {}; HK.forEach((k, i) => { o.hz[c][k] = HZ[j][n][i]; }); }); } return o; });
@@ -33,9 +34,29 @@
     return p;
   }
   // NBC 2020 values are built in for the Table C-2 towns; other points go to NRCan's API, which browsers may refuse (CORS)
+  // NRCan 2020 values on a 0.2° grid covering about 100 km around every Table C-2 town, in 2° tiles (hz/<i>_<j>.json,
+  // 100 nodes each: null over water or 35 integers = site classes A..E × the 7 HK values × 10000), interpolated bilinearly
+  const GS = 0.2, tiles = new Map();
+  const fl10 = n => Math.floor(n / 10);
+  function loadTile(k) {
+    if (!tiles.has(k)) tiles.set(k, fetch(`hz/${k}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null));
+    return tiles.get(k);
+  }
+  async function gridNode(i, j) { const t = await loadTile(`${fl10(i)}_${fl10(j)}`); return t ? t[(i - 10 * fl10(i)) * 10 + (j - 10 * fl10(j))] || null : null; }
+  async function gridHazard(lat, lon, sc) {
+    const c = "ABCDE".indexOf(sc); if (c < 0 || sc.length !== 1) return null;
+    const x = lat / GS, y = lon / GS, i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;
+    const N = await Promise.all([[i, j, (1 - u) * (1 - v)], [i + 1, j, u * (1 - v)], [i, j + 1, (1 - u) * v], [i + 1, j + 1, u * v]].map(async ([a, b, w]) => [await gridNode(a, b), w]));
+    const ok = N.filter(([n]) => n), ws = ok.reduce((s, [, w]) => s + w, 0);
+    if (!ok.length || ws < 0.25) return null; // mostly water or outside the grid
+    const o = {}; HK.forEach((k, n) => { o[k] = +(ok.reduce((s, [nd, w]) => s + nd[c * 7 + n] * w, 0) / ws / 10000).toPrecision(3); });
+    return o;
+  }
   async function hazard(lat, lon, site = "C") {
     const t = townAt(+lat, +lon), sc = String(site).toUpperCase();
     if (t && t.hz && t.hz[sc]) return { ...t.hz[sc], builtIn: true };
+    const g = await gridHazard(+lat, +lon, sc);
+    if (g) return { ...g, builtIn: true, grid: true };
     try {
       const d = await gql(`query{ NBC2020(latitude: ${(+lat).toFixed(4)}, longitude: ${(+lon).toFixed(4)}){ X: ${siteSel(site)}{ ${FIELDS} } } }`);
       return d.X[0];
@@ -46,13 +67,16 @@
       throw new Error("no Table C-2 town within 10 km has built-in values and the NRCan service could not be reached from the browser");
     }
   }
+  const kmTo = (t, lat, lon) => Math.hypot((t.lat - lat) * 111.2, (t.lon - lon) * 111.2 * Math.cos(lat * Math.PI / 180));
   function nearestTown(lat, lon) {
     let best = null;
-    TOWNS.forEach(t => { const dy = (t.lat - lat) * 111.2, dx = (t.lon - lon) * 111.2 * Math.cos(lat * Math.PI / 180), km = Math.hypot(dx, dy); if (!best || km < best.km) best = { t, km }; });
+    TOWNS.forEach(t => { const km = kmTo(t, lat, lon); if (!best || km < best.km) best = { t, km }; });
     return best;
   }
   async function hazardAll(lat, lon) {
     const t = townAt(+lat, +lon); if (t && t.hz) return t.hz;
+    const g = {}; for (const c of "ABCDE") { g[c] = await gridHazard(+lat, +lon, c); if (!g[c]) break; }
+    if (g.E) { g.grid = true; return g; }
     const d = await gql(`query{ NBC2020(latitude: ${(+lat).toFixed(4)}, longitude: ${(+lon).toFixed(4)}){ ${["A", "B", "C", "D", "E"].map(s => `X${s}: siteDesignationsXs(siteClass: ${s}, poe50: [2.0]){ ${FIELDS} }`).join(" ")} } }`);
     const o = {}; ["A", "B", "C", "D", "E"].forEach(s => { o[s] = d["X" + s][0]; }); return o;
   }
@@ -82,7 +106,18 @@
   const lerp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[ys.length - 1]; };
   const logLerp = (A, a0, a1, v0, v1) => A <= a0 ? v0 : A >= a1 ? v1 : v0 + (v1 - v0) * Math.log10(A / a0) / Math.log10(a1 / a0);
   const IMP = { low: { name: "Low", Is: [0.8, 0.9], Iw: [0.8, 0.75], Ie: 0.8 }, normal: { name: "Normal", Is: [1, 0.9], Iw: [1, 0.75], Ie: 1.0 }, high: { name: "High", Is: [1.15, 0.9], Iw: [1.15, 0.75], Ie: 1.3 }, post: { name: "Post-disaster", Is: [1.25, 0.9], Iw: [1.25, 0.75], Ie: 1.5 } };
-  const site = () => { const t = climate(val("ldTown")); return { town: t, imp: IMP[val("ldImp")] || IMP.normal, Ss: num("ldSs"), Sr: num("ldSr"), q50: num("ldQ50"), q10: num("ldQ10") }; };
+  // the picked Table C-2 town, or for a street address the nearest Table C-2 town (with its distance)
+  function siteInfo() {
+    const t = climate(val("ldTown"));
+    if (t) return { town: t, km: 0, addr: null };
+    const la = num("ldLat"), lo = num("ldLon");
+    if (!isFinite(la) || !isFinite(lo) || !String(val("ldTown")).trim()) return { town: null, km: 0, addr: null };
+    const n = nearestTown(la, lo); return { town: n.t, km: n.km, addr: val("ldTown") };
+  }
+  const locLine = (S, extra = "") => !S.town ? "Location: values entered by hand"
+    : S.addr ? `Location: ${S.addr} (${f(num("ldLat"), 4)}, ${f(num("ldLon"), 4)}). Climatic values from the nearest NBC 2020 Table C-2 location, ${S.town.label} (elevation ${S.town.elev} m), about ${f(S.km, 0)} km away. Appendix C: for a site between listed locations, check that the nearest one is representative (elevation, coast, valley) or get values from Environment and Climate Change Canada.`
+    : `Location: ${S.town.label}${extra}`;
+  const site = () => { const I = siteInfo(), t = I.town; return { town: t, km: I.km, addr: I.addr, imp: IMP[val("ldImp")] || IMP.normal, Ss: num("ldSs"), Sr: num("ldSr"), q50: num("ldQ50"), q10: num("ldQ10") }; };
   const chk = (g, title, clause, lines, extra = {}) => ({ g, title, clause, lines, kind: "info", ...extra });
 
   // ================= SNOW, NBC 2020 Cl. 4.1.6 =================
@@ -104,7 +139,7 @@
     const warn = [];
     if (Cw < 1 && (val("ldImp") === "high" || val("ldImp") === "post")) warn.push("Cw below 1.0 is only allowed for Low and Normal importance buildings (Sentence 4.1.6.2.(4)). Use sheltered (Cw = 1.0).");
     checks.push(chk("Site", "Ground snow and rain loads", "NBC 2020 Table C-2", [
-      S.town ? `Location: ${S.town.label} (elevation ${S.town.elev} m)` : "Location: values entered by hand",
+      locLine(S, S.town ? ` (elevation ${S.town.elev} m)` : ""),
       `S<sub>s</sub> = ${kPa(Ss)} (1-in-50-year ground snow load)`, `S<sub>r</sub> = ${kPa(Sr)} (1-in-50-year associated rain load)`,
       `Importance category ${S.imp.name}: I<sub>s</sub> = ${IsU} (ULS), ${IsS} (SLS), Table 4.1.6.2.-A`]));
     checks.push(chk("Roof factors", "Basic roof snow load factor, C<sub>b</sub>", "4.1.6.2.(2)", [
@@ -227,7 +262,7 @@
     const checks = [], sum = [];
     const dyn = H > 60 || H > 4 * least;
     checks.push(chk("Site", "Reference velocity pressure and factors", "4.1.7.3., Table C-2", [
-      S.town ? `Location: ${S.town.label}` : "Location: values entered by hand",
+      locLine(S),
       `q (1/50) = ${kPa(q)}${S.q10 ? `; q (1/10) = ${kPa(S.q10)} for reference` : ""}`,
       `Importance category ${S.imp.name}: I<sub>w</sub> = ${IwU} (ULS), ${IwS} (SLS), Table 4.1.7.3.`,
       `Building: eave height H = ${m(H)}, plan ${f(Lr, 1)} m (along the ridge) × ${f(Wd, 1)} m, roof slope ${f(alpha, 1)}°, mid-roof height ${f(midRoof, 2)} m`,
@@ -383,8 +418,8 @@
     }
     const ST = T => designS(h, T);
     const S02 = ST(0.2), S05 = ST(0.5), S10 = ST(1.0), S20 = ST(2.0), S40 = ST(4.0), S50 = ST(5.0);
-    const scat = (a, b) => a < 0.2 && b < 0.1 ? 1 : a < 0.35 && b < 0.2 ? 2 : a <= 0.75 && b <= 0.3 ? 3 : 4;
-    const SC = Math.max(scat(Ie * S02, 99) === 4 ? 4 : scat(Ie * S02, 0), Ie * S10 > 0.3 ? 4 : Ie * S10 >= 0.2 ? 3 : Ie * S10 >= 0.1 ? 2 : 1, Ie * S02 > 0.75 ? 4 : Ie * S02 >= 0.35 ? 3 : Ie * S02 >= 0.2 ? 2 : 1);
+    // Table 4.1.8.5.-B: the more severe of the categories from IE S(0.2) and IE S(1.0)
+    const SC = Math.max(Ie * S02 > 0.75 ? 4 : Ie * S02 >= 0.35 ? 3 : Ie * S02 >= 0.2 ? 2 : 1, Ie * S10 > 0.3 ? 4 : Ie * S10 >= 0.2 ? 3 : Ie * S10 >= 0.1 ? 2 : 1);
     const limit = lim[SC - 1];
     const mvCat = /^mrf/.test(tcat) ? "mrf" : tcat;
     const ratio = S50 > 0 ? S02 / S50 : 70;
@@ -407,7 +442,7 @@
     const M0 = J * Mat(0);
     const siteTxt = val("ldSite") === "V" ? `X<sub>${f(num("ldVs"), 0)}</sub> (measured V<sub>s30</sub>)` : `X<sub>${val("ldSite")}</sub> (site class ${val("ldSite")})`;
     checks.push(chk("Site", "Seismic hazard and design spectrum", "4.1.8.4., Table 4.1.8.4.-C", [
-      S.town ? `Location: ${S.town.label} (${f(num("ldLat"), 3)}, ${f(num("ldLon"), 3)})` : `Site: ${f(num("ldLat"), 3)}, ${f(num("ldLon"), 3)}`,
+      S.addr ? `Site: ${S.addr} (${f(num("ldLat"), 4)}, ${f(num("ldLon"), 4)})` : S.town ? `Location: ${S.town.label} (${f(num("ldLat"), 3)}, ${f(num("ldLon"), 3)})` : `Site: ${f(num("ldLat"), 3)}, ${f(num("ldLon"), 3)}`,
       `Site designation ${siteTxt}; 2% in 50 years values from NRCan's 2020 seismic hazard model`,
       `S<sub>a</sub>(0.2) = ${f(h.sa0p2, 3)}, S<sub>a</sub>(0.5) = ${f(h.sa0p5, 3)}, S<sub>a</sub>(1.0) = ${f(h.sa1p0, 3)}, S<sub>a</sub>(2.0) = ${f(h.sa2p0, 3)}, S<sub>a</sub>(5.0) = ${f(h.sa5p0, 3)}, S<sub>a</sub>(10) = ${f(h.sa10p0, 3)}${isFinite(h.pga) ? `, PGA = ${f(h.pga, 3)}` : ""} (g)`,
       `S(0.2) = max(S<sub>a</sub>(0.2), S<sub>a</sub>(0.5)) = ${f(S02, 3)}; other S(T) by log-log interpolation`]));
@@ -439,7 +474,7 @@
 
   // ================= CLIMATE DATA =================
   function climateTool() {
-    const t = climate(val("ldTown"));
+    const SI = siteInfo(), t = SI.town;
     const checks = [], sum = [];
     if (!t) {
       checks.push(chk("Site", "Pick a location", "Table C-2", [{ t: "warn", s: "Type a town name and pick it from the list. NBC 2020 Table C-2 lists 680 locations." }]));
@@ -449,20 +484,26 @@
       ["January design temperature, 2.5%", t.tJan25 + " °C"], ["January design temperature, 1%", t.tJan1 + " °C"], ["July 2.5% dry / wet bulb", `${t.tJulDry} °C / ${t.tJulWet} °C`],
       ["Degree-days below 18 °C", t.dd], ["15-minute rain", t.r15 + " mm"], ["One-day rain, 1/50", t.r1d + " mm"], ["Annual rain", t.rAnn + " mm"], ["Moisture index", t.mi], ["Annual total precipitation", t.ppn + " mm"], ["Driving rain wind pressure, 1/5", t.drwp + " Pa"],
       ["Ground snow load, S<sub>s</sub> (1/50)", kPa(t.Ss, 1)], ["Associated rain load, S<sub>r</sub> (1/50)", kPa(t.Sr, 1)], ["Hourly wind pressure, 1/10", kPa(t.q10)], ["Hourly wind pressure, 1/50", kPa(t.q50)]];
+    if (SI.addr) {
+      const la = num("ldLat"), lo = num("ldLon"), near = TOWNS.map(x => ({ x, km: kmTo(x, la, lo) })).sort((a, b) => a.km - b.km).slice(0, 3);
+      rows.unshift(["Site", `${esc(SI.addr)} (${f(la, 4)}, ${f(lo, 4)})`], ["Climatic values from", `${t.label}, the nearest Table C-2 location, about ${f(SI.km, 0)} km away`],
+        ["Next nearest", near.slice(1).map(n => `${n.x.label} (${f(n.km, 0)} km, S<sub>s</sub> ${f(n.x.Ss, 1)}, q<sub>50</sub> ${f(n.x.q50, 2)})`).join("; ")]);
+    }
     rows.forEach(r => sum.push(r));
     checks.push(chk("Climate", "Climatic design data", "NBC 2020 Appendix C, Table C-2", rows.map(([k, v]) => `${k}: ${v}`).concat(["Snow loads are for the location's elevation; adjust for sites at a different elevation (Appendix C). Wind pressures are for open terrain at 10 m."])));
-    const hz = HZALL;
-    if (hz && hz.key === `${t.lat},${t.lon}`) {
+    const hz = HZALL, P = SI.addr ? { lat: num("ldLat"), lon: num("ldLon") } : t;
+    if (hz && hz.key === `${P.lat},${P.lon}`) {
       const L = ["Site designation: S<sub>a</sub>(0.2), S<sub>a</sub>(0.5), S<sub>a</sub>(1.0), S<sub>a</sub>(2.0), S<sub>a</sub>(5.0), S<sub>a</sub>(10), PGA (g), 2% in 50 years"];
       ["A", "B", "C", "D", "E"].forEach(s => { const v = hz.d[s]; L.push(`X<sub>${s}</sub>: ${[v.sa0p2, v.sa0p5, v.sa1p0, v.sa2p0, v.sa5p0, v.sa10p0, v.pga].map(x => f(x, 3)).join(", ")}`); });
-      L.push(`From NRCan's 6th-generation seismic hazard model (NBC 2020 Sentence 4.1.8.4.(1)) at the town's approximate coordinates (${f(t.lat, 3)}, ${f(t.lon, 3)}). For design, get the values for the project site's own coordinates from the <a href="${NRC_TOOL}" target="_blank" rel="noopener">NRCan tool</a>.`);
+      L.push(SI.addr ? `From NRCan's 6th-generation seismic hazard model (NBC 2020 Sentence 4.1.8.4.(1)) at the site (${f(P.lat, 4)}, ${f(P.lon, 4)}), ${hz.d.grid ? "interpolated from a 0.2° grid of NRCan values" : "from NRCan"}. Confirm with the <a href="${NRC_TOOL}" target="_blank" rel="noopener">NRCan tool</a> for the final design.`
+        : `From NRCan's 6th-generation seismic hazard model (NBC 2020 Sentence 4.1.8.4.(1)) at the town's approximate coordinates (${f(t.lat, 3)}, ${f(t.lon, 3)}). For design, get the values for the project site's own coordinates from the <a href="${NRC_TOOL}" target="_blank" rel="noopener">NRCan tool</a>.`);
       checks.push(chk("Seismic", "Seismic hazard values (Part 4)", "4.1.8.4., NRCan", L));
       sum.push(["S<sub>a</sub>(0.2) / S<sub>a</sub>(1.0), site class C", `${f(hz.d.C.sa0p2, 3)} / ${f(hz.d.C.sa1p0, 3)} g`], ["PGA, site class C", f(hz.d.C.pga, 3) + " g"]);
     } else {
       checks.push(chk("Seismic", "Seismic hazard values (Part 4)", "4.1.8.4., NRCan", [HZERR ? { t: "warn", s: "Could not reach NRCan's seismic hazard service: " + HZERR } : "Loading the NRCan 2020 values for site classes A to E…"]));
-      fetchAll(t);
+      fetchAll(P);
     }
-    return { checks, sum, head: { v: f(t.Ss, 1), u: "kPa S<sub>s</sub>", badge: t.label }, kv: [["S<sub>s</sub> / S<sub>r</sub>", `${f(t.Ss, 1)} / ${f(t.Sr, 1)} kPa`], ["q<sub>1/10</sub> / q<sub>1/50</sub>", `${f(t.q10, 2)} / ${f(t.q50, 2)} kPa`], ["January 2.5%", t.tJan25 + " °C"], ["Elevation", t.elev + " m"]], gov: `NBC 2020 Table C-2 values for ${t.label}. <a href="https://www.openstreetmap.org/?mlat=${t.lat}&mlon=${t.lon}#map=11/${t.lat}/${t.lon}" target="_blank" rel="noopener">Map</a>`, svg: mapSVG(t) };
+    return { checks, sum, head: { v: f(t.Ss, 1), u: "kPa S<sub>s</sub>", badge: SI.addr ? "Nearest: " + t.label : t.label }, kv: [["S<sub>s</sub> / S<sub>r</sub>", `${f(t.Ss, 1)} / ${f(t.Sr, 1)} kPa`], ["q<sub>1/10</sub> / q<sub>1/50</sub>", `${f(t.q10, 2)} / ${f(t.q50, 2)} kPa`], ["January 2.5%", t.tJan25 + " °C"], ["Elevation", t.elev + " m"]], gov: `NBC 2020 Table C-2 values for ${t.label}. <a href="https://www.openstreetmap.org/?mlat=${t.lat}&mlon=${t.lon}#map=11/${t.lat}/${t.lon}" target="_blank" rel="noopener">Map</a>`, svg: mapSVG(t) };
   }
   let HZALL = null, HZERR = "", HZBUSY = "";
   function fetchAll(t) {
@@ -578,7 +619,7 @@
       const lines = c.lines.map(l => typeof l === "string" ? `<li>${l}</li>` : `<li class="${l.t}">${l.s}</li>`).join("");
       return head + `<details class="check" open><summary><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="ttl">${c.title}<small>${c.clause}</small></span><span class="pill ${warn ? "warn" : "ok"}">${warn ? "Review" : "Load"}</span></summary><div class="calc"><ol>${lines}</ol></div></details>`;
     }).join("");
-    $("tbMem").innerHTML = `<small>Site</small>${(climate(val("ldTown")) || { label: "entered values" }).label}`;
+    { const I = siteInfo(); $("tbMem").innerHTML = `<small>Site</small>${I.addr ? esc(I.addr) : (I.town || { label: "entered values" }).label}`; }
   }
   function sendButtons(type, s) {
     if (type === "snow") return `<div class="btnrow ldsend"><button type="button" data-ldsend="beam">Use in beam analysis</button><button type="button" data-ldsend="frame">Use in portal frame</button></div>`;
@@ -606,10 +647,15 @@
   document.addEventListener("click", e => { const b = e.target.closest("[data-ldsend]"); if (b) sendTo(b.dataset.ldsend); });
 
   // ---------- inputs: town lookup and NRCan fetch ----------
-  function fillTown(t) {
+  function fillTown(t, keepLL) {
     if (!t) return;
     $("ldSs").value = t.Ss; $("ldSr").value = t.Sr; $("ldQ50").value = t.q50; $("ldQ10").value = t.q10;
-    $("ldLat").value = t.lat; $("ldLon").value = t.lon;
+    if (!keepLL) { $("ldLat").value = t.lat; $("ldLon").value = t.lon; }
+  }
+  // pick an address (from the suggestion list or the device location): exact coordinates, climate from the nearest town
+  function pickAddress(label, lat, lon) {
+    $("ldTown").value = label; $("ldLat").value = (+lat).toFixed(5); $("ldLon").value = (+lon).toFixed(5);
+    fillTown(nearestTown(+lat, +lon).t, true); getHazard(); rerun();
   }
   let fetchSeq = 0;
   function getHazard() {
@@ -622,28 +668,77 @@
       if (my !== fetchSeq) return;
       [["ldSa02", "sa0p2"], ["ldSa05", "sa0p5"], ["ldSa10", "sa1p0"], ["ldSa20", "sa2p0"], ["ldSa50", "sa5p0"], ["ldSa100", "sa10p0"], ["ldPGA", "pga"]].forEach(([id, k]) => { $(id).value = h[k]; });
       const t = townAt(lat, lon);
-      msg.innerHTML = h.builtIn ? `NRCan 2020 values for ${t ? t.label : "this town"}, site class ${s}, at the town's approximate coordinates. For your exact site use the <a href="${NRC_TOOL}" target="_blank" rel="noopener">NRCan seismic hazard tool</a>.` : `NRCan 2020 values for ${f(lat, 3)}, ${f(lon, 3)}, site ${s === "V" ? "X" + f(siteArg, 0) : "class " + s}.`;
+      msg.innerHTML = h.grid ? `NRCan 2020 values at ${f(lat, 4)}, ${f(lon, 4)}, site class ${s}, interpolated from a 0.2° grid of NRCan values (typically within 1% of NRCan, up to about 6% near shorelines, in tests). Confirm with the <a href="${NRC_TOOL}" target="_blank" rel="noopener">NRCan seismic hazard tool</a> for the final design.`
+        : h.nearestTown ? `No grid values here; using the built-in values of ${h.nearestTown}, about ${h.km} km away, site class ${s}. Get the exact values from the <a href="${NRC_TOOL}" target="_blank" rel="noopener">NRCan seismic hazard tool</a>.`
+        : h.builtIn ? `NRCan 2020 values for ${t ? t.label : "this town"}, site class ${s}, at the town's approximate coordinates. For your exact site use the <a href="${NRC_TOOL}" target="_blank" rel="noopener">NRCan seismic hazard tool</a>.` : `NRCan 2020 values for ${f(lat, 3)}, ${f(lon, 3)}, site ${s === "V" ? "X" + f(siteArg, 0) : "class " + s}.`;
       rerun();
     }).catch(() => { if (my === fetchSeq) msg.innerHTML = `Built-in values cover the NBC towns with site classes A to E. For other coordinates or a measured V<sub>s30</sub>, get S<sub>a</sub>(T) from the <a href="${NRC_TOOL}" target="_blank" rel="noopener">NRCan 2020 seismic hazard tool</a> and type them in below.`; });
   }
+  // ---------- location search: NBC towns first, then addresses and places from the Government of Canada geolocator ----------
+  const GEO = "https://www.geolocator.api.geo.ca/?lang=en&q=";
+  const norm = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function initSuggest() {
+    const inp = $("ldTown"), box = $("ldSug"); let items = [], act = -1, seq = 0, timer = 0;
+    const show = () => {
+      box.innerHTML = items.map((it, k) => `<li role="option" id="ldSug${k}" data-k="${k}"${k === act ? ' class="on" aria-selected="true"' : ""}><span>${esc(it.label)}</span><small>${it.kind === "town" ? "NBC Table C-2 location" : esc(String(it.cat || "Address or place").replace(/([a-z])([A-Z])/g, "$1 $2"))}</small></li>`).join("");
+      box.hidden = !items.length; inp.setAttribute("aria-expanded", String(!!items.length));
+      if (act >= 0) inp.setAttribute("aria-activedescendant", "ldSug" + act); else inp.removeAttribute("aria-activedescendant");
+    };
+    const close = () => { items = []; act = -1; show(); };
+    const choose = it => {
+      close();
+      if (it.kind === "town") { inp.value = it.t.label; fillTown(it.t); getHazard(); rerun(); }
+      else pickAddress(it.label, it.lat, it.lon);
+    };
+    const towns = q => { const n = norm(q); return TOWNS.filter(t => norm(t.name).startsWith(n)).concat(TOWNS.filter(t => !norm(t.name).startsWith(n) && norm(t.label).includes(n))).slice(0, 4).map(t => ({ kind: "town", t, label: t.label })); };
+    inp.addEventListener("input", () => {
+      const q = inp.value.trim(); clearTimeout(timer); act = -1;
+      if (q.length < 2) { close(); return; }
+      items = towns(q); show();
+      if (q.length < 3) return;
+      const my = ++seq;
+      timer = setTimeout(() => {
+        fetch(GEO + encodeURIComponent(q)).then(r => r.json()).then(list => {
+          if (my !== seq || document.activeElement !== inp) return;
+          const seen = new Set(items.map(i => norm(i.label))), extra = [];
+          (Array.isArray(list) ? list : []).forEach(x => {
+            if (!isFinite(x.lat) || !isFinite(x.lng) || extra.length >= 6) return;
+            const prov = (x.province || "").split(" / ")[0];
+            let label = String(x.name || "").trim(); if (!label) return;
+            if (prov && prov !== "None" && !label.includes(prov)) label += ", " + prov;
+            const k = norm(label); if (seen.has(k)) return; seen.add(k);
+            extra.push({ kind: "addr", label, lat: +x.lat, lon: +x.lng, cat: x.category });
+          });
+          items = towns(q).concat(extra); show();
+        }).catch(() => {});
+      }, 300);
+    });
+    inp.addEventListener("keydown", e => {
+      if (box.hidden) return;
+      if (e.key === "ArrowDown") { act = Math.min(items.length - 1, act + 1); show(); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { act = Math.max(0, act - 1); show(); e.preventDefault(); }
+      else if (e.key === "Enter") { if (items[Math.max(act, 0)]) { choose(items[Math.max(act, 0)]); e.preventDefault(); } }
+      else if (e.key === "Escape") close();
+    });
+    box.addEventListener("mousedown", e => e.preventDefault()); // keep focus on the input
+    box.addEventListener("click", e => { const li = e.target.closest("li[data-k]"); if (li) choose(items[+li.dataset.k]); });
+    inp.addEventListener("blur", () => setTimeout(close, 150));
+  }
   function init() {
     const dl = $("ldTowns"); if (!dl) return;
-    dl.innerHTML = TOWNS.map(t => `<option value="${t.label.replace(/"/g, "&quot;")}">`).join("");
+    initSuggest();
     const sel = $("eqSys");
     sel.innerHTML = SFRS.map(([g, list]) => `<optgroup label="${g}">${list.map(r => `<option value="${SFRS_FLAT.findIndex(x => x[0] === g && x[1] === r[0])}">${r[0]} (R<sub>d</sub> ${r[1]}, R<sub>o</sub> ${r[2]})</option>`.replace(/<\/?sub>/g, "")).join("")}</optgroup>`).join("");
     sel.value = "1";
     if (!$("ldSs").value) fillTown(climate($("ldTown").value));
     $("ldTown").addEventListener("change", () => { const t = climate(val("ldTown")); if (t) { fillTown(t); getHazard(); rerun(); } });
-    $("ldTown").addEventListener("input", () => { const t = climate(val("ldTown")); if (t && document.activeElement === $("ldTown")) { fillTown(t); } });
     $("ldGet").addEventListener("click", getHazard);
     $("ldSite").addEventListener("change", getHazard);
     $("ldHere").addEventListener("click", () => {
       if (!navigator.geolocation) { $("ldHzMsg").textContent = "This browser cannot share its location."; return; }
       navigator.geolocation.getCurrentPosition(p => {
-        const la = p.coords.latitude, lo = p.coords.longitude, km = t => 6371 * Math.hypot((t.lat - la) * Math.PI / 180, (t.lon - lo) * Math.PI / 180 * Math.cos(la * Math.PI / 180));
-        const t = TOWNS.reduce((a, b) => km(b) < km(a) ? b : a);
-        $("ldTown").value = t.label; fillTown(t); getHazard();
-        setTimeout(() => { $("ldHzMsg").innerHTML += ` Nearest NBC town to you: ${t.label}, about ${f(km(t), 0)} km away.`; }, 50);
+        const la = p.coords.latitude, lo = p.coords.longitude;
+        pickAddress(`My location (${la.toFixed(4)}, ${lo.toFixed(4)})`, la, lo);
       }, () => { $("ldHzMsg").textContent = "Location permission was refused."; });
     });
     if (!isFinite(num("ldSa02"))) setTimeout(getHazard, 0);

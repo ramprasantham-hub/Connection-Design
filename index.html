@@ -192,6 +192,12 @@ table.ldt th { font-weight: 500; color: var(--muted); width: 58%; }
 table.ldt td { font-family: var(--f-mono); font-size: 0.86rem; }
 .ldimp { color: var(--accent); font-size: 0.85em; white-space: nowrap; }
 .ldsend { margin: 6px 0 4px; display: flex; flex-wrap: wrap; gap: 8px; }
+.ldloc { position: relative; }
+.ldsug { position: absolute; left: 0; right: 0; top: 100%; z-index: 40; margin: 2px 0 0; padding: 4px 0; list-style: none; background: var(--panel, #fff); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, .14); max-height: 320px; overflow-y: auto; }
+.ldsug li { padding: 7px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 1px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.ldsug li span { color: var(--ink); font-size: 14px; }
+.ldsug li small { color: var(--muted, #6b7280); font-size: 11.5px; }
+.ldsug li.on, .ldsug li:hover { background: var(--accent-soft, #e0f2fe); }
 .gauge.warn { --gc: var(--warn); }
 .badge { display: inline-flex; align-self: center; justify-self: start; font: 700 0.95rem var(--f-display); letter-spacing: 0.06em; text-transform: uppercase; padding: 7px 14px; border-radius: 999px; }
 .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin: auto 8px auto 0; }
@@ -460,8 +466,8 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
 
         <fieldset data-for="snow wind seismic climate">
           <legend>Site (NBC 2020 Appendix C)</legend>
-          <label class="full">Location<input id="ldTown" type="text" list="ldTowns" value="Vancouver (City Hall), BC" placeholder="Type a town, e.g. Calgary" autocomplete="off"></label>
-          <datalist id="ldTowns"></datalist>
+          <label class="full ldloc">Location or address<input id="ldTown" type="text" value="Vancouver (City Hall), BC" placeholder="Type an address, postal code or town" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="ldSug" aria-expanded="false"><ul id="ldSug" class="ldsug" role="listbox" hidden></ul></label>
+          <span id="ldTowns" hidden></span>
           <label data-for="snow wind seismic">Importance category<select id="ldImp"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option><option value="post">Post-disaster</option></select></label>
           <label data-for="snow">Ground snow, S<sub>s</sub> <span class="lu">kPa</span><input id="ldSs" type="number" step="0.1" min="0"></label>
           <label data-for="snow">Rain, S<sub>r</sub> <span class="lu">kPa</span><input id="ldSr" type="number" step="0.1" min="0"></label>
@@ -469,14 +475,14 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
           <label data-for="wind">Wind, q<sub>1/10</sub> <span class="lu">kPa</span><input id="ldQ10" type="number" step="0.01" min="0"></label>
           <label data-for="seismic">Latitude<input id="ldLat" type="number" step="0.0001"></label>
           <label data-for="seismic">Longitude<input id="ldLon" type="number" step="0.0001"></label>
-          <p class="hint full" data-for="snow wind climate">Picking a location fills the NBC 2020 Table C-2 values. You can overwrite them, for example for a different elevation.</p>
+          <p class="hint full" data-for="snow wind climate">Type an address, postal code or town and pick a suggestion. A Table C-2 town fills its NBC 2020 values; for an address the values come from the nearest Table C-2 town (named in the calculation). You can overwrite them, for example for a different elevation.</p>
         </fieldset>
         <fieldset data-for="seismic">
           <legend>Seismic hazard (NRCan 2020)</legend>
           <label>Site designation<select id="ldSite"><option value="A">X<sub>A</sub>, class A hard rock</option><option value="B">X<sub>B</sub>, class B rock</option><option value="C" selected>X<sub>C</sub>, class C very dense soil, soft rock</option><option value="D">X<sub>D</sub>, class D stiff soil</option><option value="E">X<sub>E</sub>, class E soft soil</option><option value="V">X<sub>V</sub>, measured V<sub>s30</sub></option><option value="F">X<sub>F</sub>, site-specific</option></select></label>
           <label data-when="ldSite=V">V<sub>s30</sub> <span class="lu">m/s</span><input id="ldVs" type="number" step="10" min="140" max="3000" value="450"></label>
-          <div class="btnrow full"><button type="button" id="ldGet">Get NRCan values</button><button type="button" id="ldHere">Nearest town to me</button></div>
-          <p class="hint full" id="ldHzMsg">NRCan 2020 values are built in for every NBC Table C-2 town (site classes A to E). For other sites, type in the values from NRCan's seismic hazard tool.</p>
+          <div class="btnrow full"><button type="button" id="ldGet">Get NRCan values</button><button type="button" id="ldHere">Use my location</button></div>
+          <p class="hint full" id="ldHzMsg">NRCan 2020 values (site classes A to E) are built in for every NBC Table C-2 town and, for a street address, interpolated from a 0.2° grid covering about 100 km around every town. For a measured V<sub>s30</sub> or a remote site, type in the values from NRCan's seismic hazard tool.</p>
           <label>S<sub>a</sub>(0.2) <span class="lu">g</span><input id="ldSa02" type="number" step="0.001" min="0"></label>
           <label>S<sub>a</sub>(0.5) <span class="lu">g</span><input id="ldSa05" type="number" step="0.001" min="0"></label>
           <label>S<sub>a</sub>(1.0) <span class="lu">g</span><input id="ldSa10" type="number" step="0.001" min="0"></label>
