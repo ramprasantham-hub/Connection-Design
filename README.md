@@ -1,6 +1,6 @@
-# CISC Connection Designer
+# RSTRUCT Design Tools
 
-A browser-based steel connection design tool following CSA S16-19 (limit states design) and the CISC Handbook of Steel Construction. Every check is shown step by step with its clause reference, and a scaled elevation draws both the supporting and supported members.
+Browser-based structural design and analysis tools for Canadian practice: steel connections to CSA S16-19 and the CISC Handbook, base plates and slabs on grade, and beam and portal frame analysis with NBCC 2020 load combinations. The home page groups the tools by category; each tool has its own link (for example `#shear`, `#beam`, `#frame`). Every check is shown step by step with its clause reference, and a scaled elevation draws both the supporting and supported members.
 
 > **Disclaimer:** This is a prototype for checking, not design sign-off. Results are not verified and must be reviewed and sealed by a licensed professional engineer. Confirm every clause, section property, table value and resistance factor against the current CSA S16 and CISC Handbook before use.
 
@@ -17,6 +17,13 @@ A browser-based steel connection design tool following CSA S16-19 (limit states 
 | HSS to HSS | Shear (+ moment when welded to a column) | HSS beam to HSS column or HSS girder: welded all round, welded shear tab with through-bolted beam, or end plate with through-bolts; HSS wall checks per AISC 360 Ch. K / CIDECT (guidance) |
 | Slab on grade | Column / post load | Plain slab: Westergaard/Ioannides interior, edge and corner stress vs MOR/SF, deflection, punching (ACI 318 plain concrete) and bearing (A23.3 10.8). Reinforced slab: Meyerhof/TR34 yield-line capacity with A23.3 mat moments, A23.3 13.3.4 punching, minimum steel and ductility checks; guidance |
 | Brace gusset (slotted HSS) | Axial | Gusset at W beam to W column flange or HSS column wall (uniform force method; HSS wall per AISC K1, guidance) |
+
+## Analysis
+
+| Tool | Covers |
+|---|---|
+| Beam analysis | Simply supported, cantilever and continuous beams (pinned, roller, fixed or free ends); point, full and partial uniform, linear and moment loads by case (D, L, S, W); NBCC 2020 combinations with pattern live load; shear, moment and deflection diagrams; reactions; S16 bending with lateral-torsional buckling, shear and deflection checks |
+| Portal frame analysis | 1–5 bays, pinned or fixed bases, gravity loads on beams, lateral point and uniform loads on columns (checked both directions); notional loads and U₂ amplification (S16 Cl. 8.4); moment, shear, axial and deflected-shape diagrams; S16 beam-column checks (Cl. 13.8, 13.9) and wind drift |
 
 Every design can be printed as a calculation report (Print report button, or Save as PDF). Planned: moment base plates on HSS columns, concrete breakout, weak-axis end plates.
 

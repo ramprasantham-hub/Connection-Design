@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#172027">
-<title>CISC Connection Designer</title>
+<title>RSTRUCT Design Tools</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -77,7 +77,23 @@ header.top .seg button.on { background: var(--bar-ink); color: var(--bar); }
 .brand h1 .code-tag { vertical-align: middle; margin-left: 6px; font-weight: 500; }
 .code-tag { font-family: var(--f-mono); font-size: 0.7rem; border: 1px solid rgba(255,255,255,0.25); color: var(--bar-muted); border-radius: 6px; padding: 4px 8px; letter-spacing: 0.04em; white-space: nowrap; }
 
-nav.types { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; margin: 14px 0 12px; }
+nav.types { display: block; margin: 18px 0 12px; }
+.homeintro { margin: 0 0 14px; color: var(--muted); font-size: 0.95rem; }
+.cat { margin: 0 0 22px; }
+.cat h2 { font: 800 1.05rem/1.2 var(--f-display); margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cat h2 span { font: 500 0.68rem var(--f-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+.cat .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+nav.types button .desc { font: 400 0.8rem/1.35 var(--f-body); color: var(--muted); margin: 2px 0 6px; }
+nav.types button { min-height: 100%; font-size: 0.98rem !important; padding: 14px !important; }
+nav.types button:hover { transform: translateY(-1px); }
+.crumb { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 12px; font-size: 0.9rem; }
+.crumb a { font-weight: 600; color: var(--ink); text-decoration: none; border: 1px solid var(--rule); background: var(--panel); border-radius: 999px; padding: 6px 12px; box-shadow: var(--shadow); }
+.crumb a:hover { border-color: var(--accent); }
+.crumb span { color: var(--muted); }
+.crumb span::after { content: " /"; }
+body.home .grid, body.home .minibar, body.home #autoBtn, body.home #printBtn, body.home .crumb { display: none !important; }
+body:not(.home) nav.types { display: none; }
+.loadrow { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 10px; border: 1px solid var(--rule); border-radius: 8px; }
 nav.types button { font: 600 0.84rem/1.25 var(--f-body); text-align: left; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); padding: 10px 10px 9px; border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; box-shadow: var(--shadow); transition: border-color 0.15s, transform 0.15s; }
 nav.types button svg { width: 52px; height: 34px; margin-bottom: 4px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 nav.types button svg .c { stroke: var(--accent); fill: var(--accent-soft); }
@@ -91,8 +107,7 @@ nav.types button.on svg .b { fill: var(--bar-muted); }
 nav.types button.on svg .c { stroke: #ef8a68; fill: rgba(239, 138, 104, 0.18); }
 nav.types button.on small { color: var(--bar-muted); }
 @media (max-width: 1100px) {
-  nav.types { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; margin-inline: -4px; padding-inline: 4px; scrollbar-width: thin; }
-  nav.types button { flex: 0 0 136px; scroll-snap-align: start; }
+
 }
 
 .disclaimer { background: var(--warn-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); border-radius: 10px; padding: 8px 14px; font-size: 0.8rem; line-height: 1.45; margin-bottom: 18px; }
@@ -278,9 +293,9 @@ details.check { background: var(--panel); border: 1px solid var(--rule); border-
   .printbtn { padding: 6px 10px; white-space: nowrap; }
   #printBtn { margin-left: auto; font-size: 0; gap: 0; padding: 7px 9px; }
   #printBtn svg { width: 17px; height: 17px; }
-  nav.types { margin-top: 10px; }
-  nav.types button { flex-basis: 118px; padding: 8px 9px; font-size: 0.8rem; }
-  nav.types button svg { width: 44px; height: 28px; }
+  .cat .cards { grid-template-columns: 1fr; gap: 8px; }
+  nav.types button { display: grid !important; grid-template-columns: 52px 1fr; column-gap: 12px; align-items: start; }
+  nav.types button svg { grid-row: span 3; }
   .disclaimer { padding: 8px 12px; font-size: 0.78rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
   .disclaimer .dtext { display: none; }
   .disclaimer.open .dtext { display: inline; }
@@ -322,10 +337,10 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <span class="mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="#fff"><path d="M4 3h18v4h-7v12h7v4H4v-4h7V7H4z"/></svg></span>
+      <span class="mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="#fff"><path d="M5 3h9.5a6.5 6.5 0 0 1 2.2 12.6L22 23h-5.2l-4.6-7H9.6v7H5zM9.6 7v5.2h4.7a2.6 2.6 0 0 0 0-5.2z"/></svg></span>
       <div>
-      <h1>CISC Connection Designer <span class="code-tag">CSA S16-19 · LSD</span></h1>
-      <p>Steel connection design to CSA S16 and the CISC Handbook, with every check shown step by step.</p>
+      <h1>RSTRUCT Design Tools <span class="code-tag">CSA S16 · A23.3 · NBCC</span></h1>
+      <p>Structural design and analysis tools for Canadian practice, with every check shown step by step.</p>
       </div>
     </div>
     <div class="units">
@@ -337,17 +352,27 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     </div>
   </header>
 
-  <nav class="types" aria-label="Connection type" id="types">
-    <button type="button" data-type="shear" class="on"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M6 2v28M12 2v28M14 11h32M14 21h32"/><rect class="c" x="12" y="12.5" width="10" height="7"/><circle class="b" cx="18" cy="14.8" r="0.9"/><circle class="b" cx="18" cy="17.3" r="0.9"/></svg>Shear tab<small>Shear</small></button>
-    <button type="button" data-type="moment"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M6 2v28M12 2v28M14 11h32M14 21h32"/><path class="c" d="M12 9h17v2H12zM12 21h17v2H12z"/><rect class="c" x="12" y="13" width="7" height="6"/></svg>Bolted flange plate<small>Moment + shear</small></button>
-    <button type="button" data-type="endplate"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M6 2v28M12 2v28M15.5 11h30.5M15.5 21h30.5"/><rect class="c" x="12" y="6" width="3.5" height="20"/><circle class="b" cx="10" cy="8" r="0.9"/><circle class="b" cx="10" cy="24" r="0.9"/></svg>Extended end plate<small>Moment + shear</small></button>
-    <button type="button" data-type="angle"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M6 2v28M12 2v28M15 11h31M15 21h31"/><path class="c" d="M12 12.5h8v7h-8z"/><path class="c" d="M12 12.5h2v7"/></svg>Clip angles<small>Shear</small></button>
-    <button type="button" data-type="brace"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M6 2v28M12 2v28M12 5h34M12 9h34"/><path class="c" d="M12 9h15L12 22z"/><path d="M16 13l22 15M20 10.5l22 15"/></svg>Brace gusset<small>Axial</small></button>
-    <button type="button" data-type="splice"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M2 11h21M25 11h21M2 21h21M25 21h21"/><path class="c" d="M13 8h22v2H13zM13 22h22v2H13z"/><rect class="c" x="16" y="13" width="16" height="6"/></svg>Beam / column splice<small>Moment + shear + axial</small></button>
-    <button type="button" data-type="base"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M18 2v20M30 2v20M18 12h12"/><path class="c" d="M10 22h28v3H10z"/><path d="M4 25h40M14 25v5M34 25v5"/><path d="M6 30h36" stroke-dasharray="2 2"/></svg>Base plate<small>Axial + shear + moment</small></button>
-    <button type="button" data-type="hss"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M6 2v28M14 2v28"/><path d="M8 2v28M12 2v28" stroke-dasharray="2 2"/><path d="M15 10h31M15 22h31"/><path d="M15 12h31M15 20h31" stroke-dasharray="2 2"/><path class="c" d="M14 9.5v13"/></svg>HSS to HSS<small>Shear + moment</small></button>
-    <button type="button" data-type="slab"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M20 2v14M28 2v14M20 9h8"/><path class="c" d="M15 16h18v2H15z"/><path d="M2 18h44v6H2z"/><path d="M2 28h44" stroke-dasharray="2 2"/><path d="M24 20l-6 6M24 20l6 6" stroke-dasharray="1.5 1.5"/></svg>Slab on grade<small>Column / post load</small></button>
+  <nav class="types" aria-label="Tools" id="types">
+    <p class="homeintro">Choose a tool. Every result shows the clause and the arithmetic behind it.</p>
+    <section class="cat"><h2>Steel connections <span>CSA S16-19</span></h2><div class="cards">
+    <button type="button" data-type="shear"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M6 2v28M12 2v28M14 11h32M14 21h32"/><rect class="c" x="12" y="12.5" width="10" height="7"/><circle class="b" cx="18" cy="14.8" r="0.9"/><circle class="b" cx="18" cy="17.3" r="0.9"/></svg>Shear tab<span class="desc">Single plate to W or HSS columns and girders, bolted or welded to the beam</span><small>Shear</small></button>
+    <button type="button" data-type="angle"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M6 2v28M12 2v28M15 11h31M15 21h31"/><path class="c" d="M12 12.5h8v7h-8z"/><path class="c" d="M12 12.5h2v7"/></svg>Clip angles<span class="desc">Single or double clip angles, bolted or welded legs</span><small>Shear</small></button>
+    <button type="button" data-type="moment"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M6 2v28M12 2v28M14 11h32M14 21h32"/><path class="c" d="M12 9h17v2H12zM12 21h17v2H12z"/><rect class="c" x="12" y="13" width="7" height="6"/></svg>Bolted flange plate<span class="desc">Bolted flange plates to W column flanges or HSS walls</span><small>Moment + shear</small></button>
+    <button type="button" data-type="endplate"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M6 2v28M12 2v28M15.5 11h30.5M15.5 21h30.5"/><rect class="c" x="12" y="6" width="3.5" height="20"/><circle class="b" cx="10" cy="8" r="0.9"/><circle class="b" cx="10" cy="24" r="0.9"/></svg>Extended end plate<span class="desc">Four-bolt extended end plate, with column side checks</span><small>Moment + shear</small></button>
+    <button type="button" data-type="brace"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M6 2v28M12 2v28M12 5h34M12 9h34"/><path class="c" d="M12 9h15L12 22z"/><path d="M16 13l22 15M20 10.5l22 15"/></svg>Brace gusset<span class="desc">Slotted HSS brace to gusset: Whitmore, Thornton, UFM, Type LD/MD</span><small>Axial</small></button>
+    <button type="button" data-type="splice"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M2 11h21M25 11h21M2 21h21M25 21h21"/><path class="c" d="M13 8h22v2H13zM13 22h22v2H13z"/><rect class="c" x="16" y="13" width="16" height="6"/></svg>Beam / column splice<span class="desc">Bolted flange and web plate splices for beams and columns</span><small>Moment + shear + axial</small></button>
+    <button type="button" data-type="hss"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M6 2v28M14 2v28"/><path d="M8 2v28M12 2v28" stroke-dasharray="2 2"/><path d="M15 10h31M15 22h31"/><path d="M15 12h31M15 20h31" stroke-dasharray="2 2"/><path class="c" d="M14 9.5v13"/></svg>HSS to HSS<span class="desc">HSS beam to HSS column or girder: welded, shear tab or end plate</span><small>Shear + moment</small></button>
+    </div></section>
+    <section class="cat"><h2>Base plates and foundations <span>CSA S16 · A23.3</span></h2><div class="cards">
+    <button type="button" data-type="base"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M18 2v20M30 2v20M18 12h12"/><path class="c" d="M10 22h28v3H10z"/><path d="M4 25h40M14 25v5M34 25v5"/><path d="M6 30h36" stroke-dasharray="2 2"/></svg>Base plate<span class="desc">Column base plates with anchor rods, A23.3 anchorage and shear lug</span><small>Axial + shear + moment</small></button>
+    <button type="button" data-type="slab"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M20 2v14M28 2v14M20 9h8"/><path class="c" d="M15 16h18v2H15z"/><path d="M2 18h44v6H2z"/><path d="M2 28h44" stroke-dasharray="2 2"/><path d="M24 20l-6 6M24 20l6 6" stroke-dasharray="1.5 1.5"/></svg>Slab on grade<span class="desc">Column or post load on a plain or reinforced slab on grade</span><small>Column / post load</small></button>
+    </div></section>
+    <section class="cat"><h2>Structural analysis <span>NBCC 2020 · CSA S16-19</span></h2><div class="cards">
+    <button type="button" data-type="analysis" data-kind="ss"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 14h40"/><path class="c" d="M8 4h32v6H8z"/><path d="M4 14l-3 6h6zM44 14l-3 6h6z"/><path d="M4 26q20 -10 40 0" stroke-dasharray="2 2"/></svg>Beam analysis<span class="desc">Simply supported, cantilever and continuous beams with point, uniform, partial, linear and moment loads</span><small>Shear · moment · deflection</small></button>
+    <button type="button" data-type="analysis" data-kind="portal"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M10 30V6h28v24"/><path d="M7 30h6M35 30h6"/><path class="c" d="M2 6h6"/><path d="M8 6l-3 -2v4z"/><path d="M10 6q14 8 28 0" stroke-dasharray="2 2"/></svg>Portal frame analysis<span class="desc">Single or multi-bay portal frames, pinned or fixed bases, gravity and lateral loads</span><small>Frame · S16 Cl. 8.4</small></button>
+    </div></section>
   </nav>
+  <div class="crumb" id="crumb"><a href="#" id="homeBtn">← All tools</a><span id="crumbCat">Steel connections</span><b id="crumbName">Shear tab</b></div>
 
   <div class="disclaimer" role="note">
     <strong>Prototype for checking, not design sign-off.</strong><button type="button" class="dmore" id="dMore" aria-expanded="false">Read more</button><span class="dtext"> Results are not verified and must be reviewed and sealed by a licensed professional engineer. Confirm every clause, section property, table value and resistance factor against the current CSA S16 and CISC Handbook of Steel Construction before use.</span>
@@ -550,6 +575,109 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
           <p class="hint">k on top of the compacted base, as a plate-load value (about 27 MPa/m = 100 pci for medium subgrade). Joint stress reduction: 0 for a free edge, about 20 to 25% for doweled or well-interlocked joints (PCA guidance). Unreinforced: elastic tension against the modulus of rupture. Reinforced: ultimate yield-line capacity of the mats (Meyerhof, as in Concrete Society TR34) and punching with the steel depth; light shrinkage mesh near mid-depth should be treated as unreinforced.</p>
         </fieldset>
 
+        <fieldset data-for="analysis">
+          <legend>Structure</legend>
+          <label class="full">Structure<select id="anKind"><option value="ss">Simply supported beam</option><option value="cant">Cantilever beam</option><option value="cont">Continuous beam / propped or fixed-end beam</option><option value="portal">Portal frame</option></select></label>
+          <label data-when="anKind=cont,portal"><span id="anNLbl">Number of spans</span><select id="anN"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <label data-when="anKind=portal">Column height, H <span class="u">m</span><input id="anH" type="number" step="0.1" value="6"></label>
+          <label><span id="anL1Lbl">Span, L<sub>1</sub></span> <span class="u">m</span><input id="anL1" type="number" step="0.1" value="6"></label>
+          <label data-when="anKind=cont,portal;anN=2,3,4,5">L<sub>2</sub> <span class="u">m</span><input id="anL2" type="number" step="0.1" value="6"></label>
+          <label data-when="anKind=cont,portal;anN=3,4,5">L<sub>3</sub> <span class="u">m</span><input id="anL3" type="number" step="0.1" value="6"></label>
+          <label data-when="anKind=cont,portal;anN=4,5">L<sub>4</sub> <span class="u">m</span><input id="anL4" type="number" step="0.1" value="6"></label>
+          <label data-when="anKind=cont,portal;anN=5">L<sub>5</sub> <span class="u">m</span><input id="anL5" type="number" step="0.1" value="6"></label>
+          <label data-when="anKind=cont">Left end<select id="anEndL"><option value="pin">Pinned</option><option value="roller">Roller</option><option value="fixed">Fixed</option><option value="free">Free (cantilever)</option></select></label>
+          <label data-when="anKind=cont">Right end<select id="anEndR"><option value="roller">Roller</option><option value="pin">Pinned</option><option value="fixed">Fixed</option><option value="free">Free (cantilever)</option></select></label>
+          <label data-when="anKind=portal">Column bases<select id="anBase"><option value="pin">Pinned</option><option value="fixed">Fixed</option></select></label>
+          <p class="hint full">Cantilever: fixed at the left end, a is measured from the support. Continuous: interior supports are rollers.</p>
+        </fieldset>
+        <fieldset data-for="analysis">
+          <legend>Members</legend>
+          <label><span id="anSecLbl">Beam</span><select id="anSec"></select></label>
+          <label data-when="anKind=portal">Columns<select id="anCol"></select></label>
+          <label>Steel<select id="anSt" class="steel-w"></select></label>
+          <label class="check full"><input id="anSW" type="checkbox" checked> Include member self-weight (dead load)</label>
+          <label class="full">Compression flange of beams<select id="anLuK"><option value="cont">Continuously braced (deck or slab)</option><option value="span">Braced at supports only</option><option value="spacing">Braced at a set spacing</option></select></label>
+          <label data-when="anLuK=spacing">Brace spacing <span class="u">m</span><input id="anLb" type="number" step="0.1" value="2"></label>
+          <label data-when="anKind=portal">Column weak-axis unbraced length (0 = H) <span class="u">m</span><input id="anCLy" type="number" step="0.1" value="0"></label>
+        </fieldset>
+        <fieldset data-for="analysis">
+          <legend>Loads (specified)</legend>
+          <p class="hint full">Enter specified (unfactored) loads; NBCC 2020 combinations are applied. Gravity loads act downward; lateral loads act to the right and are also checked reversed. Span = beam span or bay; for lateral loads it is the column line.</p>
+          <div class="loadrow full">
+            <label>Load 1<select id="anT1"><option value="none">None</option><option value="point">Point load</option><option value="udl">Uniform, full span</option><option value="part">Uniform, partial</option><option value="lin">Linear (triangular / trapezoid)</option><option value="moment">Applied moment</option><option value="latp" class="pf">Lateral point at column top</option><option value="latw" class="pf">Lateral uniform on column</option></select></label>
+            <label data-when="anT1=point,udl,part,lin,moment,latp,latw">Case<select id="anC1"><option value="D">Dead, D</option><option value="L">Live, L</option><option value="S">Snow, S</option><option value="W">Wind, W</option></select></label>
+            <label data-when="anT1=point,udl,part,lin,moment,latp,latw;anKind=cont,portal"><span class="anSL">Span</span><select id="anS1" class="anSpanSel"><option value="0">All</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+            <label data-when="anT1=point,latp">P <span class="u">kN</span><input id="anP1" type="number" step="1" value="20"></label>
+            <label data-when="anT1=udl,part,lin,latw">w<sub>1</sub> <span class="u">kN/m</span><input id="anW1" type="number" step="0.5" value="5"></label>
+            <label data-when="anT1=lin">w<sub>2</sub> <span class="u">kN/m</span><input id="anV1" type="number" step="0.5" value="0"></label>
+            <label data-when="anT1=moment">M (clockwise +) <span class="u">kN·m</span><input id="anM1" type="number" step="1" value="10"></label>
+            <label data-when="anT1=point,part,lin,moment,latw">a, from start <span class="u">m</span><input id="anA1" type="number" step="0.1" min="0" value="0"></label>
+            <label data-when="anT1=part,lin,latw">b, to <span class="u">m</span><input id="anB1" type="number" step="0.1" min="0" value="0"></label>
+          </div>
+          <div class="loadrow full" data-when="anT1=point,udl,part,lin,moment,latp,latw|anT2=point,udl,part,lin,moment,latp,latw">
+            <label>Load 2<select id="anT2"><option value="none">None</option><option value="point">Point load</option><option value="udl">Uniform, full span</option><option value="part">Uniform, partial</option><option value="lin">Linear (triangular / trapezoid)</option><option value="moment">Applied moment</option><option value="latp" class="pf">Lateral point at column top</option><option value="latw" class="pf">Lateral uniform on column</option></select></label>
+            <label data-when="anT2=point,udl,part,lin,moment,latp,latw">Case<select id="anC2"><option value="D">Dead, D</option><option value="L">Live, L</option><option value="S">Snow, S</option><option value="W">Wind, W</option></select></label>
+            <label data-when="anT2=point,udl,part,lin,moment,latp,latw;anKind=cont,portal"><span class="anSL">Span</span><select id="anS2" class="anSpanSel"><option value="0">All</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+            <label data-when="anT2=point,latp">P <span class="u">kN</span><input id="anP2" type="number" step="1" value="20"></label>
+            <label data-when="anT2=udl,part,lin,latw">w<sub>1</sub> <span class="u">kN/m</span><input id="anW2" type="number" step="0.5" value="5"></label>
+            <label data-when="anT2=lin">w<sub>2</sub> <span class="u">kN/m</span><input id="anV2" type="number" step="0.5" value="0"></label>
+            <label data-when="anT2=moment">M (clockwise +) <span class="u">kN·m</span><input id="anM2" type="number" step="1" value="10"></label>
+            <label data-when="anT2=point,part,lin,moment,latw">a, from start <span class="u">m</span><input id="anA2" type="number" step="0.1" min="0" value="0"></label>
+            <label data-when="anT2=part,lin,latw">b, to <span class="u">m</span><input id="anB2" type="number" step="0.1" min="0" value="0"></label>
+          </div>
+          <div class="loadrow full" data-when="anT2=point,udl,part,lin,moment,latp,latw|anT3=point,udl,part,lin,moment,latp,latw">
+            <label>Load 3<select id="anT3"><option value="none">None</option><option value="point">Point load</option><option value="udl">Uniform, full span</option><option value="part">Uniform, partial</option><option value="lin">Linear (triangular / trapezoid)</option><option value="moment">Applied moment</option><option value="latp" class="pf">Lateral point at column top</option><option value="latw" class="pf">Lateral uniform on column</option></select></label>
+            <label data-when="anT3=point,udl,part,lin,moment,latp,latw">Case<select id="anC3"><option value="D">Dead, D</option><option value="L">Live, L</option><option value="S">Snow, S</option><option value="W">Wind, W</option></select></label>
+            <label data-when="anT3=point,udl,part,lin,moment,latp,latw;anKind=cont,portal"><span class="anSL">Span</span><select id="anS3" class="anSpanSel"><option value="0">All</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+            <label data-when="anT3=point,latp">P <span class="u">kN</span><input id="anP3" type="number" step="1" value="20"></label>
+            <label data-when="anT3=udl,part,lin,latw">w<sub>1</sub> <span class="u">kN/m</span><input id="anW3" type="number" step="0.5" value="5"></label>
+            <label data-when="anT3=lin">w<sub>2</sub> <span class="u">kN/m</span><input id="anV3" type="number" step="0.5" value="0"></label>
+            <label data-when="anT3=moment">M (clockwise +) <span class="u">kN·m</span><input id="anM3" type="number" step="1" value="10"></label>
+            <label data-when="anT3=point,part,lin,moment,latw">a, from start <span class="u">m</span><input id="anA3" type="number" step="0.1" min="0" value="0"></label>
+            <label data-when="anT3=part,lin,latw">b, to <span class="u">m</span><input id="anB3" type="number" step="0.1" min="0" value="0"></label>
+          </div>
+          <div class="loadrow full" data-when="anT3=point,udl,part,lin,moment,latp,latw|anT4=point,udl,part,lin,moment,latp,latw">
+            <label>Load 4<select id="anT4"><option value="none">None</option><option value="point">Point load</option><option value="udl">Uniform, full span</option><option value="part">Uniform, partial</option><option value="lin">Linear (triangular / trapezoid)</option><option value="moment">Applied moment</option><option value="latp" class="pf">Lateral point at column top</option><option value="latw" class="pf">Lateral uniform on column</option></select></label>
+            <label data-when="anT4=point,udl,part,lin,moment,latp,latw">Case<select id="anC4"><option value="D">Dead, D</option><option value="L">Live, L</option><option value="S">Snow, S</option><option value="W">Wind, W</option></select></label>
+            <label data-when="anT4=point,udl,part,lin,moment,latp,latw;anKind=cont,portal"><span class="anSL">Span</span><select id="anS4" class="anSpanSel"><option value="0">All</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+            <label data-when="anT4=point,latp">P <span class="u">kN</span><input id="anP4" type="number" step="1" value="20"></label>
+            <label data-when="anT4=udl,part,lin,latw">w<sub>1</sub> <span class="u">kN/m</span><input id="anW4" type="number" step="0.5" value="5"></label>
+            <label data-when="anT4=lin">w<sub>2</sub> <span class="u">kN/m</span><input id="anV4" type="number" step="0.5" value="0"></label>
+            <label data-when="anT4=moment">M (clockwise +) <span class="u">kN·m</span><input id="anM4" type="number" step="1" value="10"></label>
+            <label data-when="anT4=point,part,lin,moment,latw">a, from start <span class="u">m</span><input id="anA4" type="number" step="0.1" min="0" value="0"></label>
+            <label data-when="anT4=part,lin,latw">b, to <span class="u">m</span><input id="anB4" type="number" step="0.1" min="0" value="0"></label>
+          </div>
+          <div class="loadrow full" data-when="anT4=point,udl,part,lin,moment,latp,latw|anT5=point,udl,part,lin,moment,latp,latw">
+            <label>Load 5<select id="anT5"><option value="none">None</option><option value="point">Point load</option><option value="udl">Uniform, full span</option><option value="part">Uniform, partial</option><option value="lin">Linear (triangular / trapezoid)</option><option value="moment">Applied moment</option><option value="latp" class="pf">Lateral point at column top</option><option value="latw" class="pf">Lateral uniform on column</option></select></label>
+            <label data-when="anT5=point,udl,part,lin,moment,latp,latw">Case<select id="anC5"><option value="D">Dead, D</option><option value="L">Live, L</option><option value="S">Snow, S</option><option value="W">Wind, W</option></select></label>
+            <label data-when="anT5=point,udl,part,lin,moment,latp,latw;anKind=cont,portal"><span class="anSL">Span</span><select id="anS5" class="anSpanSel"><option value="0">All</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+            <label data-when="anT5=point,latp">P <span class="u">kN</span><input id="anP5" type="number" step="1" value="20"></label>
+            <label data-when="anT5=udl,part,lin,latw">w<sub>1</sub> <span class="u">kN/m</span><input id="anW5" type="number" step="0.5" value="5"></label>
+            <label data-when="anT5=lin">w<sub>2</sub> <span class="u">kN/m</span><input id="anV5" type="number" step="0.5" value="0"></label>
+            <label data-when="anT5=moment">M (clockwise +) <span class="u">kN·m</span><input id="anM5" type="number" step="1" value="10"></label>
+            <label data-when="anT5=point,part,lin,moment,latw">a, from start <span class="u">m</span><input id="anA5" type="number" step="0.1" min="0" value="0"></label>
+            <label data-when="anT5=part,lin,latw">b, to <span class="u">m</span><input id="anB5" type="number" step="0.1" min="0" value="0"></label>
+          </div>
+          <div class="loadrow full" data-when="anT5=point,udl,part,lin,moment,latp,latw|anT6=point,udl,part,lin,moment,latp,latw">
+            <label>Load 6<select id="anT6"><option value="none">None</option><option value="point">Point load</option><option value="udl">Uniform, full span</option><option value="part">Uniform, partial</option><option value="lin">Linear (triangular / trapezoid)</option><option value="moment">Applied moment</option><option value="latp" class="pf">Lateral point at column top</option><option value="latw" class="pf">Lateral uniform on column</option></select></label>
+            <label data-when="anT6=point,udl,part,lin,moment,latp,latw">Case<select id="anC6"><option value="D">Dead, D</option><option value="L">Live, L</option><option value="S">Snow, S</option><option value="W">Wind, W</option></select></label>
+            <label data-when="anT6=point,udl,part,lin,moment,latp,latw;anKind=cont,portal"><span class="anSL">Span</span><select id="anS6" class="anSpanSel"><option value="0">All</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+            <label data-when="anT6=point,latp">P <span class="u">kN</span><input id="anP6" type="number" step="1" value="20"></label>
+            <label data-when="anT6=udl,part,lin,latw">w<sub>1</sub> <span class="u">kN/m</span><input id="anW6" type="number" step="0.5" value="5"></label>
+            <label data-when="anT6=lin">w<sub>2</sub> <span class="u">kN/m</span><input id="anV6" type="number" step="0.5" value="0"></label>
+            <label data-when="anT6=moment">M (clockwise +) <span class="u">kN·m</span><input id="anM6" type="number" step="1" value="10"></label>
+            <label data-when="anT6=point,part,lin,moment,latw">a, from start <span class="u">m</span><input id="anA6" type="number" step="0.1" min="0" value="0"></label>
+            <label data-when="anT6=part,lin,latw">b, to <span class="u">m</span><input id="anB6" type="number" step="0.1" min="0" value="0"></label>
+          </div>
+        </fieldset>
+        <fieldset data-for="analysis">
+          <legend>Limits and display</legend>
+          <label>Live deflection, span /<input id="anDefL" type="number" step="10" value="360"></label>
+          <label>Total deflection, span /<input id="anDefT" type="number" step="10" value="240"></label>
+          <label data-when="anKind=portal">Wind drift, H /<input id="anDrift" type="number" step="50" value="400"></label>
+          <label class="full">Diagrams show<select id="anShow"><option value="env">Envelope of factored combinations</option><option value="D">Specified dead, D</option><option value="L">Specified live, L</option><option value="S">Specified snow, S</option><option value="W">Specified wind, W</option><option value="svc">Specified total, D + L + S + W</option></select></label>
+        </fieldset>
+
         <fieldset data-for="hss">
           <legend>HSS to HSS joint</legend>
           <label class="full">Joint<select id="hfJ"><option value="column">HSS beam to HSS column wall</option><option value="girder">HSS beam to HSS girder wall (beam to beam)</option></select></label>
@@ -686,6 +814,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
   <footer>
     <p>Method: limit states design to CSA S16-19. Imperial mode converts inputs and results; all calculations run in SI. Bolt groups use the elastic method, which is conservative compared with the instantaneous centre tables in the CISC Handbook. Weld groups use an elastic line analysis with the directional strength increase of Cl. 13.13.2.2. Flange force in moment connections is M<sub>f</sub> divided by the distance between flange plate centroids.</p>
     <p>HSS to HSS joints (HSS beam to HSS column or HSS girder) cover a beam welded all round to the wall (shear, plus moment at a column), a welded shear tab with the beam through-bolted, and an end plate with through-bolts. HSS wall and weld checks follow AISC 360-16 Chapter K and CIDECT as guidance, because CSA S16 has no HSS joint clauses; girder torsion from a one-sided beam is flagged but not checked.</p>
+    <p>Beam and portal frame analysis: a linear elastic, first-order stiffness analysis with the NBCC 2020 load combinations (Table 4.1.3.2-A) and pattern live load on continuous spans (Cl. 4.1.5.3). Portal frames include notional lateral loads and U₂ sway amplification (CSA S16-19 Cl. 8.4). W members are checked for bending with lateral-torsional buckling (Cl. 13.5, 13.6), shear (Cl. 13.4) and axial load with bending (Cl. 13.8, 13.9), using properties computed from the tabulated d, b, t and w. Deflection limits are user inputs.</p>
     <p>Slab on grade: a column or post load through a base plate on a plain or reinforced concrete slab. Slab tension uses the Westergaard equations as corrected by Ioannides et al. (1985) for interior, edge and corner loads, against the modulus of rupture 0.6λ√f′c (CSA A23.3 Cl. 8.6.4) divided by a safety factor, as in ACI 360R and PCA practice. Punching uses the plain-concrete two-way shear of ACI 318 Cl. 14.5.5 with no subgrade relief, and bearing uses CSA A23.3 Cl. 10.8. For a reinforced slab, the ultimate capacity uses Meyerhof yield-line formulas (as in Concrete Society TR34) with mat moment resistances to CSA A23.3 Cl. 10.1, and punching uses CSA A23.3 Cl. 13.3.4 with the bottom-mat depth. These are guidance; CSA A23.3 has no slab-on-grade design clauses.</p>
     <p>Base plates cover axial load, shear and strong-axis moment on W columns (moment by the rectangular stress block of AISC Design Guide 1, as guidance); anchor rods are checked for concrete breakout, pull-out, side-face blowout and pry-out to CSA A23.3-19 Clause 17, or for required anchor reinforcement, and an optional shear lug is checked as guidance. End plate and brace connections work at W column flanges and HSS column walls (HSS wall checks are guidance). HSS beams are available on shear tabs. Column panel zone shear and stiffeners are checked for moment connections, and brace connections can be capacity designed for Type LD or MD braced frames (Clause 27). Not yet covered: local web buckling at copes, beam flexural capacity with flange holes, and other seismic systems.</p>
   </footer>
@@ -769,7 +898,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
   let UNITS = "si";
   const dispName = k => UNITS === "imp" && IMPN[k] ? IMPN[k] : k.replace(/x/g, "×");
   function relabelSections() {
-    ["col", "bm", "brc", "ang", "sps", "bpc", "hfSup", "hfBm", "sgCol"].forEach(id => $(id).querySelectorAll("option").forEach(o => { o.textContent = dispName(o.value); }));
+    ["col", "bm", "brc", "ang", "sps", "bpc", "hfSup", "hfBm", "sgCol", "anSec", "anCol"].forEach(id => $(id).querySelectorAll("option").forEach(o => { o.textContent = dispName(o.value); }));
   }
   const hss = k => { const [B, t] = HSS[k]; return { name: dispName(k), B, t, d: B, b: B, w: t, hss: true }; };
   const hssb = k => { const [H, Bw, t] = HSSB[k]; return { name: dispName(k), d: H, b: Bw, t, w: t, hss: true }; };
@@ -820,6 +949,36 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
   $("hfBm").innerHTML = `<optgroup label="Rectangular HSS">${opts(Object.keys(HSSB), hName)}</optgroup><optgroup label="Square HSS">${opts(Object.keys(HSS), hName)}</optgroup>`;
   $("hfBm").value = "HSS305x203x9.5";
   $("hfJ").addEventListener("input", fillHF);
+  $("anSec").innerHTML = opts(Object.keys(W), wName); $("anSec").value = "W310x39";
+  $("anCol").innerHTML = opts(Object.keys(W), wName); $("anCol").value = "W310x60";
+  // analysis: defaults when the structure type changes; lateral load options only for portal frames
+  const AN_DEF = {
+    ss: { L: [6], sec: "W310x39", rows: [["udl", "D", 0, 5], ["udl", "L", 0, 10]] },
+    cant: { L: [3], sec: "W310x60", rows: [["udl", "D", 0, 5], ["point", "L", 0, 0, 20, 3]] },
+    cont: { L: [6, 6, 6], n: 3, sec: "W310x39", rows: [["udl", "D", 0, 5], ["udl", "L", 0, 10]] },
+    portal: { L: [12], n: 1, H: 6, sec: "W460x52", col: "W360x79", base: "fixed", rows: [["udl", "D", 0, 4], ["udl", "S", 0, 8], ["latp", "W", 1, 0, 15], ["latw", "W", 1, 3]] },
+  };
+  const setQ = (id, si) => { const el = $(id), q = U[el.dataset.q]; el.value = imp(UNITS) && q ? +(si * q.k).toFixed(2) : si; delete el.dataset.si; };
+  function anDefaults() {
+    const k = $("anKind").value, d = AN_DEF[k];
+    d.L.forEach((L, i) => setQ("anL" + (i + 1), L));
+    if (d.n) $("anN").value = d.n; if (d.H) setQ("anH", d.H);
+    $("anSec").value = d.sec; if (d.col) $("anCol").value = d.col;
+    for (let i = 1; i <= 6; i++) { const r = d.rows[i - 1] || ["none", "D", 0, 5]; $("anT" + i).value = r[0]; $("anC" + i).value = r[1]; $("anS" + i).value = r[2]; setQ("anW" + i, r[3] || 5); setQ("anP" + i, r[4] || 20); setQ("anA" + i, r[5] || 0); setQ("anB" + i, 0); setQ("anV" + i, 0); }
+    if (k === "cont") { $("anEndL").value = "pin"; $("anEndR").value = "roller"; }
+    if (d.base) $("anBase").value = d.base;
+    anLabels(); relabelSections();
+  }
+  function anLabels() {
+    const k = $("anKind").value, pf = k === "portal";
+    $("anNLbl").textContent = pf ? "Number of bays" : "Number of spans";
+    $("anL1Lbl").innerHTML = pf ? "Bay width, L<sub>1</sub>" : k === "cant" ? "Length, L" : k === "ss" ? "Span, L" : "Span, L<sub>1</sub>";
+    $("anSecLbl").textContent = pf ? "Beams" : "Beam";
+    document.querySelectorAll("#f option.pf").forEach(o => { o.disabled = !pf; o.hidden = !pf; });
+    for (let i = 1; i <= 6; i++) { if (!pf && /^lat/.test($("anT" + i).value)) $("anT" + i).value = "none"; $("anS" + i).closest("label").querySelector(".anSL").textContent = /^lat/.test($("anT" + i).value) ? "Column line" : pf ? "Bay" : "Span"; }
+  }
+  $("anKind").addEventListener("input", anDefaults);
+  $("f").addEventListener("input", e => { if (/^anT\d/.test(e.target.id)) anLabels(); });
   $("sgCol").innerHTML = `<optgroup label="W shapes">${opts(Object.keys(W), wName)}</optgroup><optgroup label="Square HSS">${opts(Object.keys(HSS), hName)}</optgroup>`; $("sgCol").value = "W250x67";
   document.querySelectorAll(".steel-p").forEach(el => { el.innerHTML = opts(["350W", "300W", "A572", "A36"], k => STEEL[k].name); el.value = "350W"; });
 
@@ -832,8 +991,10 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     moment: { si: "kN·m", imp: "kip·ft", k: 0.737562,    dp: 2 },
     stress: { si: "MPa",  imp: "ksi",    k: 0.145038,    dp: 2 },
     subgr:  { si: "MPa/m", imp: "pci",   k: 3.684,       dp: 0 },
+    span:   { si: "m",    imp: "ft",     k: 3.28084,     dp: 2 },
+    wdist:  { si: "kN/m", imp: "kip/ft", k: 0.0685218,   dp: 2 },
   };
-  const qOf = txt => ({ "mm": "len", "kN": "force", "kN·m": "moment", "MPa": "stress", "MPa/m": "subgr" })[txt.trim()];
+  const qOf = txt => ({ "mm": "len", "kN": "force", "kN·m": "moment", "MPa": "stress", "MPa/m": "subgr", "m": "span", "kN/m": "wdist" })[txt.trim()];
   const THK = ["tp", "tfp", "tep", "tg", "D", "Dfp", "Dfl", "Dwe", "Da", "Dbr", "Dge", "Dtb", "Dab", "tL", "DL", "hftp", "hfept", "hfD", "hfDt", "hfDe"];
   document.querySelectorAll("label .u").forEach(sp => {
     const q = qOf(sp.textContent), inp = sp.parentElement.querySelector("input");
@@ -854,12 +1015,12 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
       const thk = THK.includes(inp.id), len = inp.dataset.q === "len";
       if (u === "imp") {
         // snap to practical imperial sizes: 1/16 in for plates and welds, 1/4 in for other dimensions
-        const x = cur * q.k, inc = !len ? 0.5 : thk ? 1 / 16 : 0.25;
+        const x = cur * q.k, inc = inp.dataset.q === "wdist" ? 0.01 : inp.dataset.q === "span" ? 0.25 : !len ? 0.5 : thk ? 1 / 16 : 0.25;
         inp.dataset.si = cur; inp.value = +(Math.max(inc, Math.round(x / inc) * inc)).toFixed(4); inp.dataset.shown = inp.value;
-        inp.step = !len ? "0.5" : thk ? "0.0625" : "0.25";
+        inp.step = inp.dataset.q === "wdist" ? "0.05" : !len ? "0.5" : thk ? "0.0625" : "0.25";
       } else {
-        const x = cur / q.k, inc = !len ? 1 : thk ? 1 : 5;
-        inp.value = inp.dataset.shown === inp.value && inp.dataset.si ? inp.dataset.si : Math.max(inc, Math.round(x / inc) * inc);
+        const x = cur / q.k, inc = inp.dataset.q === "span" ? 0.05 : inp.dataset.q === "wdist" ? 0.1 : !len ? 1 : thk ? 1 : 5;
+        inp.value = inp.dataset.shown === inp.value && inp.dataset.si ? inp.dataset.si : +(Math.round(x / inc) * inc).toFixed(3);
         inp.step = "1";
       }
     });
@@ -887,7 +1048,11 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
       angN: $("angN").value, attb: $("attb").value, nca: +$("nca").value, sca: v("sca"), ha: v("ha"), Dab: v("Dab"),
       ang: $("ang").value, ast: STEEL[$("ast").value], att: $("att").value, na: Math.max(2, Math.round(v("na"))), sa: v("sa"), leva: v("leva"), g1: v("g1"), g2: v("g2"), Da: v("Da"),
       tep: v("tep"), bep: v("bep"), gep: v("gep"), pf: v("pf"), de: v("de"), epst: STEEL[$("epst").value], Dfl: v("Dfl"), Dwe: v("Dwe"),
-      sgP: v("sgP"), sgPf: v("sgPf"), sgc1: v("sgc1"), sgc2: v("sgc2"), sgLoc: $("sgLoc").value, sgCol: $("sgCol").value, sgh: v("sgh"), sgfc: v("sgfc"), sgk: v("sgk"), sgSF: v("sgSF"), sgLT: v("sgLT"), sgJ: v("sgJ"), sgType: $("sgType").value, sgMat: $("sgMat").value, sgBar: $("sgBar").value, sgSp: v("sgSp"), sgCov: v("sgCov"), sgfy: v("sgfy"),
+      sgP: v("sgP"), sgPf: v("sgPf"), sgc1: v("sgc1"), sgc2: v("sgc2"), sgLoc: $("sgLoc").value, sgCol: $("sgCol").value, sgh: v("sgh"), sgfc: v("sgfc"), sgk: v("sgk"), sgSF: v("sgSF"), sgLT: v("sgLT"), sgJ: v("sgJ"), sgType: $("sgType").value,
+      anKind: $("anKind").value, anN: +$("anN").value, anL: [1, 2, 3, 4, 5].map(k => v("anL" + k) * 1000), anH: v("anH") * 1000, anEndL: $("anEndL").value, anEndR: $("anEndR").value, anBase: $("anBase").value,
+      anSec: $("anSec").value, anCol: $("anCol").value, anSt: $("anSt").value, anSW: $("anSW").checked, anLuK: $("anLuK").value, anLb: v("anLb") * 1000, anCLy: v("anCLy") * 1000,
+      anDefL: v("anDefL"), anDefT: v("anDefT"), anDrift: v("anDrift"), anShow: $("anShow").value,
+      anRows: [1, 2, 3, 4, 5, 6].map(k => ({ t: $("anT" + k).value, c: $("anC" + k).value, s: +$("anS" + k).value, P: v("anP" + k) * 1000, w1: v("anW" + k), w2: v("anV" + k), M: v("anM" + k) * 1e6, a: v("anA" + k) * 1000, b: v("anB" + k) * 1000 })), sgMat: $("sgMat").value, sgBar: $("sgBar").value, sgSp: v("sgSp"), sgCov: v("sgCov"), sgfy: v("sgfy"),
       hfJ: $("hfJ").value, hfSup: hsAny($("hfSup").value), hfSst: STEEL[$("hfSst").value], hfBm: hsAny($("hfBm").value), hfBst: STEEL[$("hfBst").value], hfConn: $("hfConn").value,
       hfM: v("hfM"), hfP: v("hfP"), hfDrop: v("hfDrop"), hfD: v("hfD"), hfn: Math.max(2, Math.round(v("hfn"))), hfs: v("hfs"), hftp: v("hftp"), hfpst: STEEL[$("hfpst").value],
       hflev: v("hflev"), hfleh: v("hfleh"), hfa: v("hfa"), hfDt: v("hfDt"), hfnr: +$("hfnr").value, hfg: v("hfg"), hfpe: v("hfpe"), hfsr: v("hfsr"), hfle: v("hfle"), hfept: v("hfept"), hfeps: STEEL[$("hfeps").value], hfbp: v("hfbp"), hfDe: v("hfDe"),
@@ -1142,6 +1307,409 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
       { t: "txt", s: "A single load is checked. Nearby loads (back-to-back rack posts, other columns within about 2ℓ) add stress and are not included. Curling, temperature and subgrade non-uniformity are not included; the safety factor covers them in ACI 360R practice." },
     ]});
     return { checks: out, ell, a, bo, A2, rc };
+  }
+  // ---------- Beam and frame analysis: 2D direct stiffness, NBCC 2020 combinations, CSA S16-19 member checks ----------
+  const E_S = 200000, G_S = 77000;
+  const wMass = k => parseFloat(k.split("x")[1]);
+  // W section properties from d, b, tf, tw (fillets ignored, which is slightly conservative)
+  function wProps(k) {
+    const [d, b, t, w] = W[k], h = d - 2 * t;
+    const A = 2 * b * t + h * w, Ix = (b * d ** 3 - (b - w) * h ** 3) / 12, Zx = b * t * (d - t) + w * h * h / 4;
+    const Iy = 2 * t * b ** 3 / 12 + h * w ** 3 / 12, J = (2 * b * t ** 3 + (d - t) * w ** 3) / 3, Cw = (d - t) ** 2 * b ** 3 * t / 24;
+    return { key: k, name: dispName(k), d, b, t, w, h, A, Ix, Zx, Sx: 2 * Ix / d, Iy, J, Cw, rx: Math.sqrt(Ix / A), ry: Math.sqrt(Iy / A), mass: wMass(k) };
+  }
+  const fSpan = mm => imp(UNITS) ? `${f(mm / 304.8, 2)} ft` : `${f(mm / 1000, 2)} m`;
+  const fWd = Nmm => imp(UNITS) ? `${f(Nmm * 0.0685218, 2)} kip/ft` : `${f(Nmm, 1)} kN/m`;
+  const AN_TYPES = { point: "Point", udl: "Uniform", part: "Partial uniform", lin: "Linear", moment: "Moment", latp: "Lateral point", latw: "Lateral uniform" };
+
+  function anModel(I) {
+    const kind = I.anKind, nodes = [], fix = [], mems = [];
+    const node = (x, y) => { let i = nodes.findIndex(n => Math.abs(n.x - x) < 1e-6 && Math.abs(n.y - y) < 1e-6); if (i < 0) { i = nodes.length; nodes.push({ x, y }); fix.push([0, 0, 0]); } return i; };
+    const bs = wProps(I.anSec), cs = wProps(I.anCol);
+    const spans = kind === "ss" || kind === "cant" ? [I.anL[0]] : I.anL.slice(0, I.anN);
+    const sup = [];
+    if (kind !== "portal") {
+      let x = 0;
+      spans.forEach((L, k) => { const a = node(x, 0), b = node(x + L, 0); mems.push({ a, b, L, sec: bs, role: "beam", no: k + 1, name: kind === "cont" && spans.length > 1 ? `Span ${k + 1}` : "Beam" }); if (!k) sup.push(a); sup.push(b); x += L; });
+      const set = (n, t) => { fix[n] = t === "fixed" ? [1, 1, 1] : t === "pin" ? [1, 1, 0] : t === "roller" ? [0, 1, 0] : [0, 0, 0]; };
+      if (kind === "ss") { set(sup[0], "pin"); set(sup[1], "roller"); }
+      else if (kind === "cant") { set(sup[0], "fixed"); sup.length = 1; }
+      else {
+        sup.forEach((n, k) => set(n, k === 0 ? I.anEndL : k === sup.length - 1 ? I.anEndR : "roller"));
+        if (!sup.some(n => fix[n][0])) { const n = sup.find(n => fix[n][1]); if (n !== undefined) fix[n][0] = 1; }
+        for (let k = sup.length - 1; k >= 0; k--) if (!fix[sup[k]].some(Boolean)) sup.splice(k, 1);
+      }
+    } else {
+      const H = I.anH; let x = 0; const xs = [0]; spans.forEach(L => { x += L; xs.push(x); });
+      xs.forEach((x, k) => { const a = node(x, 0), b = node(x, H); fix[a] = I.anBase === "fixed" ? [1, 1, 1] : [1, 1, 0]; sup.push(a); mems.push({ a, b, L: H, sec: cs, role: "col", no: k + 1, name: `Column ${k + 1}` }); });
+      spans.forEach((L, k) => mems.push({ a: node(xs[k], H), b: node(xs[k + 1], H), L, sec: bs, role: "beam", no: k + 1, name: spans.length > 1 ? `Beam, bay ${k + 1}` : "Beam" }));
+    }
+    mems.forEach(m => { const A = nodes[m.a], B = nodes[m.b]; m.c = (B.x - A.x) / m.L; m.s = (B.y - A.y) / m.L; });
+    return { kind, nodes, fix, mems, spans, sup, H: I.anH, nJoint: nodes.length };
+  }
+
+  // load rows → primitive load cases (one per row and member, so live load can be patterned span by span)
+  function anPrims(I, M) {
+    const prims = [], notes = [];
+    const beams = M.mems.map((m, i) => i).filter(i => M.mems[i].role === "beam"), cols = M.mems.map((m, i) => i).filter(i => M.mems[i].role === "col");
+    I.anRows.forEach((r, ri) => {
+      if (r.t === "none") return;
+      const lat = r.t === "latp" || r.t === "latw";
+      if (lat && M.kind !== "portal") { notes.push(`Load ${ri + 1}: lateral loads apply to portal frames only, so it was ignored.`); return; }
+      let tg = lat ? [cols[Math.max(r.s, 1) - 1]] : r.s === 0 ? beams : [beams.find(i => M.mems[i].no === r.s)];
+      if (M.kind === "ss" || M.kind === "cant") tg = [beams[0]];
+      tg = tg.filter(i => i !== undefined);
+      if (!tg.length) { notes.push(`Load ${ri + 1}: ${lat ? "column line" : "span"} ${r.s} does not exist, so it was ignored.`); return; }
+      tg.forEach(mi => {
+        const m = M.mems[mi], L = m.L, cl = x => Math.min(Math.max(x, 0), L);
+        let a = cl(r.a), b = r.b > r.a ? cl(r.b) : L, loads = [];
+        if (r.t === "point") loads = [{ m: mi, t: "pt", a, F: [0, -r.P] }];
+        else if (r.t === "moment") loads = [{ m: mi, t: "mom", a, M: -r.M }];
+        else if (r.t === "udl") loads = [{ m: mi, t: "dist", a: 0, b: L, qa: [0, -r.w1], qb: [0, -r.w1] }];
+        else if (r.t === "part") loads = [{ m: mi, t: "dist", a, b, qa: [0, -r.w1], qb: [0, -r.w1] }];
+        else if (r.t === "lin") loads = [{ m: mi, t: "dist", a, b, qa: [0, -r.w1], qb: [0, -r.w2] }];
+        else if (r.t === "latp") loads = [{ m: mi, t: "pt", a: L, F: [r.P, 0] }];
+        else if (r.t === "latw") { a = r.b > r.a ? a : 0; loads = [{ m: mi, t: "dist", a, b, qa: [r.w1, 0], qb: [r.w1, 0] }]; }
+        if (loads.length && loads[0].t === "dist" && loads[0].b - loads[0].a < 1) return;
+        prims.push({ c: r.c, row: ri, span: m.role === "beam" ? m.no : 0, loads, lat });
+      });
+    });
+    if (I.anSW) M.mems.forEach((m, mi) => { const q = m.sec.mass * 9.81e-3; prims.push({ c: "D", row: -1, span: 0, sw: true, loads: [{ m: mi, t: "dist", a: 0, b: m.L, qa: [0, -q], qb: [0, -q] }] }); });
+    if (M.kind === "portal") { const n = M.mems.filter(m => m.role === "col"); prims.push({ c: "N", row: -2, span: 0, lat: true, loads: n.map(m => ({ m: M.mems.indexOf(m), t: "pt", a: m.L, F: [1 / n.length, 0] })) }); }
+    return { prims, notes };
+  }
+
+  function anMesh(M, prims) {
+    const NS = 16;
+    M.segs = [];
+    M.mems.forEach((m, mi) => {
+      const bp = [0, m.L];
+      prims.forEach(p => p.loads.forEach(l => { if (l.m === mi) { bp.push(l.a); if (l.b != null) bp.push(l.b); } }));
+      bp.sort((a, b) => a - b);
+      const pts = bp.filter((x, k) => k === 0 || x - bp[k - 1] > 1e-6);
+      const xs = [0];
+      for (let k = 0; k < pts.length - 1; k++) { const len = pts[k + 1] - pts[k], n = Math.max(1, Math.ceil(len / (m.L / NS) - 1e-9)); for (let j = 1; j <= n; j++) xs.push(pts[k] + len * j / n); }
+      const A = M.nodes[m.a];
+      m.xs = xs;
+      m.nid = xs.map((x, j) => j === 0 ? m.a : j === xs.length - 1 ? m.b : (M.nodes.push({ x: A.x + x * m.c, y: A.y + x * m.s }), M.fix.push([0, 0, 0]), M.nodes.length - 1));
+      m.seg0 = M.segs.length;
+      for (let j = 0; j < xs.length - 1; j++) M.segs.push({ m: mi, i: m.nid[j], j: m.nid[j + 1], x0: xs[j], l: xs[j + 1] - xs[j], c: m.c, s: m.s, sec: m.sec });
+      m.nseg = xs.length - 1;
+    });
+  }
+  const kLocal = (E, A, I, l) => {
+    const a = E * A / l, b = 12 * E * I / l ** 3, c = 6 * E * I / l ** 2, d = 4 * E * I / l, e = 2 * E * I / l;
+    return [[a, 0, 0, -a, 0, 0], [0, b, c, 0, -b, c], [0, c, d, 0, -c, e], [-a, 0, 0, a, 0, 0], [0, -b, -c, 0, b, -c], [0, c, e, 0, -c, d]];
+  };
+  const toLoc = (c, s, u) => [c * u[0] + s * u[1], -s * u[0] + c * u[1], u[2], c * u[3] + s * u[4], -s * u[3] + c * u[4], u[5]];
+  const toGlob = (c, s, q) => [c * q[0] - s * q[1], s * q[0] + c * q[1], q[2], c * q[3] - s * q[4], s * q[3] + c * q[4], q[5]];
+
+  function anSolveAll(M, prims) {
+    const nd = M.nodes.length * 3, K = new Float64Array(nd * nd);
+    M.segs.forEach(sg => {
+      sg.k = kLocal(E_S, sg.sec.A, sg.sec.Ix, sg.l);
+      const dof = [3 * sg.i, 3 * sg.i + 1, 3 * sg.i + 2, 3 * sg.j, 3 * sg.j + 1, 3 * sg.j + 2];
+      // global k = Tᵀ k T, built column by column
+      for (let cI = 0; cI < 6; cI++) {
+        const e = [0, 0, 0, 0, 0, 0]; e[cI] = 1;
+        const kl = sg.k.map(row => row.reduce((s, v, j) => s + v * toLoc(sg.c, sg.s, e)[j], 0));
+        const kg = toGlob(sg.c, sg.s, kl);
+        for (let r = 0; r < 6; r++) K[dof[r] * nd + dof[cI]] += kg[r];
+      }
+      sg.dof = dof;
+    });
+    const free = [], fixd = [];
+    M.fix.forEach((fx, n) => fx.forEach((v, k) => (v ? fixd : free).push(3 * n + k)));
+    const nf = free.length, L = new Float64Array(nf * nf);
+    for (let i = 0; i < nf; i++) for (let j = 0; j <= i; j++) L[i * nf + j] = K[free[i] * nd + free[j]];
+    // Cholesky; a non-positive pivot means the structure is a mechanism
+    for (let j = 0; j < nf; j++) {
+      let d = L[j * nf + j];
+      for (let k = 0; k < j; k++) d -= L[j * nf + k] ** 2;
+      if (!(d > 1e-9 * Math.abs(K[free[j] * nd + free[j]]))) throw new Error("unstable");
+      d = Math.sqrt(d); L[j * nf + j] = d;
+      for (let i = j + 1; i < nf; i++) { let s = L[i * nf + j]; for (let k = 0; k < j; k++) s -= L[i * nf + k] * L[j * nf + k]; L[i * nf + j] = s / d; }
+    }
+    const solve = b => { const y = new Float64Array(nf); for (let i = 0; i < nf; i++) { let s = b[i]; for (let k = 0; k < i; k++) s -= L[i * nf + k] * y[k]; y[i] = s / L[i * nf + i]; } for (let i = nf - 1; i >= 0; i--) { let s = y[i]; for (let k = i + 1; k < nf; k++) s -= L[k * nf + i] * y[k]; y[i] = s / L[i * nf + i]; } return y; };
+    const nseg = M.segs.length;
+    return prims.map(p => {
+      const P = new Float64Array(nd), FEF = new Float64Array(nseg * 6), q = new Float64Array(nseg * 4);
+      let grav = 0;
+      for (const ld of p.loads) {
+        const m = M.mems[ld.m];
+        if (ld.t === "pt" || ld.t === "mom") {
+          let j = 0; m.xs.forEach((x, k) => { if (Math.abs(x - ld.a) < Math.abs(m.xs[j] - ld.a)) j = k; });
+          const n = m.nid[j];
+          if (ld.t === "pt") { P[3 * n] += ld.F[0]; P[3 * n + 1] += ld.F[1]; grav -= ld.F[1]; } else P[3 * n + 2] += ld.M;
+          continue;
+        }
+        for (let k = 0; k < m.nseg; k++) {
+          const si = m.seg0 + k, sg = M.segs[si], xa = sg.x0, xb = sg.x0 + sg.l;
+          if (xa < ld.a - 1e-6 || xb > ld.b + 1e-6) continue;
+          const at = x => { const r = (x - ld.a) / (ld.b - ld.a); return [ld.qa[0] + (ld.qb[0] - ld.qa[0]) * r, ld.qa[1] + (ld.qb[1] - ld.qa[1]) * r]; };
+          const ga = at(xa), gb = at(xb), c = sg.c, s = sg.s, l = sg.l;
+          grav -= (ga[1] + gb[1]) / 2 * l;
+          const pa = c * ga[0] + s * ga[1], pb = c * gb[0] + s * gb[1], qa = -s * ga[0] + c * ga[1], qb = -s * gb[0] + c * gb[1];
+          const dq = qb - qa, dp = pb - pa;
+          const fe = [-(pa * l / 2 + dp * l / 6), -(qa * l / 2 + 3 * dq * l / 20), -(qa * l * l / 12 + dq * l * l / 30), -(pa * l / 2 + dp * l / 3), -(qa * l / 2 + 7 * dq * l / 20), qa * l * l / 12 + dq * l * l / 20];
+          for (let r = 0; r < 6; r++) FEF[si * 6 + r] += fe[r];
+          q[si * 4] += qa; q[si * 4 + 1] += qb; q[si * 4 + 2] += pa; q[si * 4 + 3] += pb;
+          const feg = toGlob(c, s, fe);
+          for (let r = 0; r < 6; r++) P[sg.dof[r]] -= feg[r];
+        }
+      }
+      const U = new Float64Array(nd), uf = solve(free.map(i => P[i]));
+      free.forEach((i, k) => { U[i] = uf[k]; });
+      const Q = new Float64Array(nseg * 6);
+      M.segs.forEach((sg, si) => {
+        const ul = toLoc(sg.c, sg.s, sg.dof.map(d => U[d]));
+        for (let r = 0; r < 6; r++) { let v = FEF[si * 6 + r]; for (let k = 0; k < 6; k++) v += sg.k[r][k] * ul[k]; Q[si * 6 + r] = v; }
+      });
+      const R = new Float64Array(nd);
+      fixd.forEach(i => { let v = -P[i]; for (let j = 0; j < nd; j++) v += K[i * nd + j] * U[j]; R[i] = v; });
+      return { U, Q, q, R, grav };
+    });
+  }
+  const anComb = (sols, fac) => {
+    const o = { U: new Float64Array(sols[0].U.length), Q: new Float64Array(sols[0].Q.length), q: new Float64Array(sols[0].q.length), R: new Float64Array(sols[0].R.length) };
+    fac.forEach((fk, k) => { if (!fk) return; const s = sols[k]; for (const key of ["U", "Q", "q", "R"]) { const a = o[key], b = s[key]; for (let i = 0; i < a.length; i++) a[i] += fk * b[i]; } });
+    return o;
+  };
+  // internal forces (tension +, sagging +) and displacements at stations along each member
+  function anSample(M, r) {
+    return M.mems.map(m => {
+      const st = { x: [], N: [], V: [], M: [], ux: [], uy: [], v: [] };
+      for (let k = 0; k < m.nseg; k++) {
+        const si = m.seg0 + k, sg = M.segs[si], l = sg.l, Q = r.Q.subarray(si * 6, si * 6 + 6);
+        const qa = r.q[si * 4], qb = r.q[si * 4 + 1], pa = r.q[si * 4 + 2], pb = r.q[si * 4 + 3];
+        const ul = toLoc(sg.c, sg.s, sg.dof.map(d => r.U[d]));
+        for (const xi of [0, 0.25, 0.5, 0.75, 1]) {
+          if (k && !xi) continue;
+          const x = xi * l, V = Q[1] + qa * x + (qb - qa) * x * x / (2 * l), Mm = -Q[2] + Q[1] * x + qa * x * x / 2 + (qb - qa) * x ** 3 / (6 * l);
+          const N = -Q[0] - (pa * x + (pb - pa) * x * x / (2 * l));
+          const u = ul[0] + (ul[3] - ul[0]) * xi, v = (1 - 3 * xi * xi + 2 * xi ** 3) * ul[1] + l * (xi - 2 * xi * xi + xi ** 3) * ul[2] + (3 * xi * xi - 2 * xi ** 3) * ul[4] + l * (-xi * xi + xi ** 3) * ul[5];
+          st.x.push(sg.x0 + x); st.N.push(N); st.V.push(V); st.M.push(Mm); st.v.push(v);
+          st.ux.push(sg.c * u - sg.s * v); st.uy.push(sg.s * u + sg.c * v);
+        }
+      }
+      const n = st.v.length; st.vr = st.v.map((v, k) => v - (st.v[0] + (st.v[n - 1] - st.v[0]) * st.x[k] / m.L));
+      return st;
+    });
+  }
+  const interpAt = (xs, ys, x) => { for (let k = 1; k < xs.length; k++) if (xs[k] >= x - 1e-9) { const t = xs[k] === xs[k - 1] ? 0 : (x - xs[k - 1]) / (xs[k] - xs[k - 1]); return ys[k - 1] + t * (ys[k] - ys[k - 1]); } return ys[ys.length - 1]; };
+
+  const AN_COMBOS = [
+    ["1.4D", { D: 1.4 }, "D"],
+    ["1.25D + 1.5L", { D: 1.25, L: 1.5 }, "L"], ["1.25D + 1.5L + 0.5S", { D: 1.25, L: 1.5, S: 0.5 }, "L"], ["1.25D + 1.5L + 0.4W", { D: 1.25, L: 1.5, W: 0.4 }, "L"],
+    ["1.25D + 1.5S", { D: 1.25, S: 1.5 }, "S"], ["1.25D + 1.5S + 0.5L", { D: 1.25, S: 1.5, L: 0.5 }, "S"], ["1.25D + 1.5S + 0.4W", { D: 1.25, S: 1.5, W: 0.4 }, "S"],
+    ["1.25D + 1.4W", { D: 1.25, W: 1.4 }, "W"], ["1.25D + 1.4W + 0.5L", { D: 1.25, W: 1.4, L: 0.5 }, "W"], ["1.25D + 1.4W + 0.5S", { D: 1.25, W: 1.4, S: 0.5 }, "W"],
+    ["0.9D + 1.5L", { D: 0.9, L: 1.5 }, "L"], ["0.9D + 1.5S", { D: 0.9, S: 1.5 }, "S"], ["0.9D + 1.4W", { D: 0.9, W: 1.4 }, "W"],
+  ];
+  function anPatterns(n) {
+    if (n < 2) return [null];
+    const all = [...Array(n)].map((_, k) => k + 1), out = [all, all.filter(k => k % 2), all.filter(k => !(k % 2))];
+    for (let s = 1; s < n; s++) out.push(all.filter(k => k === s || k === s + 1 || (k < s && (s - k) % 2 === 0) || (k > s + 1 && (k - s - 1) % 2 === 0)));
+    const seen = new Set(); return out.filter(p => { const key = p.join(","); if (!p.length || seen.has(key)) return false; seen.add(key); return true; });
+  }
+
+  // CSA S16-19 member resistances for a class 1-3 W shape
+  function anMember(m, I, Fy) {
+    const S = m.sec, sq = Math.sqrt(Fy), bt = S.b / 2 / S.t, hw = S.h / S.w;
+    const fl = bt <= 145 / sq ? 1 : bt <= 170 / sq ? 2 : bt <= 200 / sq ? 3 : 4;
+    const Cy = S.A * Fy;
+    const webCl = Cf => { const r = Math.max(Cf, 0) / (0.9 * Cy); return hw <= 1100 / sq * (1 - 0.39 * r) ? 1 : hw <= 1700 / sq * (1 - 0.61 * r) ? 2 : hw <= 1900 / sq * (1 - 0.65 * r) ? 3 : 4; };
+    const Mp = S.Zx * Fy, My = S.Sx * Fy;
+    const Mr = (cls, Lu, w2) => {
+      const Mb = cls <= 2 ? Mp : My;
+      if (!Lu) return { Mr: 0.9 * Mb, Mu: Infinity, Mb };
+      const Mu = w2 * Math.PI / Lu * Math.sqrt(E_S * S.Iy * G_S * S.J + (Math.PI * E_S / Lu) ** 2 * S.Iy * S.Cw);
+      const r = Mu > 0.67 * Mb ? Math.min(1.15 * 0.9 * Mb * (1 - 0.28 * Mb / Mu), 0.9 * Mb) : 0.9 * Mu;
+      return { Mr: r, Mu, Mb };
+    };
+    const Cr = KLr => { const lam = KLr * Math.sqrt(Fy / (Math.PI ** 2 * E_S)); return { Cr: 0.9 * Cy * Math.pow(1 + Math.pow(lam, 2.68), -1 / 1.34), lam }; };
+    const Fs = hw <= 1014 / sq ? 0.66 * Fy : 670 * sq / hw;
+    return { S, fl, webCl, Mp, My, Mr, Cr, Vr: 0.9 * S.d * S.w * Fs, Fs, hw, bt, Tr: 0.9 * Cy };
+  }
+
+  function analysis(I) {
+    const out = [], GA = "Analysis", GB = "Beams", GC = "Columns", GS = "Deflection and drift";
+    const M = anModel(I), { prims, notes } = anPrims(I, M);
+    anMesh(M, prims);
+    let sols;
+    try { sols = anSolveAll(M, prims); }
+    catch (e) {
+      out.push({ g: GA, title: "Structure is unstable", clause: "Supports", kind: "detail", pass: false, lines: [{ t: "txt", s: "The supports do not hold the structure in place (it is a mechanism). Add a fixed or pinned support." }] });
+      out.push({ g: GA, title: "No result", clause: "", demand: 1e9, cap: 1, unitless: true, lines: ["Fix the supports."] });
+      return { checks: out, M, prims, sols: null };
+    }
+    const Fy = STEEL[I.anSt].Fy, portal = M.kind === "portal";
+    const present = new Set(prims.map(p => p.c));
+    const nbeam = M.mems.filter(m => m.role === "beam").length;
+    const pats = (M.kind === "cont" || portal) ? anPatterns(nbeam) : [null];
+    const hasL = prims.some(p => p.c === "L" && p.span);
+    const colIdx = M.mems.map((m, i) => i).filter(i => M.mems[i].role === "col");
+    // drift per unit lateral load at the column tops (for U2, CSA S16-19 Cl. 8.4.3)
+    const iN = prims.findIndex(p => p.c === "N");
+    const topUx = r => colIdx.reduce((s, i) => s + r.U[3 * M.mems[i].b], 0) / Math.max(colIdx.length, 1);
+    const dN = portal ? topUx(sols[iN]) : 0;
+    const runs = [];
+    const factorsFor = (fc, pat, wsign) => prims.map(p => {
+      if (p.c === "N") return 0;
+      let fk = fc[p.c] || 0;
+      if (p.c === "L" && pat && p.span && !pat.includes(p.span)) fk = 0;
+      if (p.c === "W" && wsign < 0) fk = -fk;
+      return fk;
+    });
+    for (const [name, fc, prin] of AN_COMBOS) {
+      if (prin !== "D" && !present.has(prin)) continue;
+      if (Object.keys(fc).some(c => c !== "D" && !present.has(c))) continue;
+      const signs = portal && fc.W ? [1, -1] : [1];
+      for (const ws of signs) for (const pat of (fc.L && hasL ? pats : [null])) {
+        const fac = factorsFor(fc, pat, ws);
+        let U2 = 1, Nf = 0, G = 0;
+        if (portal) {
+          G = fac.reduce((s, fk, k) => s + fk * sols[k].grav, 0);
+          Nf = 0.005 * G * ws;
+          const amp = 1 - G * dN / M.H;
+          U2 = amp > 0.05 ? 1 / amp : 20;
+          prims.forEach((p, k) => { if (p.lat && p.c !== "N") fac[k] *= U2; });
+          fac[iN] = Nf * U2;
+        }
+        const label = name + (ws < 0 ? " (W to the left)" : portal && fc.W ? " (W to the right)" : "") + (pat && pat.length < nbeam ? ` · L on ${portal ? "bays" : "spans"} ${pat.join(", ")}` : "");
+        runs.push({ name: label, fac, U2, Nf, G, r: null });
+      }
+    }
+    if (!runs.length) runs.push({ name: "1.4D", fac: factorsFor({ D: 1.4 }, null, 1), U2: 1, Nf: 0, G: 0 });
+    runs.forEach(run => { run.res = anComb(sols, run.fac); run.st = anSample(M, run.res); });
+    const memName = m => `${m.name} (${m.sec.name})`;
+    const loadNames = prims.filter(p => p.row >= 0).map(p => p).filter((p, k, a) => a.findIndex(q => q.row === p.row) === k).map(p => { const r = I.anRows[p.row]; const where = p.lat ? `column ${Math.max(r.s, 1)}` : M.kind === "ss" || M.kind === "cant" ? "" : r.s ? `${portal ? "bay" : "span"} ${r.s}` : `all ${portal ? "bays" : "spans"}`;
+      const mag = r.t === "point" || r.t === "latp" ? fF(r.P) : r.t === "moment" ? fM(r.M) : r.t === "lin" ? `${fWd(r.w1)} to ${fWd(r.w2)}` : fWd(r.w1);
+      const pos = r.t === "point" || r.t === "moment" ? ` at ${fSpan(r.a)}` : (r.t === "part" || r.t === "lin" || r.t === "latw") && r.b > r.a ? ` from ${fSpan(r.a)} to ${fSpan(r.b)}` : "";
+      return `Load ${p.row + 1}: ${r.c} ${AN_TYPES[r.t].toLowerCase()} ${mag}${pos}${where ? ", " + where : ""}`; });
+    out.push({ g: GA, title: "Model and loads", clause: "Linear elastic, first-order stiffness analysis", kind: "info", pass: true, lines: [
+      M.kind === "portal" ? `Portal frame: ${M.spans.length} bay${M.spans.length > 1 ? "s" : ""} (${M.spans.map(fSpan).join(", ")}), column height ${fSpan(M.H)}, ${I.anBase === "fixed" ? "fixed" : "pinned"} bases, rigid beam-to-column joints` :
+        M.kind === "ss" ? `Simply supported beam, span ${fSpan(M.spans[0])}` : M.kind === "cant" ? `Cantilever, length ${fSpan(M.spans[0])}, fixed at the left end` : `Continuous beam: spans ${M.spans.map(fSpan).join(", ")}; left end ${I.anEndL}, right end ${I.anEndR}, interior supports on rollers`,
+      ...[...new Set(M.mems.map(m => m.sec.key))].map(k => { const S = M.mems.find(m => m.sec.key === k).sec; return `${S.name}: A = ${f(S.A,0)} mm², I_x = ${f(S.Ix / 1e6,1)}×10⁶ mm⁴, Z_x = ${f(S.Zx / 1e3,0)}×10³ mm³ (from d, b, t, w; fillets ignored); E = 200 000 MPa`; }),
+      ...loadNames, ...(I.anSW ? ["Self-weight of members included as dead load"] : []), ...notes.map(s => ({ t: "txt", s })),
+    ]});
+    out.push({ g: GA, title: "Load combinations", clause: "NBCC 2020 Table 4.1.3.2-A; pattern live load Cl. 4.1.5.3", kind: "info", pass: true, lines: [
+      `${runs.length} factored case${runs.length > 1 ? "s" : ""} analysed. Companion loads are included only where they add to the effect.`,
+      ...(hasL && pats.length > 1 ? [`Live load patterns on ${portal ? "bays" : "spans"}: ${pats.map(p => p.join("+")).join(";  ")}`] : []),
+      ...(portal ? [`Notional lateral load 0.005 ΣC_f at the roof (CSA S16-19 Cl. 8.4.1), and sway effects amplified by U₂ = 1/(1 − ΣC_f Δ_f/(ΣV_f h)) (Cl. 8.4.3). First-order drift per unit lateral load at the roof: ${f(dN * 1000,4)} mm/kN.`,
+        `U₂ ranges from ${f(Math.min(...runs.map(r => r.U2)),3)} to ${f(Math.max(...runs.map(r => r.U2)),3)}`] : []),
+    ]});
+    if (portal && Math.max(...runs.map(r => r.U2)) > 1.4) out.push({ g: GA, title: "Frame stability, U₂", clause: "CSA S16-19 Cl. 8.4.3", kind: "detail", pass: false, lines: [`U₂ = ${f(Math.max(...runs.map(r => r.U2)),2)} > 1.4: the frame is too flexible for the amplification method. Use stiffer columns or fixed bases.`] });
+
+    // reactions envelope
+    const supName = k => String.fromCharCode(65 + k);
+    const rLines = M.sup.map((n, k) => {
+      const comp = [["R_x", 3 * n, fF], ["R_y", 3 * n + 1, fF], ["M", 3 * n + 2, fM]].filter(([, d], j) => M.fix[n][j]);
+      return `Support ${supName(k)} (${fSpan(M.nodes[n].x)}${portal ? ", base" : ""}): ` + comp.map(([lab, d, fm]) => { const v = runs.map(r => r.res.R[d]); return `${lab} ${fm(Math.min(...v))} to ${fm(Math.max(...v))}`; }).join(";  ");
+    });
+    const caseR = ["D", "L", "S", "W"].filter(c => present.has(c)).map(c => { const r = anComb(sols, prims.map(p => p.c === c ? 1 : 0)); return `Specified ${c}: ` + M.sup.map((n, k) => `${supName(k)} R_y ${fF(r.R[3 * n + 1])}${portal ? `, R_x ${fF(r.R[3 * n])}` : ""}${M.fix[n][2] ? `, M ${fM(r.R[3 * n + 2])}` : ""}`).join(";  "); });
+    out.push({ g: GA, title: "Support reactions", clause: "Upward and rightward positive; moment counter-clockwise positive", kind: "info", pass: true, lines: [{ t: "txt", s: "Factored range over all combinations:" }, ...rLines, { t: "txt", s: "Specified loads by case:" }, ...caseR] });
+
+    // member force summary
+    const sumLines = M.mems.map((m, mi) => {
+      const ext = key => { let mx = { v: -Infinity }, mn = { v: Infinity }; runs.forEach(r => r.st[mi][key].forEach((v, k) => { if (v > mx.v) mx = { v, x: r.st[mi].x[k], n: r.name }; if (v < mn.v) mn = { v, x: r.st[mi].x[k], n: r.name }; })); return [mx, mn]; };
+      const [mP, mN] = ext("M"), [vP, vN] = ext("V"), [nP, nN] = ext("N");
+      return `${memName(m)}: M_f ${fM(mP.v)} at ${fSpan(mP.x)} / ${fM(mN.v)} at ${fSpan(mN.x)};  V_f ${fF(Math.max(vP.v, -vN.v))}${portal ? `;  N_f ${fF(nN.v)} to ${fF(nP.v)}` : ""}`;
+    });
+    out.push({ g: GA, title: "Factored member forces (envelope)", clause: "Sagging moment and tension positive", kind: "info", pass: true, lines: sumLines });
+
+    // member checks
+    const Lu0 = I.anLuK === "cont" ? 0 : I.anLuK === "spacing" ? I.anLb : null;
+    M.mems.forEach((m, mi) => {
+      const R = anMember(m, I, Fy), S = R.S, g = m.role === "col" ? GC : GB, cant = M.kind === "cant";
+      const Lu = m.role === "col" ? (I.anCLy > 0 ? Math.min(I.anCLy, m.L) : m.L) : Lu0 === null ? m.L : Lu0;
+      let gF = null, gV = null, gI = null;
+      runs.forEach(run => {
+        const st = run.st[mi], absM = st.M.map(Math.abs), k = absM.indexOf(Math.max(...absM)), Mf = absM[k];
+        const Vf = Math.max(...st.V.map(Math.abs)), Cf = Math.max(0, -Math.min(...st.N)), Tf = Math.max(0, Math.max(...st.N));
+        let w2 = 1, w2s = "1.0";
+        if (Lu && Lu === m.L && !cant) {
+          const Ma = Math.abs(interpAt(st.x, st.M, m.L / 4)), Mb = Math.abs(interpAt(st.x, st.M, m.L / 2)), Mc = Math.abs(interpAt(st.x, st.M, 3 * m.L / 4));
+          w2 = Mf > 0 ? Math.min(4 * Mf / Math.sqrt(Mf * Mf + 4 * Ma * Ma + 7 * Mb * Mb + 4 * Mc * Mc), 2.5) : 1;
+          w2s = `4M_max/√(M_max² + 4M_a² + 7M_b² + 4M_c²) = 4 × ${fM(Mf)} / √(${fM(Mf)}² + 4×${fM(Ma)}² + 7×${fM(Mb)}² + 4×${fM(Mc)}²) = ${f(w2,2)}`;
+        }
+        const wc = R.webCl(Cf), cls = Math.max(R.fl, wc), mr = R.Mr(cls, Lu, w2);
+        const rF = Mf / mr.Mr;
+        if (!gF || rF > gF.ratio) gF = { ratio: rF, Mf, mr, cls, wc, w2, w2s, run, x: st.x[k] };
+        if (!gV || Vf / R.Vr > gV.ratio) gV = { ratio: Vf / R.Vr, Vf, run };
+        if (portal && (Cf > 0.001 * R.Tr || Tf > 0.001 * R.Tr)) {
+          let ratio, lines;
+          const c1 = cls === 1 ? 0.85 : 1.0, Mrx = 0.9 * mr.Mb;
+          if (Cf > 0) {
+            const Ly = m.role === "col" ? Lu : (Lu || 0);
+            const crx = R.Cr(m.L / S.rx), crc = R.Cr(Math.max(m.L / S.rx, Ly / S.ry)), Ce = Math.PI ** 2 * E_S * S.Ix / m.L ** 2;
+            const Mi = st.M[0], Mj = st.M[st.M.length - 1], big = Math.abs(Mi) >= Math.abs(Mj) ? Mi : Mj, sml = big === Mi ? Mj : Mi;
+            const transverse = run.fac.some((fk, pk) => fk && prims[pk].loads.some(l => l.m === mi && (l.t === "dist" || (l.t === "pt" && l.a > 1 && l.a < m.L - 1) || l.t === "mom")));
+            const kap = big ? -sml / big : 0, w1 = transverse ? 1.0 : Math.max(0.6 - 0.4 * kap, 0.4);
+            const U1 = w1 / (1 - Cf / Ce), rb = Cf / crx.Cr + c1 * U1 * Mf / Mrx, rc = Cf / crc.Cr + c1 * Math.max(U1, 1) * Mf / mr.Mr;
+            ratio = Math.max(rb, rc);
+            lines = () => [
+              `Class ${cls} (flange b/2t = ${f(R.bt,1)}, web h/w = ${f(R.hw,1)} with C_f); coefficient ${c1 === 0.85 ? "0.85 (class 1, Cl. 13.8.2)" : "1.0 (Cl. 13.8.3)"}`,
+              `Governing: ${run.name};  C_f = ${fF(Cf)},  M_f = ${fM(Mf)}${run.U2 > 1.0005 ? ` (sway effects × U₂ = ${f(run.U2,3)})` : ""}`,
+              `C_e = π²EI_x/L² = ${fF(Ce)};  ω₁ = ${transverse ? "1.0 (transverse load on member)" : `0.6 − 0.4κ = ${f(w1,2)} (κ = ${f(kap,2)})`};  U₁ₓ = ω₁/(1 − C_f/C_e) = ${f(U1,3)}`,
+              `(b) in-plane: KL/r_x = ${f(m.L / S.rx,0)}, λ = ${f(crx.lam,3)}, C_rx = ${fF(crx.Cr)};  ${f(Cf / crx.Cr,3)} + ${c1} × ${f(U1,3)} × ${fM(Mf)}/${fM(Mrx)} = ${f(rb,3)}`,
+              `(c) lateral-torsional: KL/r = ${f(Math.max(m.L / S.rx, Ly / S.ry),0)}, C_r = ${fF(crc.Cr)}, M_r = ${fM(mr.Mr)};  ${f(Cf / crc.Cr,3)} + ${c1} × ${f(Math.max(U1, 1),3)} × ${fM(Mf)}/${fM(mr.Mr)} = ${f(rc,3)}`,
+            ];
+          } else {
+            const ra = Tf / R.Tr + Mf / Mrx, rb2 = Mf / mr.Mr - Tf * S.Zx / (mr.Mr * S.A);
+            ratio = Math.max(ra, rb2);
+            lines = () => [`Governing: ${run.name};  T_f = ${fF(Tf)},  M_f = ${fM(Mf)}`, `T_f/T_r + M_f/M_r = ${fF(Tf)}/${fF(R.Tr)} + ${fM(Mf)}/${fM(Mrx)} = ${f(ra,3)} (Cl. 13.9 a)`, `M_f/M_r − T_f Z/(M_r A) = ${f(rb2,3)} (Cl. 13.9 b)`];
+          }
+          if (!gI || ratio > gI.ratio) gI = { ratio, lines, comp: Cf > 0 };
+        }
+      });
+      const clsTxt = c => `Class ${c} (flange b/2t = ${f(R.bt,1)} vs 145/√F_y = ${f(145 / Math.sqrt(Fy),1)}; web h/w = ${f(R.hw,1)})`;
+      out.push({ g, title: `${memName(m)}: bending`, clause: "CSA S16-19 Cl. 13.5 and 13.6", demand: gF.Mf, cap: gF.mr.Mr, moment: true, lines: [
+        `Governing: ${gF.run.name}, at ${fSpan(gF.x)} from the ${m.role === "col" ? "base" : "start"};  M_f = ${fM(gF.Mf)}`,
+        clsTxt(gF.cls),
+        `${gF.cls <= 2 ? `M_p = Z_x F_y = ${f(S.Zx / 1e3,0)}×10³ × ${Fy}` : `M_y = S_x F_y = ${f(S.Sx / 1e3,0)}×10³ × ${Fy}`} = ${fM(gF.mr.Mb)}`,
+        ...(Lu ? [`Unbraced length L_u = ${fSpan(Lu)};  ω₂ = ${gF.w2s}${cant && !Lu0 ? " (cantilever)" : ""}`,
+          `M_u = (ω₂π/L_u)√(EI_yGJ + (πE/L_u)² I_yC_w) = ${fM(gF.mr.Mu)}`,
+          gF.mr.Mu > 0.67 * gF.mr.Mb ? `M_u > 0.67M_p: M_r = 1.15φM_p(1 − 0.28M_p/M_u) ≤ φM_p` : `M_u ≤ 0.67M_p: M_r = φM_u`]
+          : ["Compression flange continuously braced: M_r = φ" + (gF.cls <= 2 ? "M_p" : "M_y")]),
+        { t: "res", s: `M_r = ${fM(gF.mr.Mr)}` },
+      ]});
+      out.push({ g, title: `${memName(m)}: shear`, clause: "CSA S16-19 Cl. 13.4.1.1", demand: gV.Vf, cap: R.Vr, lines: [
+        `Governing: ${gV.run.name};  V_f = ${fF(gV.Vf)}`,
+        `h/w = ${f(R.hw,1)} ${R.hw <= 1014 / Math.sqrt(Fy) ? `≤ 1014/√F_y, F_s = 0.66F_y = ${f(R.Fs,0)} MPa` : `> 1014/√F_y, F_s = 670√F_y/(h/w) = ${f(R.Fs,0)} MPa`}`,
+        { t: "res", s: `V_r = φA_wF_s = 0.9 × ${f(S.d,0)} × ${f(S.w,1)} × ${f(R.Fs,0)} = ${fF(R.Vr)}` },
+      ]});
+      if (gI) out.push({ g, title: `${memName(m)}: axial and bending`, clause: gI.comp ? "CSA S16-19 Cl. 13.8 (sway frame: (b) and (c))" : "CSA S16-19 Cl. 13.9", demand: gI.ratio, cap: 1, unitless: true, lines: gI.lines() });
+    });
+
+    // serviceability: specified loads
+    const svc = (cases, pat, ws = 1) => anSample(M, anComb(sols, prims.map(p => { if (!cases.includes(p.c)) return 0; if (p.c === "L" && pat && p.span && !pat.includes(p.span)) return 0; return p.c === "W" ? ws : 1; })));
+    const lvCases = ["L", "S"].filter(c => present.has(c));
+    const lvRuns = lvCases.length ? (hasL ? pats : [null]).map(p => svc(lvCases, p)) : [];
+    const totRuns = (hasL ? pats : [null]).map(p => svc(["D", "L", "S"], p));
+    M.mems.forEach((m, mi) => {
+      if (m.role !== "beam") return;
+      const cant = M.kind === "cant" || (M.kind === "cont" && ((mi === 0 && I.anEndL === "free") || (mi === M.mems.length - 1 && I.anEndR === "free")));
+      const Le = cant ? 2 * m.L : m.L, key = portal ? "vr" : "uy", mx = rs => Math.max(...rs.map(st => Math.max(...st[mi][key].map(Math.abs))));
+      if (lvRuns.length) { const d = mx(lvRuns), lim = Le / I.anDefL;
+        out.push({ g: GS, title: `${m.name}: live deflection (${lvCases.join(" + ")})`, clause: "CSA S16-19 Annex D (guidance)", demand: d, cap: lim, unitless: false, defl: true, lines: [`Specified ${lvCases.join(" + ")}${hasL && pats.length > 1 ? ", worst pattern" : ""}: Δ = ${fL(d)}${imp(UNITS) ? "" : " mm"}`, { t: "res", s: `Limit ${cant ? "2L" : "L"}/${I.anDefL} = ${fL(lim)}${imp(UNITS) ? "" : " mm"}` }] }); }
+      const d = mx(totRuns), lim = Le / I.anDefT;
+      out.push({ g: GS, title: `${m.name}: total deflection`, clause: "CSA S16-19 Annex D (guidance)", demand: d, cap: lim, defl: true, lines: [`Specified D + L + S (self-weight included${hasL && pats.length > 1 ? ", worst live pattern" : ""}): Δ = ${fL(d)}${imp(UNITS) ? "" : " mm"}`, { t: "res", s: `Limit ${cant ? "2L" : "L"}/${I.anDefT} = ${fL(lim)}${imp(UNITS) ? "" : " mm"}` }] });
+    });
+    if (portal && present.has("W")) {
+      const ws = [1, -1].map(s => svc(["W"], null, s)), d = Math.max(...ws.map(st => Math.max(...colIdx.map(i => Math.abs(st[i].ux[st[i].ux.length - 1]))))), lim = M.H / I.anDrift;
+      out.push({ g: GS, title: "Frame drift under wind", clause: "NBCC 2020 Cl. 4.1.3.5 (guidance)", demand: d, cap: lim, defl: true, lines: [`Specified 1.0W, first order: roof drift Δ = ${fL(d)}${imp(UNITS) ? "" : " mm"}`, { t: "txt", s: "NBCC allows the serviceability wind with importance factor 0.75 for normal buildings, so this is conservative." }, { t: "res", s: `Limit H/${I.anDrift} = ${fL(lim)}${imp(UNITS) ? "" : " mm"}` }] });
+    }
+    out.push({ g: GS, title: "Scope", clause: "Guidance", kind: "detail", pass: true, warnOnly: true, lines: [{ t: "txt", s: "Members are W shapes bent about the strong axis, with properties computed from d, b, t and w. Connections are assumed pinned at beam supports and rigid at portal frame knees. Check connections, bearing, web crippling and local effects separately." }] });
+
+    // diagram data for the selected view
+    let view;
+    if (I.anShow === "env") {
+      view = { env: true, st: runs[0].st.map((s0, mi) => { const o = { x: s0.x }; ["M", "V", "N"].forEach(k => { o[k + "max"] = s0[k].map((_, j) => Math.max(...runs.map(r => r.st[mi][k][j]))); o[k + "min"] = s0[k].map((_, j) => Math.min(...runs.map(r => r.st[mi][k][j]))); }); return o; }), def: svc(portal ? ["D", "L", "S", "W"] : ["D", "L", "S"], null), defLbl: portal ? "specified D + L + S + W" : "specified D + L + S" };
+    } else {
+      const cs = I.anShow === "svc" ? ["D", "L", "S", "W"] : [I.anShow], st = svc(cs, null);
+      view = { env: false, st: st.map(s => ({ x: s.x, Mmax: s.M, Mmin: s.M, Vmax: s.V, Vmin: s.V, Nmax: s.N, Nmin: s.N })), def: st, defLbl: I.anShow === "svc" ? "specified D + L + S + W" : `specified ${I.anShow}` };
+    }
+    return { checks: out, M, prims, sols, runs, view };
   }
   // ---------- HSS to HSS: HSS beam to HSS column wall or HSS girder wall ----------
   // HSS wall checks are guidance from AISC 360-16 Chapter K (LRFD φ) and CIDECT; CSA S16 has no HSS joint clauses.
@@ -2514,6 +3082,11 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
       for (const c of sp.checks) { if (c.kind) continue; c.ratio = c.demand / c.cap; c.pass = c.ratio <= 1.0; }
       return { I, B, checks: sp.checks, sp, Ff: sp.Ff };
     }
+    if (I.type === "analysis") {
+      const an = analysis(I);
+      for (const c of an.checks) { if (c.kind) continue; c.ratio = c.demand / c.cap; c.pass = c.ratio <= 1.0; }
+      return { I, B, checks: an.checks, an };
+    }
     if (I.type === "slab") {
       const sg = slabOnGrade(I);
       for (const c of sg.checks) { if (c.kind) continue; c.ratio = c.demand / c.cap; c.pass = c.ratio <= 1.0; }
@@ -2557,6 +3130,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     if (["moment", "endplate", "splice"].includes(I.type)) kv.push(["M<sub>f</sub>", fM(I.Mf * 1e6)], ["Flange force", fF(R.Ff)]);
     if (I.type === "brace") kv.splice(0, 1, ["T<sub>f</sub>", fF(I.Tf * 1000)], ["C<sub>f</sub>", fF(I.Cf * 1000)]);
     if (I.type === "slab") kv.splice(0, 1, ["P (service)", fF(I.sgP * 1000)], ["P<sub>f</sub>", fF(I.sgPf * 1000)], ["Slab h", fL(I.sgh)], ...(I.sgType === "reinforced" ? [["Steel", `${I.sgBar} @ ${fL(I.sgSp)} ${I.sgMat}`]] : []));
+    if (I.type === "analysis" && R.an.runs) { const st = R.an.runs.flatMap(r => r.st); kv.splice(0, 1, ["Max M<sub>f</sub>", fM(Math.max(...st.flatMap(s => s.M.map(Math.abs))))], ["Max V<sub>f</sub>", fF(Math.max(...st.flatMap(s => s.V.map(Math.abs))))]); }
     if (I.type === "hss" && I.hfConn === "weld" && I.hfJ === "column" && I.hfM > 0) kv.push(["M<sub>f</sub>", fM(I.hfM * 1e6)]);
     kv.push(["Max utilization", f(gov.ratio, 2)]);
     const gp = Math.min(gov.ratio, 1) * 100;
@@ -2565,8 +3139,9 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     $("gaugeV").innerHTML = `${f(gov.ratio, 2)}<small>MAX</small>`;
     $("miniBadge").className = $("badge").className; $("miniBadge").textContent = $("badge").textContent; $("miniVal").textContent = f(gov.ratio, 2);
     const tb = document.querySelector(`#types button[data-type="${TYPE}"]`);
-    $("tbType").innerHTML = `<small>Connection</small>${tb ? [...tb.childNodes].find(n => n.nodeType === 3).textContent.trim() : TYPE}`;
-    const mems = (I.type === "splice" ? [I.sps] : I.type === "base" ? [I.col] : I.type === "brace" ? [I.brc, I.col, I.bm] : I.type === "hss" ? [I.hfBm, I.hfSup] : I.type === "slab" ? [{ name: `${I.sgType === "reinforced" ? "Reinforced" : "Plain"} slab h = ${fL(I.sgh)}${imp(UNITS) ? "" : " mm"}, f′c ${f(I.sgfc,0)} MPa` }, { name: dispName(I.sgCol) }] : [I.bm, I.col]).filter(m => m && m.name).map(m => m.name);
+    const tb2 = curBtn();
+    $("tbType").innerHTML = `<small>${TYPE === "analysis" ? "Analysis" : TYPE === "slab" || TYPE === "base" ? "Foundation" : "Connection"}</small>${tb2 ? [...tb2.childNodes].find(n => n.nodeType === 3).textContent.trim() : TYPE}`;
+    const mems = (I.type === "splice" ? [I.sps] : I.type === "base" ? [I.col] : I.type === "brace" ? [I.brc, I.col, I.bm] : I.type === "hss" ? [I.hfBm, I.hfSup] : I.type === "analysis" ? [{ name: dispName(I.anSec) }, ...(I.anKind === "portal" ? [{ name: dispName(I.anCol) }] : [])] : I.type === "slab" ? [{ name: `${I.sgType === "reinforced" ? "Reinforced" : "Plain"} slab h = ${fL(I.sgh)}${imp(UNITS) ? "" : " mm"}, f′c ${f(I.sgfc,0)} MPa` }, { name: dispName(I.sgCol) }] : [I.bm, I.col]).filter(m => m && m.name).map(m => m.name);
     $("tbMem").innerHTML = `<small>Members</small>${mems.join(" · ")}`;
     $("kv").innerHTML = kv.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
     $("gov").innerHTML = `Governed by <b>${gov.g.toLowerCase()}: ${gov.title.toLowerCase()}</b> (${gov.clause}).` +
@@ -2694,6 +3269,134 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     L.push(T(cx + 10, s0 - tpp - 96, `P = ${fF(I.sgP * 1000)} (P_f = ${fF(I.sgPf * 1000)})`));
     L.push(`<line x1="${n1(X(xL) - 14)}" y1="${n1(s0)}" x2="${n1(X(xL) - 14)}" y2="${n1(s1)}" stroke="var(--muted)"/>`, T(X(xL) - 18, (s0 + s1) / 2 + 4, `h=${fL(h)}`, `text-anchor="end" font-size="10"`));
     $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${n1(VH)}" role="img" aria-label="Plan and section of a ${fL(h)} slab on grade under a ${loc} column load">${L.join("")}</svg>`;
+  }
+  function drawAnalysis(R) {
+    const { I, an } = R, M = an.M, VW = 760, L = [], n1 = v => v.toFixed(1);
+    if (!an.view) { $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} 80"><text x="20" y="44" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--bad)">The structure is unstable. Add a fixed or pinned support.</text></svg>`; return; }
+    const T = (x, y, s, o = "") => `<text x="${n1(x)}" y="${n1(y)}" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink)" ${o}>${s}</text>`;
+    const portal = M.kind === "portal";
+    const xMax = Math.max(...M.nodes.map(n => n.x)), yMax = Math.max(...M.nodes.map(n => n.y));
+    // ---- supports and loads on a geometry drawn with mapping P(x,y)
+    const supports = (P, sz) => M.sup.forEach((n, k) => {
+      const [x, y] = P(M.nodes[n].x, M.nodes[n].y), fx = M.fix[n], vert = portal; // portal bases sit under the columns
+      if (fx[2]) L.push(vert ? `<path d="M${n1(x - sz)} ${n1(y)}h${2 * sz}" stroke="var(--ink)" stroke-width="2.5"/>` + [...Array(5)].map((_, i) => `<path d="M${n1(x - sz + i * sz / 2)} ${n1(y)}l-5 7" stroke="var(--ink)"/>`).join("")
+        : `<path d="M${n1(x)} ${n1(y - sz)}v${2 * sz}" stroke="var(--ink)" stroke-width="2.5"/>` + [...Array(5)].map((_, i) => `<path d="M${n1(x)} ${n1(y - sz + i * sz / 2)}l${k === 0 ? -7 : 7} 5" stroke="var(--ink)"/>`).join(""));
+      else { L.push(`<path d="M${n1(x)} ${n1(y)}l-8 13h16z" fill="var(--member)" stroke="var(--ink)"/>`); if (!fx[0]) L.push(`<circle cx="${n1(x - 4)}" cy="${n1(y + 17)}" r="3" fill="none" stroke="var(--ink)"/><circle cx="${n1(x + 4)}" cy="${n1(y + 17)}" r="3" fill="none" stroke="var(--ink)"/>`); else L.push(`<path d="M${n1(x - 11)} ${n1(y + 13)}h22" stroke="var(--ink)"/>`); }
+      L.push(T(x, y + 32, String.fromCharCode(65 + k), `text-anchor="middle" font-size="10" fill="var(--muted)"`));
+    });
+    const caseCol = { D: "var(--steel)", L: "var(--accent)", S: "#3d7ab8", W: "#2f7a4b" };
+    const loads = (P, laneTop) => {
+      let lane = 0; const laneMap = {};
+      an.prims.forEach(p => {
+        if (p.row < 0) return;
+        const r = I.anRows[p.row], col = caseCol[p.c] || "var(--ink)", m = M.mems[p.loads[0].m];
+        p.loads.forEach(ld => {
+          const A = M.nodes[m.a], at = x => P(A.x + x * m.c, A.y + x * m.s);
+          if (ld.t === "pt") {
+            const [x, y] = at(ld.a);
+            if (ld.F[0]) L.push(`<path d="M${n1(x - 46)} ${n1(y)}h38" stroke="${col}" stroke-width="2"/><path d="M${n1(x - 2)} ${n1(y)}l-8 -4v8z" fill="${col}"/>`, T(x - 48, y - 5, `${p.c} ${fF(r.P)}`, `text-anchor="end" font-size="10" fill="${col}"`));
+            else L.push(`<path d="M${n1(x)} ${n1(y - 44)}v38" stroke="${col}" stroke-width="2"/><path d="M${n1(x)} ${n1(y - 2)}l-4 -8h8z" fill="${col}"/>`, T(x + 4, y - 36, `${p.c} ${fF(r.P)}`, `font-size="10" fill="${col}"`));
+          } else if (ld.t === "mom") {
+            const [x, y] = at(ld.a), cw = ld.M < 0;
+            L.push(`<path d="M${n1(x - 12)} ${n1(y - 4)}a13 13 0 1 1 24 0" fill="none" stroke="${col}" stroke-width="1.8"/><path d="${cw ? `M${n1(x + 12)} ${n1(y - 4)}l-4 -7l8 1z` : `M${n1(x - 12)} ${n1(y - 4)}l4 -7l-8 1z`}" fill="${col}"/>`, T(x + 16, y - 16, `${p.c} ${fM(r.M)}`, `font-size="10" fill="${col}"`));
+          } else {
+            const lat = ld.qa[0] !== 0, wa = lat ? ld.qa[0] : -ld.qa[1], wb = lat ? ld.qb[0] : -ld.qb[1], wm = Math.max(Math.abs(wa), Math.abs(wb), 1e-9);
+            const ln = laneMap[p.row] ?? (laneMap[p.row] = lane++), hgt = 18, off = laneTop + ln * 24;
+            const pts = [0, 0.25, 0.5, 0.75, 1].map(t => ld.a + (ld.b - ld.a) * t);
+            if (lat) {
+              const [x0, y0] = at(ld.a), [x1, y1] = at(ld.b), base = x0 - 8 - ln * 24;
+              L.push(`<path d="M${n1(base - hgt * Math.abs(wa) / wm)} ${n1(y0)}L${n1(base - hgt * Math.abs(wb) / wm)} ${n1(y1)}" stroke="${col}" fill="none"/>`);
+              pts.forEach(x => { const [, yy] = at(x), w = wa + (wb - wa) * (x - ld.a) / (ld.b - ld.a); L.push(`<path d="M${n1(base - hgt * Math.abs(w) / wm)} ${n1(yy)}H${n1(base)}" stroke="${col}"/><path d="M${n1(base)} ${n1(yy)}l-6 -3v6z" fill="${col}"/>`); });
+              L.push(T(base - hgt - 2, (y0 + y1) / 2, `${p.c} ${fWd(r.w1)}`, `text-anchor="end" font-size="10" fill="${col}"`));
+            } else {
+              const [x0, y0] = at(ld.a), [x1] = at(ld.b), yb = y0 - 6 - off;
+              L.push(`<path d="M${n1(x0)} ${n1(yb - hgt * Math.abs(wa) / wm)}L${n1(x1)} ${n1(yb - hgt * Math.abs(wb) / wm)}" stroke="${col}" fill="none"/>`);
+              pts.forEach(x => { const [xx] = at(x), w = wa + (wb - wa) * (x - ld.a) / (ld.b - ld.a); L.push(`<path d="M${n1(xx)} ${n1(yb - hgt * Math.abs(w) / wm)}V${n1(yb)}" stroke="${col}"/><path d="M${n1(xx)} ${n1(yb)}l-3 -6h6z" fill="${col}"/>`); });
+              if (p.span === 0 || p.loads[0] === ld) L.push(T((x0 + x1) / 2, yb - hgt - 4, r.t === "lin" ? `${p.c} ${fWd(r.w1)} → ${fWd(r.w2)}` : `${p.c} ${fWd(r.w1)}`, `text-anchor="middle" font-size="10" fill="${col}"`));
+            }
+          }
+        });
+      });
+      return lane;
+    };
+    const nDist = new Set(an.prims.filter(p => p.row >= 0 && p.loads[0].t === "dist").map(p => p.row)).size;
+    const V = an.view;
+    const fmtOf = { M: v => fM(v), V: v => fF(v), N: v => fF(v), d: v => `${fL(Math.abs(v))}${imp(UNITS) ? "" : " mm"}` };
+    if (!portal) {
+      const sc = (VW - 110) / xMax, X = x => 55 + x * sc;
+      let y = 30 + nDist * 24 + 50;
+      L.push(T(20, 18, "LOADS (specified)"));
+      L.push(`<line x1="${n1(X(0))}" y1="${n1(y)}" x2="${n1(X(xMax))}" y2="${n1(y)}" stroke="var(--ink)" stroke-width="4"/>`);
+      loads((gx, gy) => [X(gx), y - gy * sc], 0);
+      supports((gx, gy) => [X(gx), y], 14);
+      let xa = 0; const dy = y + 48;
+      M.spans.forEach(s => { L.push(`<line x1="${n1(X(xa))}" y1="${dy}" x2="${n1(X(xa + s))}" y2="${dy}" stroke="var(--muted)"/>`, ...[xa, xa + s].map(x => `<line x1="${n1(X(x) - 4)}" y1="${dy + 4}" x2="${n1(X(x) + 4)}" y2="${dy - 4}" stroke="var(--muted)"/>`), T(X(xa + s / 2), dy - 5, fSpan(s), `text-anchor="middle" font-size="10"`)); xa += s; });
+      y = dy + 30;
+      // diagrams
+      const panel = (title, key, H = 110) => {
+        const y0 = y + 18 + H / 2;
+        const xs = [], hi = [], lo = [];
+        M.mems.forEach((m, mi) => { const s = key === "d" ? V.def[mi] : V.st[mi], A = M.nodes[m.a].x; s.x.forEach((x, j) => { xs.push(A + x); if (key === "d") { hi.push(s.uy[j]); lo.push(s.uy[j]); } else { hi.push(s[key + "max"][j]); lo.push(s[key + "min"][j]); } }); });
+        const mx = Math.max(...hi.map(Math.abs), ...lo.map(Math.abs), 1e-9), k = (H / 2 - 12) / mx;
+        L.push(T(20, y + 10, title), `<line x1="${n1(X(0))}" y1="${n1(y0)}" x2="${n1(X(xMax))}" y2="${n1(y0)}" stroke="var(--muted)"/>`);
+        const path = arr => xs.map((x, j) => `${j ? "L" : "M"}${n1(X(x))} ${n1(y0 - arr[j] * k)}`).join("");
+        L.push(`<path d="${path(hi)}L${n1(X(xMax))} ${n1(y0)}L${n1(X(0))} ${n1(y0)}z" fill="var(--accent-soft)" stroke="none"/>`);
+        if (V.env && key !== "d") L.push(`<path d="${path(lo)}L${n1(X(xMax))} ${n1(y0)}L${n1(X(0))} ${n1(y0)}z" fill="var(--accent-soft)" stroke="none"/>`);
+        L.push(`<path d="${path(hi)}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`);
+        if (V.env && key !== "d") L.push(`<path d="${path(lo)}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="${key === "d" ? "" : "0"}"/>`);
+        // label extremes per span
+        M.mems.forEach((m, mi) => {
+          const s = key === "d" ? V.def[mi] : V.st[mi], A = M.nodes[m.a].x, H_ = key === "d" ? s.uy : s[key + "max"], Lo = key === "d" ? s.uy : s[key + "min"];
+          const iH = H_.indexOf(Math.max(...H_)), iL = Lo.indexOf(Math.min(...Lo));
+          if (H_[iH] > mx * 0.02) L.push(T(X(A + s.x[iH]), y0 - H_[iH] * k - 4, fmtOf[key](H_[iH]), `text-anchor="middle" font-size="10"`));
+          if (Lo[iL] < -mx * 0.02) L.push(T(X(A + s.x[iL]), y0 - Lo[iL] * k + 12, fmtOf[key](Lo[iL]), `text-anchor="middle" font-size="10"`));
+        });
+        y = y0 + H / 2 + 8;
+      };
+      const src = V.env ? "envelope of factored combinations" : V.defLbl;
+      panel(`SHEAR V_f · ${src}`, "V"); panel(`BENDING MOMENT M_f · ${src} (sagging up)`, "M"); panel(`DEFLECTION · ${V.defLbl}`, "d", 90);
+      $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${n1(y + 10)}" role="img" aria-label="Beam loads, shear, moment and deflection diagrams">${L.join("")}</svg>`;
+      return;
+    }
+    // ---- portal frame: model on top, then four small frames (M, V, N, deflected shape)
+    const sc = Math.min((VW - 200) / xMax, 240 / yMax), X0 = 110, Y0 = 50 + nDist * 24 + 40 + yMax * sc;
+    const P = (gx, gy) => [X0 + gx * sc, Y0 - gy * sc];
+    L.push(T(20, 18, "LOADS (specified)"));
+    M.mems.forEach(m => { const [x0, y0] = P(M.nodes[m.a].x, M.nodes[m.a].y), [x1, y1] = P(M.nodes[m.b].x, M.nodes[m.b].y); L.push(`<line x1="${n1(x0)}" y1="${n1(y0)}" x2="${n1(x1)}" y2="${n1(y1)}" stroke="var(--ink)" stroke-width="4"/>`); });
+    loads(P, 0); supports(P, 12);
+    let xa = 0; const dyy = Y0 + 46;
+    M.spans.forEach(s => { L.push(`<line x1="${n1(P(xa, 0)[0])}" y1="${dyy}" x2="${n1(P(xa + s, 0)[0])}" y2="${dyy}" stroke="var(--muted)"/>`, T(P(xa + s / 2, 0)[0], dyy - 5, fSpan(s), `text-anchor="middle" font-size="10"`)); xa += s; });
+    L.push(`<line x1="${n1(P(xMax, 0)[0] + 40)}" y1="${n1(Y0)}" x2="${n1(P(xMax, 0)[0] + 40)}" y2="${n1(Y0 - yMax * sc)}" stroke="var(--muted)"/>`, T(P(xMax, 0)[0] + 45, Y0 - yMax * sc / 2, `H = ${fSpan(M.H)}`, `font-size="10"`));
+    let yTop = dyy + 30;
+    const pw = 360, sc2 = Math.min((pw - 120) / xMax, 170 / yMax), amp = Math.min(Math.max(0.3 * yMax * sc2, 26), 42), rowH = yMax * sc2 + 2 * amp + 60;
+    const small = (title, key, col, row) => {
+      const ox = 20 + col * (pw + 20) + 60, oy = yTop + row * rowH + amp + 34 + yMax * sc2;
+      const Q = (gx, gy) => [ox + gx * sc2, oy - gy * sc2];
+      L.push(T(ox - 50, oy - yMax * sc2 - amp - 18, title, `font-size="10"`));
+      let mx = 1e-9;
+      M.mems.forEach((m, mi) => { const s = key === "d" ? V.def[mi] : V.st[mi]; if (key === "d") s.ux.forEach((u, j) => { mx = Math.max(mx, Math.hypot(u, s.uy[j])); }); else [...s[key + "max"], ...s[key + "min"]].forEach(v => { mx = Math.max(mx, Math.abs(v)); }); });
+      const kk = (key === "d" ? 0.6 : 1) * amp / mx;
+      M.mems.forEach((m, mi) => {
+        const A = M.nodes[m.a], s = key === "d" ? V.def[mi] : V.st[mi], nx = -m.s, ny = m.c, sgn = key === "M" ? -1 : 1;
+        const base = s.x.map(x => Q(A.x + x * m.c, A.y + x * m.s));
+        L.push(`<line x1="${n1(base[0][0])}" y1="${n1(base[0][1])}" x2="${n1(base[base.length - 1][0])}" y2="${n1(base[base.length - 1][1])}" stroke="var(--steel)" stroke-width="2"/>`);
+        if (key === "d") { L.push(`<path d="${s.x.map((x, j) => `${j ? "L" : "M"}${n1(base[j][0] + s.ux[j] * kk)} ${n1(base[j][1] - s.uy[j] * kk)}`).join("")}" fill="none" stroke="var(--accent)" stroke-width="1.8"/>`); return; }
+        const curves = V.env ? [s[key + "max"], s[key + "min"]] : [s[key + "max"]];
+        curves.forEach(arr => {
+          const pts = arr.map((v, j) => [base[j][0] + sgn * nx * v * kk, base[j][1] - sgn * ny * v * kk]);
+          L.push(`<path d="M${n1(base[0][0])} ${n1(base[0][1])}${pts.map(p => `L${n1(p[0])} ${n1(p[1])}`).join("")}L${n1(base[base.length - 1][0])} ${n1(base[base.length - 1][1])}" fill="var(--accent-soft)" fill-opacity="0.7" stroke="var(--accent)" stroke-width="1.2"/>`);
+        });
+        // label the largest magnitude on the member
+        let best = { v: 0, j: 0 }; curves.forEach(arr => arr.forEach((v, j) => { if (Math.abs(v) > Math.abs(best.v)) best = { v, j }; }));
+        if (Math.abs(best.v) > mx * 0.03) { const [bx, by] = base[best.j]; L.push(T(bx + sgn * nx * best.v * kk + (m.role === "col" ? (sgn * nx * best.v > 0 ? 4 : -4) : 0), by - sgn * ny * best.v * kk + (m.role === "beam" ? (sgn * ny * best.v > 0 ? -4 : 12) : 4), fmtOf[key](best.v), `font-size="9.5" text-anchor="${m.role === "col" ? (sgn * nx * best.v > 0 ? "start" : "end") : "middle"}"`)); }
+      });
+      if (key === "d") { const ci = M.mems.findIndex(m => m.role === "col"), s = V.def[ci]; L.push(T(ox - 50, oy + 26, `roof drift ${fmtOf.d(s.ux[s.ux.length - 1])}`, `font-size="10" fill="var(--muted)"`)); }
+    };
+    const src = V.env ? "envelope" : V.defLbl;
+    small(`BENDING MOMENT (tension side) · ${src}`, "M", 0, 0); small(`SHEAR · ${src}`, "V", 1, 0);
+    small(`AXIAL (tension +) · ${src}`, "N", 0, 1); small(`DEFLECTED SHAPE · ${V.defLbl}`, "d", 1, 1);
+    const VH = yTop + 2 * rowH + 10;
+    $("sketch").innerHTML = `<svg viewBox="0 0 ${VW} ${n1(VH)}" role="img" aria-label="Portal frame loads and force diagrams">${L.join("")}</svg>`;
   }
   function drawHSS({ I, hf }) {
     const S = I.hfSup, bm = I.hfBm, isG = I.hfJ === "girder", conn = I.hfConn, g = hf.geo;
@@ -2928,6 +3631,18 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     const boltLbl = `Bolt ${bt} ${I.grade}`;
     const weld = (x0, x1, y0, y1, z0, z1, label) => box(x0, x1, y0, y1, z0, z1, C.weld, label);
 
+    if (I.type === "analysis") {
+      const M = R.an.M;
+      M.mems.forEach(m => {
+        const A = M.nodes[m.a], B = M.nodes[m.b], S = m.sec;
+        if (m.role === "col") wAlong("y", A.y, B.y + M.mems.find(q => q.role === "beam").sec.d / 2, { x: A.x, y: 0, z: 0 }, S, "x", C.sup, `${m.name}: ${S.name}`);
+        else { const cw = m.role === "beam" && M.kind === "portal" ? M.mems[0].sec.d / 2 : 0; wAlong("x", A.x + (A.x > 0 || M.kind === "portal" ? cw : 0), B.x - cw, { x: 0, y: A.y, z: 0 }, S, "y", C.mem, `${m.name}: ${S.name}`); }
+      });
+      M.sup.forEach((n, k) => { const N = M.nodes[n], fx = M.fix[n], d = M.kind === "portal" ? 0 : M.mems[0].sec.d / 2;
+        if (fx[2] && M.kind !== "portal") box(N.x - 30, N.x, -400, 400, -300, 300, C.pl, `Support ${String.fromCharCode(65 + k)}: fixed`);
+        else box(N.x - 120, N.x + 120, N.y - d - 30, N.y - d, -150, 150, C.pl, `Support ${String.fromCharCode(65 + k)}: ${fx[2] ? "fixed" : fx[0] ? "pinned" : "roller"}`); });
+      return;
+    }
     if (I.type === "slab") {
       const h = I.sgh, c1 = I.sgc1, c2 = I.sgc2, loc = I.sgLoc, ell = R.sg.ell, J = I.sgJ;
       const px = loc === "interior" ? 0 : c1 / 2, pz = loc === "corner" ? c2 / 2 : 0;
@@ -3127,7 +3842,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
   function show3D(R) {
     if (!V3.on) return;
     if (!init3D()) { $("pick").textContent = "The 3D viewer could not load. Check your internet connection and reload the page."; return; }
-    const key = R.I.type + R.I.face + (R.I.spk || "") + (R.I.type === "hss" ? R.I.hfJ + R.I.hfConn : "") + (R.I.type === "slab" ? R.I.sgLoc : "");
+    const key = R.I.type + R.I.face + (R.I.spk || "") + (R.I.type === "hss" ? R.I.hfJ + R.I.hfConn : "") + (R.I.type === "slab" ? R.I.sgLoc : "") + (R.I.type === "analysis" ? R.I.anKind + R.I.anN + R.I.anL.join() + R.I.anH : "");
     build3D(R); outline3D(); select3D(null);
     if (key !== V3.key) { V3.key = key; size3D(); fit3D(); }
   }
@@ -3141,6 +3856,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     if (R.I.type === "splice") return drawSplice(R);
     if (R.I.type === "hss") { if (!V3.on) $("viewTitle").textContent = "Elevation and plan"; return drawHSS(R); }
     if (R.I.type === "slab") { if (!V3.on) $("viewTitle").textContent = "Plan and section"; return drawSlab(R); }
+    if (R.I.type === "analysis") { if (!V3.on) $("viewTitle").textContent = "Loads and diagrams"; return drawAnalysis(R); }
     if (R.I.type === "base") { if (!V3.on) $("viewTitle").textContent = "Plan"; return drawBase(R); }
     if (!V3.on) $("viewTitle").textContent = "Elevation";
     drawShear(R);
@@ -3386,7 +4102,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
   function reportHTML() {
     if (!V3.R) return "";
     const R = V3.R, { checks } = R;
-    const typeBtn = document.querySelector(`#types button[data-type="${TYPE}"]`);
+    const typeBtn = curBtn();
     const typeName = typeBtn ? [...typeBtn.childNodes].find(n => n.nodeType === 3).textContent.trim() : TYPE;
     const strength = checks.filter(c => !c.kind);
     const date = new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
@@ -3407,7 +4123,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     const rows = strength.map((c, i) => `<tr><td>${esc(c.g)}</td><td>${c.title}</td><td>${c.clause}</td><td class="n">${f(c.ratio, 2)}</td><td>${c.pass ? "OK" : c.warnOnly ? "Review" : "Fails"}</td></tr>`).join("");
     const det = checks.filter(c => c.kind === "detail").map(c => `<tr><td>${esc(c.g)}</td><td>${c.title}</td><td>${c.clause}</td><td>${c.pass ? "OK" : c.warnOnly ? "Review" : "NG"}</td></tr>`).join("");
     const html = `<section class="rpt">
-      <div class="tb"><div>${LOGO ? `<img class="logo" alt="" src="${LOGO}">` : ""}${$("rpCo").value ? `<div style="font-weight:700">${esc($("rpCo").value)}</div>` : ""}<h1>Connection design calculation</h1><div>${esc(typeName)}${$("rpMark").value ? " · " + esc($("rpMark").value) : ""}</div></div>
+      <div class="tb"><div>${LOGO ? `<img class="logo" alt="" src="${LOGO}">` : ""}${$("rpCo").value ? `<div style="font-weight:700">${esc($("rpCo").value)}</div>` : ""}<h1>${TYPE === "analysis" ? "Structural analysis" : TYPE === "slab" ? "Slab on grade design" : "Connection design"} calculation</h1><div>${esc(typeName)}${$("rpMark").value ? " · " + esc($("rpMark").value) : ""}</div></div>
         <div class="meta">${$("rpProj").value ? esc($("rpProj").value) + "<br>" : ""}${$("rpJob").value ? "Job " + esc($("rpJob").value) + "<br>" : ""}${$("rpBy").value ? "By " + esc($("rpBy").value) + " · " : ""}${date}<br>CSA S16-19 limit states design · ${imp(UNITS) ? "imperial input, SI working" : "SI units"}</div></div>
       <div class="disclaimer">${document.querySelector(".wrap > .disclaimer").innerHTML}</div>
       <h2>Result</h2>
@@ -3463,6 +4179,12 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
       plate.ignore = "Shear lug";
       return plate;
     }
+    if (TYPE === "analysis") {
+      const ws = Object.keys(W).sort((a, b) => wMass(a) - wMass(b));
+      if (I.anKind !== "portal") return prod({ anSec: ws }).map(c => ({ c, cost: wMass(c.anSec) }));
+      const s1 = prod({ anSec: ws }).map(c => ({ c, cost: wMass(c.anSec) })); s1.ignore = ["Columns", "Deflection and drift"];
+      s1.stage2 = prod({ anCol: ws }).map(c => ({ c, cost: wMass(c.anCol) })); return s1;
+    }
     if (TYPE === "slab" && I.sgType === "reinforced") { const nm = I.sgMat === "both" ? 2 : 1;
       return prod({ sgh: range(100, 300, 25), sgBar: ["10M", "15M", "20M", "25M"], sgSp: range(150, 500, 50) }).map(c => ({ c, cost: c.sgh + SGBAR[c.sgBar].A * 1000 / c.sgSp * 0.05 * nm })); }
     if (TYPE === "slab") return prod({ sgh: range(100, 300, 25), sgfc: ["25", "30", "35", "40"] }).map(c => ({ c, cost: c.sgh * 100 + +c.sgfc }));
@@ -3475,7 +4197,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     if (TYPE === "splice") return prod({ snr: range(2, 8), stf: PLT.slice(2, 12), snw: range(2, 8) }).map(c => ({ c, cost: c.snr * 2000 + c.stf * 100 + c.snw * 500 }));
     return [];
   }
-  const passes = (R, ignore) => R.checks.every(c => c.g === ignore || (c.kind ? (c.pass || (c.warnOnly && !c.autoReq)) : (c.pass || c.stiff)));
+  const passes = (R, ignore) => R.checks.every(c => [].concat(ignore).includes(c.g) || (c.kind ? (c.pass || (c.warnOnly && !c.autoReq)) : (c.pass || c.stiff)));
   const labelOf = id => { const l = $(id).closest("label"); if (!l) return id; const c = l.cloneNode(true); c.querySelectorAll("input, select, .u, [hidden]").forEach(x => x.remove()); return c.textContent.trim().replace(/,$/, ""); };
   const shownVal = (id, v) => { const el = $(id); if (el.tagName === "SELECT") { const o = [...el.options].find(o => o.value === String(v)); return o ? o.textContent : v; } return el.dataset.q === "len" ? fL(+v) : v; };
   function autoSize() {
@@ -3552,7 +4274,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
     const all = loadAll(); if (!Object.keys(all).length) { svMsg("Nothing saved yet. Save a design first."); return; }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: "cisc-connection-designer", version: 1, designs: all }, null, 1)], { type: "application/json" }));
-    a.download = `connection-designs-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+    a.download = `rstruct-designs-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
     svMsg(`Exported ${Object.keys(all).length} design(s).`);
   });
   $("svImport").addEventListener("change", e => {
@@ -3577,9 +4299,27 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
   window.addEventListener("afterprint", () => { BATCH = false; if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme); else document.documentElement.removeAttribute("data-theme"); });
 
   // ---------- Wiring ----------
+  const curBtn = () => { const pf = $("anKind").value === "portal"; return [...document.querySelectorAll(`#types button[data-type="${TYPE}"]`)].find(b => !b.dataset.kind || (b.dataset.kind === "portal") === pf); };
+  function showHome() { document.body.classList.add("home"); if (location.hash && location.hash !== "#") history.pushState(null, "", location.pathname + location.search); window.scrollTo(0, 0); }
+  function route() {
+    const h = location.hash.slice(1);
+    const map = { beam: ["analysis", "beam"], frame: ["analysis", "portal"] };
+    const [t, k] = map[h] || [h];
+    if (!["moment", "shear", "endplate", "angle", "brace", "splice", "base", "hss", "slab", "analysis"].includes(t)) { document.body.classList.add("home"); return; }
+    if (k && (k === "portal") !== ($("anKind").value === "portal")) { $("anKind").value = k === "portal" ? "portal" : "ss"; anDefaults(); }
+    TYPE = t; applyType(); run();
+  }
   function applyType() {
     document.querySelectorAll("[data-for]").forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(TYPE); });
-    document.querySelectorAll("#types button[data-type]").forEach(b => b.classList.toggle("on", b.dataset.type === TYPE));
+    const pf = $("anKind").value === "portal";
+    document.querySelectorAll("#types button[data-type]").forEach(b => b.classList.remove("on"));
+    document.querySelectorAll(".legend").forEach(el => { el.hidden = TYPE === "analysis"; });
+    document.body.classList.remove("home");
+    const tb = curBtn();
+    $("crumbCat").textContent = tb ? tb.closest(".cat").querySelector("h2").firstChild.textContent.trim() : "";
+    $("crumbName").textContent = tb ? [...tb.childNodes].find(n => n.nodeType === 3).textContent.trim() : TYPE;
+    const hash = TYPE === "analysis" ? (pf ? "frame" : "beam") : TYPE;
+    if (location.hash.slice(1) !== hash) history.replaceState(null, "", "#" + hash);
     const allow = { web: ["shear", "angle"], hss: ["shear", "angle", "moment", "endplate", "brace"], girder: ["shear", "angle"] };
     Object.entries(allow).forEach(([v, types]) => { $("face").querySelector(`option[value="${v}"]`).disabled = !types.includes(TYPE); });
     $("bm").querySelectorAll('optgroup')[1].disabled = TYPE !== "shear";
@@ -3591,7 +4331,9 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
   const run = () => { document.querySelectorAll("[data-sp]").forEach(el => { const f = el.dataset.for ? el.dataset.for.split(" ") : ["splice"]; el.hidden = !f.includes(TYPE) || (TYPE === "splice" && $("spk").value !== "col"); }); const when = w => w.split(";").every(g => g.split("|").some(t => { const [id, vals] = t.split("="); return vals.split(",").includes($(id).value); })); document.querySelectorAll("[data-when]").forEach(el => { el.hidden = !when(el.dataset.when); }); if (TYPE === "hss") document.querySelectorAll("[data-hsswhen]").forEach(el => { el.hidden = !when(el.dataset.hsswhen); }); try { render(design(read())); } catch (e) { console.error(e); } };
   $("types").addEventListener("click", e => {
     const b = e.target.closest("button[data-type]"); if (!b) return;
-    TYPE = b.dataset.type; applyType(); run();
+    if (b.dataset.kind && (b.dataset.kind === "portal") !== ($("anKind").value === "portal")) { $("anKind").value = b.dataset.kind; anDefaults(); }
+    TYPE = b.dataset.type; applyType(); run(); window.scrollTo(0, 0);
+    history.replaceState(null, "", location.pathname + location.search); history.pushState(null, "", "#" + (TYPE === "analysis" ? (b.dataset.kind === "portal" ? "frame" : "beam") : TYPE));
     try { localStorage.setItem("cd-type", TYPE); } catch (_) {}
   });
   $("f").addEventListener("input", run);
@@ -3674,10 +4416,15 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule);
   $("reset3d").addEventListener("click", () => { if (V3.ready) fit3D(); });
   $("uIMP").addEventListener("click", () => setUnits("imp"));
   $("f").addEventListener("submit", e => e.preventDefault());
-  try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace", "splice", "base", "hss", "slab"].includes(t)) TYPE = t; } catch (_) {}
+  try { const t = localStorage.getItem("cd-type"); if (["moment", "shear", "endplate", "angle", "brace", "splice", "base", "hss", "slab", "analysis"].includes(t)) TYPE = t; } catch (_) {}
   fillHF();
   window.CD = { setUnits, design, read, buildReport, reportHTML, snapshot, restore, autoSize, setType: t => { TYPE = t; applyType(); run(); } };
+  anDefaults();
+  const startHash = location.hash;
   applyType(); run();
+  if (startHash && startHash !== "#") { history.replaceState(null, "", startHash); route(); } else { document.body.classList.add("home"); history.replaceState(null, "", location.pathname + location.search); }
+  window.addEventListener("popstate", route);
+  $("homeBtn").addEventListener("click", e => { e.preventDefault(); showHome(); });
   try { if (localStorage.getItem("cd-units") === "imp") setUnits("imp"); } catch (_) {}
   try { if (localStorage.getItem("cd-view") === "3d") setView(true); } catch (_) {}
 })();
