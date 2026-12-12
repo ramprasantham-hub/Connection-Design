@@ -161,6 +161,11 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px r
 input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 label.check { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 0.85rem; }
 label.check > input { width: auto; margin-top: 0; }
+.cu-props { grid-column: 1 / -1; font-size: 0.78rem; border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; background: var(--bg, transparent); }
+.cu-props table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cu-props td { padding: 2px 4px; border-bottom: 1px solid var(--rule); }
+.cu-props td:nth-child(even) { text-align: right; white-space: nowrap; font-family: "JetBrains Mono", monospace; }
+.cu-props b { display: block; margin-bottom: 4px; }
 .hint { grid-column: 1 / -1; margin: 0; font-size: 0.76rem; color: var(--muted); }
 
 main.results { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
@@ -669,11 +674,24 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
           <label>Size<select id="mbSec"></select></label>
           <label>Steel<select id="mbSt"></select></label>
           <label data-when="mbFam=HSQ,HRE,HC">HSS class<select id="mbHC"><option value="C">Class C, cold-formed (n = 1.34)</option><option value="H">Class H, stress-relieved (n = 2.24)</option></select></label>
-          <label data-when="mbFam=WT,2L">Orientation<select id="mbOri"><option value="down">Flange / outstanding legs on top</option><option value="up">Stem / legs pointing up</option></select></label>
+          <label data-when="mbFam=CU" class="full">Custom shape<select id="cuK"><option value="I">Welded I-shape (equal or unequal flanges)</option><option value="BX">Welded box</option><option value="T">Welded tee</option><option value="C">Built-up channel</option><option value="PL">Solid rectangle (plate or flat bar)</option><option value="RB">Solid round bar</option><option value="TB">Round tube (rolled plate)</option></select></label>
+          <label data-when="mbFam=CU">Section name<input id="cuName" type="text" placeholder="e.g. BU600x250"></label>
+          <label data-when="mbFam=CU"><span id="cuDl">Overall depth, d</span> <span class="u">mm</span><input id="cuD" type="number" step="5" min="1" value="600"></label>
+          <label data-when="mbFam=CU;cuK=I,BX,T,C,PL"><span id="cuBtl">Top flange width, b<sub>t</sub></span> <span class="u">mm</span><input id="cuBt" type="number" step="5" min="1" value="250"></label>
+          <label data-when="mbFam=CU;cuK=I,BX,T,C,TB"><span id="cuTtl">Top flange thickness, t<sub>t</sub></span> <span class="u">mm</span><input id="cuTt" type="number" step="1" min="1" value="20"></label>
+          <label data-when="mbFam=CU;cuK=I">Bottom flange width, b<sub>b</sub> <span class="u">mm</span><input id="cuBb" type="number" step="5" min="1" value="250"></label>
+          <label data-when="mbFam=CU;cuK=I">Bottom flange thickness, t<sub>b</sub> <span class="u">mm</span><input id="cuTb" type="number" step="1" min="1" value="20"></label>
+          <label data-when="mbFam=CU;cuK=I,BX,T,C"><span id="cuWl">Web thickness, w</span> <span class="u">mm</span><input id="cuW" type="number" step="1" min="1" value="10"></label>
+          <label data-when="mbFam=CU;cuK=I,BX,T,C,TB" class="full">Column curve<select id="cuN"><option value="1.34">n = 1.34 (welded plates, cold-formed tube)</option><option value="2.24">n = 2.24 (flame-cut plate edges, or stress-relieved)</option></select></label>
+          <div data-when="mbFam=CU" class="full cu-props" id="cuProps"></div>
+          <div data-when="mbFam=CU" class="btnrow full"><button type="button" id="cuSave">Save to my sections</button><button type="button" id="cuDel">Delete saved section</button></div>
+          <p class="hint full" data-when="mbFam=CU" id="cuMsg" aria-live="polite"></p>
+          <p class="hint full" data-when="mbFam=CU">Build a section from plates. Its properties update as you type. Save it to pick it again here (under Size) and in beam and portal frame analysis. Saved sections stay in this browser and travel inside saved designs and exported files. Welds and corner radii are ignored.</p>
+          <label data-when="mbFam=WT,2L,CU;mbFam=WT,2L|cuK=T">Orientation<select id="mbOri"><option value="down">Flange / outstanding legs on top</option><option value="up">Stem / legs pointing up</option></select></label>
           <label data-when="mbFam=2L">Legs back to back<select id="mbLeg"><option value="LLBB">Long legs back to back</option><option value="SLBB">Short legs back to back</option></select></label>
           <label data-when="mbFam=2L">Gap between angles <span class="u">mm</span><input id="mbGap" type="number" step="1" min="0" value="10"></label>
           <label data-when="mbFam=L" class="full">Axial load applied<select id="mbAng"><option value="conc">Through the centroid</option><option value="long">Through the long leg (bolted or welded to it)</option><option value="short">Through the short leg</option></select></label>
-          <p class="hint full">Pick a shape family, then a size. Every family in the CISC Handbook dimension tables is listed by metric designation. M<sub>fx</sub> compresses the top of the section as drawn.</p>
+          <p class="hint full" data-when="mbFam=W,WWF,HP,M,S,C,MC,WT,L,2L,HSQ,HRE,HC,P">Pick a shape family, then a size. Every family in the CISC Handbook dimension tables is listed by metric designation. M<sub>fx</sub> compresses the top of the section as drawn.</p>
         </fieldset>
         <fieldset data-for="member">
           <legend>Length and bracing</legend>
@@ -1035,7 +1053,9 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   let UNITS = "si";
   const dispName = k => UNITS === "imp" && IMPN[k] ? IMPN[k] : k.replace(/x/g, "×");
   function relabelSections() {
-    ["col", "bm", "brc", "ang", "sps", "bpc", "hfSup", "hfBm", "sgCol", "anSec", "anCol", "mbSec"].forEach(id => $(id).querySelectorAll("option").forEach(o => { o.textContent = dispName(o.value); }));
+    const cuOf = { mbSec: "mbFam", anSec: "anFamB", anCol: "anFamC" };
+    ["col", "bm", "brc", "ang", "sps", "bpc", "hfSup", "hfBm", "sgCol", "anSec", "anCol", "mbSec"].forEach(id => { const cu = cuOf[id] && $(cuOf[id]) && $(cuOf[id]).value === "CU";
+      $(id).querySelectorAll("option").forEach(o => { o.textContent = !cu ? dispName(o.value) : o.value !== "__cu" ? o.value : id === "mbSec" ? "As entered below (unsaved)" : "Section in the member tool builder"; }); });
   }
   const hss = k => { const [B, t] = HSS[k]; return { name: dispName(k), B, t, d: B, b: B, w: t, hss: true }; };
   const hssb = k => { const [H, Bw, t] = HSSB[k]; return { name: dispName(k), d: H, b: Bw, t, w: t, hss: true }; };
@@ -1131,7 +1151,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     wdist:  { si: "kN/m", imp: "kip/ft", k: 0.0685218,   dp: 2 },
   };
   const qOf = txt => ({ "mm": "len", "kN": "force", "kN·m": "moment", "MPa": "stress", "MPa/m": "subgr", "m": "span", "kN/m": "wdist" })[txt.trim()];
-  const THK = ["tp", "tfp", "tep", "tg", "D", "Dfp", "Dfl", "Dwe", "Da", "Dbr", "Dge", "Dtb", "Dab", "tL", "DL", "hftp", "hfept", "hfD", "hfDt", "hfDe", "stTs", "stTp", "stD", "epT", "epD", "hgD", "mbGap"];
+  const THK = ["tp", "tfp", "tep", "tg", "D", "Dfp", "Dfl", "Dwe", "Da", "Dbr", "Dge", "Dtb", "Dab", "tL", "DL", "hftp", "hfept", "hfD", "hfDt", "hfDe", "stTs", "stTp", "stD", "epT", "epD", "hgD", "mbGap", "cuTt", "cuTb", "cuW"];
   document.querySelectorAll("label .u").forEach(sp => {
     const q = qOf(sp.textContent), inp = sp.parentElement.querySelector("input");
     if (q && inp) { inp.dataset.q = q; sp.dataset.q = q; }
@@ -1197,7 +1217,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       stK: $("stK").value, stAng: $("stAng").value, stOri: $("stOri").value, stLs: v("stLs"), stNb: $("stNb").value, stGb: v("stGb"), stW: v("stW"), stL: v("stL"), stTs: v("stTs"), stTp: v("stTp"), stBoth: $("stBoth").checked, stD: v("stD"), stXu: v("stXu"), stSt: STEEL[$("stSt").value],
       epN: v("epN"), epS: v("epS"), epG: v("epG"), epLe: v("epLe"), epB: v("epB"), epT: v("epT"), epD: v("epD"), epXu: v("epXu"), epSt: STEEL[$("epSt").value], epTop: v("epTop"), epClip: $("epClip").checked,
       hgT: $("hgT").value, hgSt: STEEL[$("hgSt").value], hgTf: v("hgTf"), hgR: $("hgR").value, hgG: v("hgG"), hgP: v("hgP"), hgD: v("hgD"), hgXu: v("hgXu"),
-      mbFam: $("mbFam").value, mbSec: $("mbSec").value, mbSt: STEEL[$("mbSt").value], mbHC: $("mbHC").value, mbOri: $("mbOri").value, mbLeg: $("mbLeg").value, mbGap: v("mbGap"), mbAng: $("mbAng").value,
+      mbFam: $("mbFam").value, mbSec: $("mbSec").value, mbSt: STEEL[$("mbSt").value], mbHC: $("mbHC").value, mbOri: $("mbOri").value, mbLeg: $("mbLeg").value, mbGap: v("mbGap"), mbAng: $("mbAng").value, cu: cuInputs(),
       mbL: v("mbL"), mbFrm: $("mbFrm").value, mbKx: v("mbKx"), mbKy: v("mbKy"), mbKz: v("mbKz"), mbLy: v("mbLy"), mbLz: v("mbLz"), mbLu: v("mbLu"),
       mbCf: v("mbCf"), mbMx: v("mbMx"), mbMy: v("mbMy"), mbVy: v("mbVy"), mbVx: v("mbVx"), mbDiag: $("mbDiag").value, mbKap: v("mbKap"), mbW1: v("mbW1"), mbW2: v("mbW2"), mbAn: v("mbAn"), mbU: v("mbU"),
     };
@@ -1788,7 +1808,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
         const transverse = run.fac.some((fk, pk) => fk && prims[pk].loads.some(l => l.m === mi && (l.t === "dist" || (l.t === "pt" && l.a > 1 && l.a < m.L - 1) || l.t === "mom")));
         const kap = big ? -sml / big : 0, w1 = transverse ? 1.0 : Math.max(0.6 - 0.4 * kap, 0.4);
         const sag = st.M[k] >= 0;
-        const Im = { mbFam: fam, mbSec: S.skey, mbSt: anSteel(I, fam), mbHC: "C", mbOri: sag ? "down" : "up", mbLeg: "LLBB", mbGap: 10, mbAng: "conc",
+        const Im = { cu: I.cu, mbFam: fam, mbSec: S.skey, mbSt: anSteel(I, fam), mbHC: "C", mbOri: sag ? "down" : "up", mbLeg: "LLBB", mbGap: 10, mbAng: "conc",
           mbL: m.L / 1000, mbFrm: portal ? "sway" : "braced", mbKx: 1, mbKy: 1, mbKz: 1, mbLy: (m.role === "col" ? Lu : Lu || 1) / 1000, mbLz: 0, mbLu: Lu / 1000, mbNoLTB: !Lu,
           mbCf: Nf / 1000, mbMx: Mf / 1e6, mbMy: 0, mbVy: Vf / 1000, mbVx: 0, mbDiag: "user", mbKap: 0, mbW1: w1, mbW2: w2, mbAn: 1, mbU: 1 };
         const res = member(Im);
@@ -3268,10 +3288,18 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   STEEL.A53B = { name: "ASTM A53 Gr B (pipe)", Fy: 240, Fu: 415 };
   STEEL.A500CR = { name: "ASTM A500 Gr C (round)", Fy: 317, Fu: 427 };
   const famOf = k => (k.match(/^[A-Z]+/) || [""])[0];
+  let CU_LIB = {};
+  try { CU_LIB = JSON.parse(localStorage.getItem("cd-custom") || "{}") || {}; } catch (_) { CU_LIB = {}; }
+  const cuStore = () => { try { localStorage.setItem("cd-custom", JSON.stringify(CU_LIB)); return true; } catch (_) { return false; } };
+  // the builder inputs, in SI (mm)
+  function cuInputs() {
+    const v = id => { const el = $(id); return toSI(parseFloat(el.value), el.dataset.q); };
+    return { k: $("cuK").value, name: $("cuName").value.trim(), d: v("cuD"), bt: v("cuBt"), tt: v("cuTt"), bb: v("cuBb"), tb: v("cuTb"), w: v("cuW"), n: $("cuN").value };
+  }
   const MB_FAMS = [
     ["W", "W shapes (wide flange)"], ["WWF", "WWF welded wide flange"], ["HP", "HP bearing piles"], ["M", "M shapes"], ["S", "S shapes (standard beams)"],
     ["C", "C channels"], ["MC", "MC channels"], ["WT", "WT tees (split W)"], ["L", "Single angles"], ["2L", "Double angles, back to back"],
-    ["HSQ", "Square HSS"], ["HRE", "Rectangular HSS"], ["HC", "Round HSS"], ["P", "Pipe (ASTM A53)"],
+    ["HSQ", "Square HSS"], ["HRE", "Rectangular HSS"], ["HC", "Round HSS"], ["P", "Pipe (ASTM A53)"], ["CU", "Custom (section builder)"],
   ];
   const WT_SRC = {};
   const MB_KEYS = (() => {
@@ -3282,15 +3310,17 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const lk = k => SEC.L[k]; K.L = Object.keys(SEC.L).sort((a, b) => lk(b)[0] - lk(a)[0] || lk(b)[1] - lk(a)[1] || lk(b)[2] - lk(a)[2]); K["2L"] = K.L.map(k => "2" + k);
     K.HSQ = Object.keys(SEC.HR).filter(k => SEC.HR[k][0] === SEC.HR[k][1]); K.HRE = Object.keys(SEC.HR).filter(k => SEC.HR[k][0] !== SEC.HR[k][1]);
     K.HC = Object.keys(SEC.HC); K.P = Object.keys(SEC.P);
+    Object.defineProperty(K, "CU", { get: () => ["__cu", ...Object.keys(CU_LIB).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))], enumerable: true });
     return K;
   })();
-  const MB_DEF = { W: "W310x60", WWF: "WWF500x197", HP: "HP310x110", M: "M250x11.9", S: "S310x47", C: "C250x30", MC: "MC250x33", WT: "WT155x30", L: "L102x102x9.5", "2L": "2L102x76x9.5", HSQ: "HSS203x203x9.5", HRE: "HSS254x152x9.5", HC: "HSS219x6.4", P: "Pipe 6 STD" };
+  const MB_DEF = { W: "W310x60", WWF: "WWF500x197", HP: "HP310x110", M: "M250x11.9", S: "S310x47", C: "C250x30", MC: "MC250x33", WT: "WT155x30", L: "L102x102x9.5", "2L": "2L102x76x9.5", HSQ: "HSS203x203x9.5", HRE: "HSS254x152x9.5", HC: "HSS219x6.4", P: "Pipe 6 STD", CU: "__cu" };
   const MB_STEEL = fam => ["HSQ", "HRE"].includes(fam) ? ["350WC", "A500C"] : fam === "HC" ? ["350WC", "A500CR"] : fam === "P" ? ["A53B"] : ["345WM", "350W", "300W", "A992", "A572", "A36"];
-  const MB_STD = { W: "345WM", WWF: "350W", HP: "345WM", M: "300W", S: "300W", C: "300W", MC: "300W", WT: "345WM", L: "300W", "2L": "300W", HSQ: "350WC", HRE: "350WC", HC: "350WC", P: "A53B" };
+  const MB_STD = { W: "345WM", WWF: "350W", HP: "345WM", M: "300W", S: "300W", C: "300W", MC: "300W", WT: "345WM", L: "300W", "2L": "300W", HSQ: "350WC", HRE: "350WC", HC: "350WC", P: "A53B", CU: "350W" };
   const mbChosen = {};
+  const secLbl = fm => fm === "CU" ? (k => k === "__cu" ? "As entered below (unsaved)" : esc(k)) : hName;
   function fillMbSec() {
     const fm = $("mbFam").value, keys = MB_KEYS[fm] || [];
-    $("mbSec").innerHTML = opts(keys, hName);
+    $("mbSec").innerHTML = opts(keys, secLbl(fm));
     $("mbSec").value = mbChosen[fm] && keys.includes(mbChosen[fm]) ? mbChosen[fm] : keys.includes(MB_DEF[fm]) ? MB_DEF[fm] : keys[0];
     const st = MB_STEEL(fm), cur = $("mbSt").value;
     $("mbSt").innerHTML = opts(st, k => STEEL[k].name); $("mbSt").value = st.includes(cur) && $("mbSt").dataset.fam === fm ? cur : MB_STD[fm];
@@ -3298,13 +3328,65 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   }
   $("mbFam").innerHTML = MB_FAMS.map(([k, l]) => `<option value="${k}">${l}</option>`).join(""); $("mbFam").value = "W";
   $("mbFam").addEventListener("input", fillMbSec);
-  $("mbSec").addEventListener("input", () => { mbChosen[$("mbFam").value] = $("mbSec").value; });
+  $("mbSec").addEventListener("input", () => { mbChosen[$("mbFam").value] = $("mbSec").value; cuSync(); });
   fillMbSec();
+  // ---- section builder UI
+  const CU_IN = ["cuK", "cuName", "cuD", "cuBt", "cuTt", "cuBb", "cuTb", "cuW", "cuN"];
+  const CU_LBL = {
+    I: ["Overall depth, d", "Top flange width, b<sub>t</sub>", "Top flange thickness, t<sub>t</sub>", "Web thickness, w"],
+    BX: ["Overall depth, H", "Overall width, B", "Flange thickness (top and bottom), t<sub>f</sub>", "Web thickness (each side), t<sub>w</sub>"],
+    T: ["Overall depth, d", "Flange width, b", "Flange thickness, t", "Stem thickness, w"],
+    C: ["Overall depth, d", "Flange width, b", "Flange thickness, t", "Web thickness, w"],
+    PL: ["Depth (in the plane of bending), d", "Width, b", "", ""],
+    RB: ["Diameter, D", "", "", ""],
+    TB: ["Outside diameter, D", "", "Wall thickness, t", ""],
+  };
+  function cuLabels() { const l = CU_LBL[$("cuK").value] || CU_LBL.I; ["cuDl", "cuBtl", "cuTtl", "cuWl"].forEach((id, i) => { if (l[i]) $(id).innerHTML = l[i]; }); }
+  const cuShow = (id, mm) => { const el = $(id), q = el.dataset.q; if (UNITS === "imp" && q) { el.value = +(mm * U[q].k).toFixed(4); el.dataset.si = mm; el.dataset.shown = el.value; } else el.value = +(+mm).toFixed(3); };
+  // when a saved section is picked under Size, show its plates in the builder
+  function cuSync() {
+    if ($("mbFam").value !== "CU") return;
+    const D = CU_LIB[$("mbSec").value]; if (!D) return;
+    $("cuK").value = D.k; $("cuName").value = D.name || $("mbSec").value; $("cuN").value = D.n || "1.34";
+    [["cuD", "d"], ["cuBt", "bt"], ["cuTt", "tt"], ["cuBb", "bb"], ["cuTb", "tb"], ["cuW", "w"]].forEach(([id, k]) => { if (D[k] > 0) cuShow(id, D[k]); });
+    cuLabels();
+  }
+  CU_IN.forEach(id => $(id).addEventListener("input", () => { if ($("mbFam").value === "CU" && $("mbSec").value !== "__cu") $("mbSec").value = "__cu"; if (id === "cuK") cuLabels(); $("cuMsg").textContent = ""; }));
+  function cuRefresh(sel) {
+    if ($("mbFam").value === "CU") { fillMbSec(); if (sel && MB_KEYS.CU.includes(sel)) $("mbSec").value = sel; }
+    ["anFamB", "anFamC"].forEach(id => { if ($(id).value === "CU") anFill(id); });
+  }
+  $("cuSave").addEventListener("click", () => {
+    const D = cuInputs(); let name = D.name.replace(/[<>"&]/g, "").trim(); if (!name) { let i = 1; while (CU_LIB["Custom " + i]) i++; name = "Custom " + i; }
+    D.name = name; $("cuName").value = name; const had = !!CU_LIB[name]; CU_LIB[name] = D;
+    if (!cuStore()) { $("cuMsg").textContent = "Could not save: browser storage is full or blocked."; return; }
+    cuRefresh(name); $("cuMsg").textContent = `${had ? "Updated" : "Saved"} "${name}". It is now listed under Size here and in beam and portal frame analysis (Custom family).`; run();
+  });
+  $("cuDel").addEventListener("click", () => {
+    const name = $("mbSec").value !== "__cu" ? $("mbSec").value : $("cuName").value.trim();
+    if (!CU_LIB[name]) { $("cuMsg").textContent = "Pick a saved section under Size first."; return; }
+    delete CU_LIB[name]; cuStore(); cuRefresh("__cu"); $("cuMsg").textContent = `Deleted "${name}". The builder still shows its plates.`; run();
+  });
+  // live properties table under the builder
+  function cuPropsTable() {
+    if ($("mbFam").value !== "CU" || TYPE !== "member") return;
+    let g, P; try { g = mbGeom("CU", $("mbSec").value, { cu: cuInputs(), mbOri: $("mbOri").value }); P = mbProps(g); } catch (e) { $("cuProps").textContent = "Check the dimensions."; return; }
+    const e6 = x => f(x / 1e6, 2), e3 = x => f(x / 1e3, 1), i = UNITS === "imp";
+    const A = x => i ? `${f(x / 645.16, 2)} in²` : `${f(x, 0)} mm²`, I4 = x => i ? `${f(x / 416231, 1)} in⁴` : `${e6(x)} ×10⁶ mm⁴`, S3 = x => i ? `${f(x / 16387.1, 2)} in³` : `${e3(x)} ×10³ mm³`, r1 = x => i ? `${f(x / 25.4, 2)} in` : `${f(x, 1)} mm`;
+    const J4 = x => i ? `${f(x / 416231, 3)} in⁴` : `${e3(x)} ×10³ mm⁴`, C6 = x => i ? `${f(x / 25.4 ** 6, 0)} in⁶` : `${f(x / 1e9, 2)} ×10⁹ mm⁶`, m1 = x => i ? `${f(x * 0.671969, 1)} lb/ft` : `${f(x, 1)} kg/m`;
+    const rows = [["A", A(P.A)], ["Mass", m1(P.mass)], ["I<sub>x</sub>", I4(P.Ix)], ["I<sub>y</sub>", I4(P.Iy)], ["S<sub>x</sub>", S3(P.Sx)], ["S<sub>y</sub>", S3(P.Sy)], ["Z<sub>x</sub>", S3(P.Zx)], ["Z<sub>y</sub>", S3(P.Zy)], ["r<sub>x</sub>", r1(P.rx)], ["r<sub>y</sub>", r1(P.ry)], ["J", J4(P.J)], ["C<sub>w</sub>", C6(P.Cw)]];
+    if (Math.abs(P.yc - (P.ymin + P.ymax) / 2) > 0.05) rows.push(["Centroid above the bottom", r1(P.yc - P.ymin)]);
+    if (Math.abs(P.y0 || 0) > 0.5 || Math.abs(P.x0 || 0) > 0.5) rows.push(["Shear centre from centroid", `x₀ ${r1(P.x0)}, y₀ ${r1(P.y0)}`]);
+    if (P.bx) rows.push(["β<sub>x</sub> (Wagner)", r1(P.bx)]);
+    const h = rows.map(([a, v]) => `<tr><td>${a}</td><td>${v}</td></tr>`).join("");
+    $("cuProps").innerHTML = `<b>Section properties: ${esc(g.name)}</b><table>${h}</table>`;
+  }
+  cuLabels();
   // analysis tool: any Handbook shape family for beams and columns
   const AN_FAM_DEF = { anFamB: "W310x39", anFamC: "W310x60" };
   function anFill(id) {
     const sel = id === "anFamB" ? "anSec" : "anCol", fm = $(id).value, keys = MB_KEYS[fm] || [], cur = $(sel).value;
-    $(sel).innerHTML = opts(keys, hName);
+    $(sel).innerHTML = opts(keys, fm === "CU" ? (k => k === "__cu" ? "Section in the member tool builder" : esc(k)) : hName);
     $(sel).value = keys.includes(cur) ? cur : fm === "W" ? AN_FAM_DEF[id] : keys.includes(MB_DEF[fm]) ? MB_DEF[fm] : keys[0];
     relabelSections();
   }
@@ -3314,7 +3396,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   function anProps(fam, key, I) {
     const keys = MB_KEYS[fam] || MB_KEYS.W; if (!MB_KEYS[fam]) fam = "W";
     if (!keys.includes(key)) key = keys.includes(MB_DEF[fam]) ? MB_DEF[fam] : keys[0];
-    const g = mbGeom(fam, key, { mbOri: "down", mbLeg: "LLBB", mbGap: 10 }), P = mbProps(g);
+    const g = mbGeom(fam, key, { mbOri: "down", mbLeg: "LLBB", mbGap: 10, cu: I && I.cu }), P = mbProps(g);
     return { key: fam + ":" + key, fam, skey: key, name: g.name, g, P, d: P.ymax - P.ymin, b: P.xmax - P.xmin, t: g.t, w: g.w || g.t, A: P.A, Ix: P.Ix, Iy: P.Iy, Zx: P.Zx, Sx: P.Sx, J: P.J, Cw: P.Cw, rx: P.rx, ry: P.ry, mass: P.mass, isI: g.k === "I" };
   }
 
@@ -3323,7 +3405,48 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   const spandrel = (r, n = 6) => [...Array(n)].map((_, i) => { const v0 = r * i / n, v1 = r * (i + 1) / n, vm = (v0 + v1) / 2; return [0, r - Math.sqrt(r * r - (r - vm) ** 2), v0, v1]; });
   const annulus = (ro, ri, n = 8) => [...Array(n)].map((_, i) => { const v0 = ro * i / n, v1 = ro * (i + 1) / n, dv = ro - (v0 + v1) / 2; return [ro - Math.sqrt(ro * ro - dv * dv), dv < ri ? ro - Math.sqrt(ri * ri - dv * dv) : ro, v0, v1]; });
   const place = (R, ox, oy, sx, sy) => R.map(([x0, x1, y0, y1]) => { const a = ox + sx * x0, b = ox + sx * x1, c = oy + sy * y0, d = oy + sy * y1; return [Math.min(a, b), Math.max(a, b), Math.min(c, d), Math.max(c, d)]; });
+  // ---- custom sections (section builder): plates only, welds and corner radii ignored
+  function cuGeom(D, key, I) {
+    const pos = (x, m = 0.1) => Math.max(+x || 0, m), k = D.k || "I", nHi = D.n === "2.24", nm = (D.name || "").trim() || "Custom section";
+    const base = { fam: "CU", key, name: nm, custom: true, nHi, r: 0, def: D };
+    let d = pos(D.d, 1), bt = pos(D.bt), tt = pos(D.tt), bb = pos(D.bb), tb = pos(D.tb), w = pos(D.w);
+    if (k === "I") {
+      d = Math.max(d, tt + tb + 1); const h = d - tt - tb;
+      const R = [[-bt / 2, bt / 2, d / 2 - tt, d / 2], [-bb / 2, bb / 2, -d / 2, -d / 2 + tb], [-w / 2, w / 2, -d / 2 + tb, d / 2 - tt]];
+      const It = tt * bt ** 3, Ib = tb * bb ** 3, ysc = ((d / 2 - tt / 2) * It + (-d / 2 + tb / 2) * Ib) / (It + Ib);
+      const mono = Math.abs(bt - bb) > 1e-6 || Math.abs(tt - tb) > 1e-6;
+      return { ...base, k: "I", d, b: bt, t: tt, b2: bb, t2: tb, w, R, main: R, sc: [0, mono ? ysc : 0], h, mono,
+        desc: `welded I, d = ${f(d, 0)} mm; top flange ${f(bt, 0)} × ${f(tt, 1)}, bottom flange ${f(bb, 0)} × ${f(tb, 1)}, web ${f(h, 0)} × ${f(w, 1)} mm` };
+    }
+    if (k === "BX") {
+      const B = Math.max(bt, 2 * w + 1), H = Math.max(d, 2 * tt + 1), tf = tt, tw = w;
+      const R = [[-B / 2, B / 2, H / 2 - tf, H / 2], [-B / 2, B / 2, -H / 2, -H / 2 + tf], [-B / 2, -B / 2 + tw, -H / 2 + tf, H / 2 - tf], [B / 2 - tw, B / 2, -H / 2 + tf, H / 2 - tf]];
+      return { ...base, k: "HR", box: true, d: H, b: B, H, B, t: Math.max(tf, tw), tf, tw, bcl: B - 2 * tw, hcl: H - 2 * tf, R, main: R, sc: [0, 0],
+        desc: `welded box, H = ${f(H, 0)}, B = ${f(B, 0)} mm; flanges t_f = ${f(tf, 1)}, webs t_w = ${f(tw, 1)} mm (webs at the flange tips)` };
+    }
+    if (k === "T") {
+      d = Math.max(d, tt + 1); const up = I && I.mbOri === "up", fy = y => up ? d - y : y;
+      const R = [[-bt / 2, bt / 2, d - tt, d], [-w / 2, w / 2, 0, d - tt]].map(([x0, x1, y0, y1]) => [x0, x1, Math.min(fy(y0), fy(y1)), Math.max(fy(y0), fy(y1))]);
+      return { ...base, k: "T", d, b: bt, t: tt, w, R, main: R, sc: [0, fy(d - tt / 2)], up, h: d - tt,
+        desc: `welded tee, d = ${f(d, 0)} mm; flange ${f(bt, 0)} × ${f(tt, 1)}, stem w = ${f(w, 1)} mm` };
+    }
+    if (k === "C") {
+      d = Math.max(d, 2 * tt + 1); bt = Math.max(bt, w + 1);
+      const R = [[0, bt, d / 2 - tt, d / 2], [0, bt, -d / 2, -d / 2 + tt], [0, w, -d / 2 + tt, d / 2 - tt]];
+      return { ...base, k: "C", d, b: bt, t: tt, w, R, main: R, h: d - 2 * tt, sc: [0, 0],
+        desc: `built-up channel, d = ${f(d, 0)} mm; flanges ${f(bt, 0)} × ${f(tt, 1)}, web w = ${f(w, 1)} mm` };
+    }
+    if (k === "PL") {
+      const R = [[-bt / 2, bt / 2, -d / 2, d / 2]];
+      return { ...base, k: "R", d, b: bt, t: Math.min(bt, d), R, main: R, sc: [0, 0], desc: `solid rectangle ${f(bt, 0)} wide × ${f(d, 0)} deep` };
+    }
+    if (k === "RB") return { ...base, k: "HC", solid: true, d, b: d, D: d, t: d / 2, sc: [0, 0], desc: `solid round bar, D = ${f(d, 1)} mm` };
+    tt = Math.min(tt, d / 2);
+    return { ...base, k: "HC", d, b: d, D: d, t: tt, sc: [0, 0], desc: `round tube, D = ${f(d, 1)}, t = ${f(tt, 2)} mm` };
+  }
+  const cuDefOf = (key, I) => (key && key !== "__cu" && CU_LIB[key]) || (I && I.cu) || cuInputs();
   function mbGeom(fam, key, I) {
+    if (fam === "CU") return cuGeom(cuDefOf(key, I), key, I);
     const nm = key.replace(/x/g, "×");
     if (["W", "WWF", "HP", "M", "S"].includes(fam)) {
       const [d, b, t, w, r] = SEC.I[key], sl = fam === "S" ? 1 / 6 : 0, bo = (b - w) / 2, tw0 = t + sl * bo / 2; // S flanges slope 1:6, t is the mean thickness
@@ -3368,7 +3491,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       const [H, B, t] = SEC.HR[key], ro = 2 * t, ri = t;
       const R = [[-B / 2, -B / 2 + t, -H / 2 + ro, H / 2 - ro], [B / 2 - t, B / 2, -H / 2 + ro, H / 2 - ro], [-B / 2 + ro, B / 2 - ro, H / 2 - t, H / 2], [-B / 2 + ro, B / 2 - ro, -H / 2, -H / 2 + t]];
       [-1, 1].forEach(cx => [-1, 1].forEach(cy => R.push(...place(annulus(ro, ri), cx * B / 2, cy * H / 2, -cx, -cy))));
-      return { k: "HR", fam, key, name: nm, d: H, b: B, H, B, t, R, main: R, sc: [0, 0] };
+      return { k: "HR", fam, key, name: nm, d: H, b: B, H, B, t, tf: t, tw: t, bcl: B - 4 * t, hcl: H - 4 * t, R, main: R, sc: [0, 0] };
     }
     const [D, t] = fam === "P" ? SEC.P[key] : SEC.HC[key];
     return { k: "HC", fam, key, name: fam === "P" ? key : nm, d: D, b: D, D, t, sc: [0, 0] };
@@ -3405,7 +3528,16 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       P = rectProps(g.R);
       P.Sx = Math.min(P.Sxt, P.Sxb); P.Sy = Math.min(P.Syr, P.Syl);
       const { d, b, t, w } = g;
-      if (g.k === "I") { // J with fillet term (El Darwish and Johnston); Cw of the flanges
+      if (g.k === "I" && g.custom) { // plates: J = Σ b t³/3 (1 − 0.63 t/b) for the flanges; C_w of two flanges (monosymmetric form)
+        const It = g.t * b ** 3 / 12, Ib = g.t2 * g.b2 ** 3 / 12, h0 = d - t / 2 - g.t2 / 2;
+        P.J = (b * t ** 3 * (1 - 0.63 * t / b) + g.b2 * g.t2 ** 3 * (1 - 0.63 * g.t2 / g.b2) + g.h * w ** 3) / 3; P.Cw = h0 * h0 * It * Ib / (It + Ib);
+      } else if (g.k === "R") {
+        const bl = Math.max(b, d), tl = Math.min(b, d);
+        P.J = bl * tl ** 3 / 3 * (1 - 0.63 * tl / bl); P.Cw = bl ** 3 * tl ** 3 / 144;
+      } else if (g.k === "HR" && g.box) { // Bredt, sharp corners
+        const Ap = (g.B - g.tw) * (g.H - g.tf), st = 2 * (g.B - g.tw) / g.tf + 2 * (g.H - g.tf) / g.tw;
+        P.J = 4 * Ap * Ap / st; P.Cw = 0;
+      } else if (g.k === "I") { // J with fillet term (El Darwish and Johnston); Cw of the flanges
         const r = g.r || 0, a = 0.15 * w / t, Df = r ? ((t + r) ** 2 + w * (r + w / 4)) / (2 * r + t) : 0;
         P.J = 2 / 3 * b * t ** 3 * (1 - 0.63 * t / b) + (d - 2 * t) * w ** 3 / 3 + (r ? 2 * a * Df ** 4 : 0);
         P.Cw = t * b ** 3 * (d - t) ** 2 / 24;
@@ -3427,7 +3559,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       }
       P.x0 = g.sc[0] - P.xc; P.y0 = g.sc[1] - P.yc;
       // Wagner coefficient for bending about x (positive when the larger flange is in compression; + M_fx compresses the top)
-      if (g.k === "T" || g.k === "2L") {
+      if (g.k === "T" || g.k === "2L" || g.mono) {
         let s = 0; g.R.forEach(([x0, x1, y0, y1]) => { const X0 = x0 - P.xc, X1 = x1 - P.xc, Y0 = y0 - P.yc, Y1 = y1 - P.yc;
           s += (X1 ** 3 - X0 ** 3) / 3 * (Y1 ** 2 - Y0 ** 2) / 2 + (X1 - X0) * (Y1 ** 4 - Y0 ** 4) / 4; });
         P.bx = -(s / P.Ix - 2 * P.y0);
@@ -3450,7 +3582,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const o = { x: 1, y: 1, ax: 3, el: [] };
     const el = (name, ratio, c, lim, ax) => { o.el.push({ name, ratio, c, lim, ax }); };
     if (g.k === "I" || g.k === "C") {
-      const bt = g.k === "I" ? g.b / 2 / g.t : g.b / g.t, hw = g.h / g.w, fc = cls(bt, 145 / sq, 170 / sq, 200 / sq), wc = web(hw);
+      const bt = g.k === "I" ? Math.max(g.b / 2 / g.t, g.b2 ? g.b2 / 2 / g.t2 : 0) : g.b / g.t, hw = g.h / g.w, fc = cls(bt, 145 / sq, 170 / sq, 200 / sq), wc = web(hw);
       el(`Flange ${g.k === "I" ? "b/2t" : "b/t"} = ${f(bt, 1)}`, bt, fc, `145, 170, 200 /√F_y = ${f(145 / sq, 1)}, ${f(170 / sq, 1)}, ${f(200 / sq, 1)}`);
       el(`Web h/w = ${f(hw, 1)}`, hw, wc, `1100, 1700, 1900 /√F_y × (1 − k C_f/φC_y) = ${f(1100 / sq * (1 - 0.39 * r), 0)}, ${f(1700 / sq * (1 - 0.61 * r), 0)}, ${f(1900 / sq * (1 - 0.65 * r), 0)}`);
       o.x = Math.max(fc, wc); o.y = fc; o.fl = fc; o.wb = wc;
@@ -3465,10 +3597,14 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
       el(`Legs b/t = ${f(b1 / g.t, 1)}, ${f(b2 / g.t, 1)}`, c, c <= 200 / sq ? 3 : 4, `200/√F_y = ${f(200 / sq, 1)} (Table 1, legs of angles)`);
       o.x = o.y = o.ax = c <= 200 / sq ? 3 : 4;
     } else if (g.k === "HR") {
-      const bf = (g.B - 4 * g.t) / g.t, hw = (g.H - 4 * g.t) / g.t;
-      const fx = cls(bf, 420 / sq, 525 / sq, 670 / sq), wx = web(hw), fy = cls(hw, 420 / sq, 525 / sq, 670 / sq), wy = web(bf);
-      el(`Walls (b − 4t)/t = ${f(bf, 1)} (width), ${f(hw, 1)} (depth)`, Math.max(bf, hw), Math.max(fx, wx), `flanges 420, 525, 670 /√F_y = ${f(420 / sq, 1)}, ${f(525 / sq, 1)}, ${f(670 / sq, 1)}; webs as for I-shapes`);
+      const bf = g.bcl / g.tf, hw = g.hcl / g.tw, l1 = g.box ? 525 : 420;
+      const fx = cls(bf, l1 / sq, 525 / sq, 670 / sq), wx = web(hw), fy = cls(hw, l1 / sq, 525 / sq, 670 / sq), wy = web(bf);
+      el(g.box ? `Flange b/t_f = ${f(bf, 1)} (between webs), web h/t_w = ${f(hw, 1)} (between flanges)` : `Walls (b − 4t)/t = ${f(bf, 1)} (width), ${f(hw, 1)} (depth)`, Math.max(bf, hw), Math.max(fx, wx), `${g.box ? "box flanges 525, 525, 670" : "flanges 420, 525, 670"} /√F_y = ${f(l1 / sq, 1)}, ${f(525 / sq, 1)}, ${f(670 / sq, 1)}; webs as for I-shapes`);
       o.x = Math.max(fx, wx); o.y = Math.max(fy, wy); o.ax = Math.max(bf, hw) > 670 / sq ? 4 : 3;
+    } else if (g.k === "R") {
+      el("Solid rectangle: no local buckling", 0, 1, "not applicable"); o.x = o.y = 1; o.ax = 3;
+    } else if (g.solid) {
+      el("Solid round bar: no local buckling", 0, 1, "not applicable"); o.x = o.y = 1; o.ax = 3;
     } else {
       const dt = g.D / g.t, c = cls(dt, 13000 / Fy, 18000 / Fy, 66000 / Fy);
       el(`D/t = ${f(dt, 1)}`, dt, c, `13 000, 18 000, 66 000 / F_y = ${f(13000 / Fy, 0)}, ${f(18000 / Fy, 0)}, ${f(66000 / Fy, 0)}; axial 23 000/F_y = ${f(23000 / Fy, 0)}`);
@@ -3480,12 +3616,13 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   function mbAe(g, P, Fy) {
     const sq = Math.sqrt(Fy); let A = P.A; const ln = [];
     const cut = (n, bw, be, t, what) => { if (bw > be) { A -= n * (bw - be) * t; ln.push(`${what}: b = ${f(bw, 1)} > b_e = ${f(be, 1)} mm, remove ${n} × ${f(bw - be, 1)} × ${f(t, 1)}`); } };
-    if (g.k === "I") { cut(4, g.b / 2, 200 * g.t / sq, g.t, "Half-flanges"); cut(1, g.h, 670 * g.w / sq, g.w, "Web"); }
+    if (g.k === "I" && g.b2) { cut(2, g.b / 2, 200 * g.t / sq, g.t, "Top half-flanges"); cut(2, g.b2 / 2, 200 * g.t2 / sq, g.t2, "Bottom half-flanges"); cut(1, g.h, 670 * g.w / sq, g.w, "Web"); }
+    else if (g.k === "I") { cut(4, g.b / 2, 200 * g.t / sq, g.t, "Half-flanges"); cut(1, g.h, 670 * g.w / sq, g.w, "Web"); }
     else if (g.k === "C") { cut(2, g.b, 200 * g.t / sq, g.t, "Flanges"); cut(1, g.h, 670 * g.w / sq, g.w, "Web"); }
     else if (g.k === "T") { cut(2, g.b / 2, 200 * g.t / sq, g.t, "Half-flanges"); cut(1, g.d, 340 * g.w / sq, g.w, "Stem"); }
     else if (g.k === "L") { cut(1, g.d, 200 * g.t / sq, g.t, "Long leg"); cut(1, g.b, 200 * g.t / sq, g.t, "Short leg"); }
     else if (g.k === "2L") { cut(2, g.d, 200 * g.t / sq, g.t, "Vertical legs"); cut(2, g.leg, 200 * g.t / sq, g.t, "Outstanding legs"); }
-    else if (g.k === "HR") { cut(2, g.B - 4 * g.t, 670 * g.t / sq, g.t, "Walls across the width"); cut(2, g.H - 4 * g.t, 670 * g.t / sq, g.t, "Walls along the depth"); }
+    else if (g.k === "HR") { cut(2, g.bcl, 670 * g.tf / sq, g.tf, "Walls across the width"); cut(2, g.hcl, 670 * g.tw / sq, g.tw, "Walls along the depth"); }
     else { const Q = Math.min(1, 0.038 * E / (Fy * g.D / g.t) + 2 / 3); A = Q * P.A; ln.push(`Round HSS: Q = 0.038E/(F_y D/t) + 2/3 = ${f(Q, 3)} (AISC 360 E7, guidance)`); }
     return { Ae: A, lines: ln };
   }
@@ -3494,19 +3631,20 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const sq = Math.sqrt(Fy);
     if (g.k === "HC") return P.Sx;
     if (axis === "x" && (g.k === "I" || g.k === "C" || g.k === "HR")) {
-      const ymax = P.ymax, t = g.t;
+      const ymax = P.ymax, t = g.k === "HR" ? g.tf : g.t;
       let be, x0, x1;
       if (g.k === "I") { be = Math.min(g.b, 2 * 200 * t / sq); x0 = -be / 2; x1 = be / 2; }
       else if (g.k === "C") { be = Math.min(g.b, 200 * t / sq); x0 = 0; x1 = be; }
-      else { const bf = g.B - 4 * t; be = Math.min(bf, 670 * t / sq); x0 = -be / 2; x1 = be / 2; }
-      const R = g.R.filter(r => !(r[3] >= ymax - 1e-6 && r[2] >= ymax - t - 1e-6 && (r[1] - r[0]) > 3 * t));
+      else { const bf = g.bcl; be = Math.min(bf, 670 * t / sq); x0 = -be / 2; x1 = be / 2; }
+      const R = g.R.filter(r => !(r[3] >= ymax - 1e-6 && r[2] >= ymax - t - 1e-6 && (g.k !== "HR" || (r[1] - r[0]) > 3 * t))); // the whole compression flange is replaced by its effective width
       R.push([x0, x1, ymax - t, ymax]);
+      if (g.box) R.push([-g.B / 2, -g.B / 2 + g.tw, ymax - t, ymax], [g.B / 2 - g.tw, g.B / 2, ymax - t, ymax]);
       const Q = rectProps(R); return Math.min(Q.Sxt, Q.Sxb);
     }
     if (axis === "y" && (g.k === "I" || g.k === "HR")) { // compression on the +x side
       let R;
-      if (g.k === "I") { const be = 200 * g.t / sq, xe = g.w / 2 + be; if (xe >= g.b / 2) return P.Sy; R = g.R.map(r => r[1] > xe && r[0] >= -1e-6 && (r[2] >= g.d / 2 - 2 * g.t || r[3] <= -g.d / 2 + 2 * g.t) ? [r[0], Math.max(r[0], xe), r[2], r[3]] : r); }
-      else { const t = g.t, be = 670 * t / sq, hf = g.H - 4 * t; if (be >= hf) return P.Sy; R = g.R.map(r => r[0] >= g.B / 2 - t - 1e-6 && r[3] - r[2] > 3 * t ? [r[0], r[1], -be / 2, be / 2] : r); }
+      if (g.k === "I") { const be = 200 * g.t / sq, xe = g.w / 2 + be; if (xe >= g.b / 2) return P.Sy; R = g.R.map(r => r[1] > xe && r[0] >= -1e-6 && (r[2] >= g.d / 2 - 2 * Math.max(g.t, g.t2 || 0) || r[3] <= -g.d / 2 + 2 * Math.max(g.t, g.t2 || 0)) ? [r[0], Math.max(r[0], xe), r[2], r[3]] : r); }
+      else { const t = g.tw, be = 670 * t / sq, hf = g.hcl; if (be >= hf) return P.Sy; R = g.R.map(r => r[0] >= g.B / 2 - t - 1e-6 && r[3] - r[2] > 3 * t ? [r[0], r[1], -be / 2, be / 2] : r); }
       const Q = rectProps(R); return Math.min(Q.Syr, Q.Syl);
     }
     return axis === "x" ? P.Sx : P.Sy;
@@ -3527,21 +3665,21 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const L = I.mbL * 1000, Ly = (I.mbLy > 0 ? I.mbLy : I.mbL) * 1000, Lz = I.mbLz > 0 ? I.mbLz * 1000 : Ly, Lu = I.mbNoLTB ? 0 : I.mbLu > 0 ? I.mbLu * 1000 : Ly;
     const Cf = I.mbCf * 1000, comp = Cf > 0, Tf = comp ? 0 : -Cf, Mx = Math.abs(I.mbMx) * 1e6, My = Math.abs(I.mbMy) * 1e6, Vy = Math.abs(I.mbVy) * 1000, Vx = Math.abs(I.mbVx) * 1000;
     const Cy = P.A * Fy, cl = mbClass(g, Fy, Cf, Cy), isI = g.k === "I", ang = g.k === "L";
-    const n = (g.k === "HR" || g.k === "HC") && I.mbHC === "H" || g.fam === "WWF" ? 2.24 : 1.34;
-    const isHSS = g.k === "HR" || g.k === "HC";
+    const n = g.custom ? (g.nHi ? 2.24 : 1.34) : (g.k === "HR" || g.k === "HC") && I.mbHC === "H" || g.fam === "WWF" ? 2.24 : 1.34;
+    const isHSS = g.k === "HR" || g.k === "HC" || g.k === "R";
     const mm = x => `${f(x, 0)} mm`, e6 = x => f(x / 1e6, 2), e3 = x => f(x / 1e3, 1);
 
     // --- section properties
     const pl = [
-      `${g.name}${g.src ? ` (cut from ${g.src.replace(/x/g, "×")})` : ""}: ${g.k === "HC" ? `D = ${f(g.D, 1)}, t = ${f(g.t, 2)} mm` : g.k === "HR" ? `H = ${f(g.H, 0)}, B = ${f(g.B, 0)}, t = ${f(g.t, 1)} mm, outside corner radius 2t` : g.k === "L" ? `legs ${f(g.d, 0)} × ${f(g.b, 0)}, t = ${f(g.t, 1)} mm` : g.k === "2L" ? `depth ${f(g.d, 0)}, outstanding legs ${f(g.leg, 0)}, t = ${f(g.t, 1)} mm, gap ${f(g.s, 0)} mm` : `d = ${f(g.d, 0)}, b = ${f(g.b, 0)}, t = ${f(g.t, 1)}, w = ${f(g.w, 1)} mm${g.r ? `, fillet r ≈ ${f(g.r, 1)} mm` : ""}`}`,
+      `${g.name}${g.src ? ` (cut from ${g.src.replace(/x/g, "×")})` : ""}: ${g.desc ? g.desc : g.k === "HC" ? `D = ${f(g.D, 1)}, t = ${f(g.t, 2)} mm` : g.k === "HR" ? `H = ${f(g.H, 0)}, B = ${f(g.B, 0)}, t = ${f(g.t, 1)} mm, outside corner radius 2t` : g.k === "L" ? `legs ${f(g.d, 0)} × ${f(g.b, 0)}, t = ${f(g.t, 1)} mm` : g.k === "2L" ? `depth ${f(g.d, 0)}, outstanding legs ${f(g.leg, 0)}, t = ${f(g.t, 1)} mm, gap ${f(g.s, 0)} mm` : `d = ${f(g.d, 0)}, b = ${f(g.b, 0)}, t = ${f(g.t, 1)}, w = ${f(g.w, 1)} mm${g.r ? `, fillet r ≈ ${f(g.r, 1)} mm` : ""}`}`,
       `A = ${f(P.A, 0)} mm²; mass = ${f(P.mass, 1)} kg/m; ${S.name}: F_y = ${Fy} MPa, F_u = ${Fu} MPa`,
       `I_x = ${e6(P.Ix)} ×10⁶ mm⁴; S_x = ${e3(P.Sx)} ×10³ mm³; Z_x = ${e3(P.Zx)} ×10³ mm³; r_x = ${f(P.rx, 1)} mm`,
       `I_y = ${e6(P.Iy)} ×10⁶ mm⁴; S_y = ${e3(P.Sy)} ×10³ mm³; Z_y = ${e3(P.Zy)} ×10³ mm³; r_y = ${f(P.ry, 1)} mm`,
       `J = ${e3(P.J)} ×10³ mm⁴; C_w = ${f(P.Cw / 1e9, 2)} ×10⁹ mm⁶${P.x0 || P.y0 ? `; shear centre from centroid x₀ = ${f(P.x0, 1)}, y₀ = ${f(P.y0, 1)} mm` : ""}`,
     ];
     if (ang) pl.push(`Principal axes: r_u = ${f(P.ru, 1)} mm, r_v (minimum) = ${f(P.rv, 1)} mm, θ = ${f(Math.abs(P.th) * 180 / Math.PI, 1)}°`);
-    pl.push({ t: "txt", s: "Properties are computed from the Handbook dimensions (fillets and HSS corners included); they agree with the Handbook property tables within about 1 to 3%." });
-    out.push({ g: GS, title: "Section properties", clause: "CISC Handbook dimensions", kind: "info", pass: true, lines: pl });
+    pl.push({ t: "txt", s: g.custom ? "Custom section: properties are computed from the plate dimensions entered (welds and corner radii ignored)." : "Properties are computed from the Handbook dimensions (fillets and HSS corners included); they agree with the Handbook property tables within about 1 to 3%." });
+    out.push({ g: GS, title: "Section properties", clause: g.custom ? "Custom section" : "CISC Handbook dimensions", kind: "info", pass: true, lines: pl });
     out.push({ g: GS, title: `Class of section: ${cl.x} (x-axis flexure), ${cl.y} (y-axis), ${cl.ax === 4 ? "slender" : "non-slender"} in compression`, clause: "CSA S16-19 Cl. 11.2, Tables 1 and 2", kind: "info", pass: true,
       lines: cl.el.map(e => `${e.name} → class ${e.c}. Limits ${e.lim}`) });
 
@@ -3650,21 +3788,22 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const fsOf = (h, wt) => { const kv = 5.34, r = h / wt, a = 439 * Math.sqrt(kv / Fy), b = 621 * Math.sqrt(kv / Fy);
       return r <= a ? { Fs: 0.66 * Fy, s: `h/w = ${f(r, 1)} ≤ 439√(k_v/F_y) = ${f(a, 1)}: F_s = 0.66F_y` } : r <= b ? { Fs: 290 * Math.sqrt(Fy * kv) / r, s: `h/w = ${f(r, 1)} ≤ ${f(b, 1)}: F_s = 290√(F_y k_v)/(h/w)` } : { Fs: 180000 * kv / r ** 2, s: `h/w = ${f(r, 1)} > ${f(b, 1)}: F_s = 180 000 k_v/(h/w)² (no tension field)` }; };
     const shear = (dir) => {
+      if (g.k === "R") return { Aw: P.A, Fs: 0.66 * Fy, s: "Solid rectangle: A_w = A, F_s = 0.66F_y (guidance)", aw: `A_w = ${f(P.A, 0)} mm²` };
       if (g.k === "HC") { const Aw = P.A / 2; return { Aw, Fs: 0.66 * Fy, s: "Round HSS: A_w = A/2, F_s = 0.66F_y (guidance)" }; }
       if (dir === "y") {
-        if (g.k === "I") { const Aw = (g.fam === "WWF" ? g.h : g.d) * g.w, q = fsOf(g.h, g.w); return { Aw, ...q, aw: `A_w = ${g.fam === "WWF" ? "h" : "d"} w = ${f(Aw, 0)} mm²` }; }
+        if (g.k === "I") { const wf = g.fam === "WWF" || g.custom, Aw = (wf ? g.h : g.d) * g.w, q = fsOf(g.h, g.w); return { Aw, ...q, aw: `A_w = ${wf ? "h" : "d"} w = ${f(Aw, 0)} mm²` }; }
         if (g.k === "C") { const Aw = g.d * g.w, q = fsOf(g.h, g.w); return { Aw, ...q, aw: `A_w = d w = ${f(Aw, 0)} mm²` }; }
         if (g.k === "T") { const Aw = g.d * g.w; return { Aw, Fs: 0.66 * Fy, s: "stem", aw: `A_w = d w = ${f(Aw, 0)} mm²` }; }
         if (g.k === "L") { const Aw = g.d * g.t; return { Aw, Fs: 0.66 * Fy, s: "vertical leg (guidance)", aw: `A_w = d t = ${f(Aw, 0)} mm²` }; }
         if (g.k === "2L") { const Aw = 2 * g.d * g.t; return { Aw, Fs: 0.66 * Fy, s: "vertical legs (guidance)", aw: `A_w = 2 d t = ${f(Aw, 0)} mm²` }; }
-        const h = g.H - 4 * g.t, q = fsOf(h, g.t); return { Aw: 2 * h * g.t, ...q, aw: `A_w = 2(H − 4t)t = ${f(2 * h * g.t, 0)} mm²` };
+        const h = g.hcl, q = fsOf(h, g.tw); return { Aw: 2 * h * g.tw, ...q, aw: `A_w = ${g.box ? "2 h t_w" : "2(H − 4t)t"} = ${f(2 * h * g.tw, 0)} mm²` };
       }
-      if (g.k === "I") { const Aw = 2 * g.b * g.t; return { Aw, Fs: 0.66 * Fy, s: "flanges", aw: `A_w = 2 b t = ${f(Aw, 0)} mm²` }; }
+      if (g.k === "I") { const Aw = g.b2 ? g.b * g.t + g.b2 * g.t2 : 2 * g.b * g.t; return { Aw, Fs: 0.66 * Fy, s: "flanges", aw: `A_w = ${g.b2 ? "b_t t_t + b_b t_b" : "2 b t"} = ${f(Aw, 0)} mm²` }; }
       if (g.k === "C") { const Aw = 2 * g.b * g.t; return { Aw, Fs: 0.66 * Fy, s: "flanges", aw: `A_w = 2 b t = ${f(Aw, 0)} mm²` }; }
       if (g.k === "T") { const Aw = g.b * g.t; return { Aw, Fs: 0.66 * Fy, s: "flange", aw: `A_w = b t = ${f(Aw, 0)} mm²` }; }
       if (g.k === "L") { const Aw = g.b * g.t; return { Aw, Fs: 0.66 * Fy, s: "horizontal leg (guidance)", aw: `A_w = b t = ${f(Aw, 0)} mm²` }; }
       if (g.k === "2L") { const Aw = 2 * g.leg * g.t; return { Aw, Fs: 0.66 * Fy, s: "outstanding legs (guidance)", aw: `A_w = 2 b t = ${f(Aw, 0)} mm²` }; }
-      const h = g.B - 4 * g.t, q = fsOf(h, g.t); return { Aw: 2 * h * g.t, ...q, aw: `A_w = 2(B − 4t)t = ${f(2 * h * g.t, 0)} mm²` };
+      const h = g.bcl, q = fsOf(h, g.tf); return { Aw: 2 * h * g.tf, ...q, aw: `A_w = ${g.box ? "2 b t_f" : "2(B − 4t)t"} = ${f(2 * h * g.tf, 0)} mm²` };
     };
     [["y", Vy, "V_fy", "along the depth"], ["x", Vx, "V_fx", "across the width"]].forEach(([dir, V, lbl, what], i) => {
       if (i && !V) return;
@@ -4460,7 +4599,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     }
     // any Handbook section running along an axis (W shapes use wAlong)
     const secAlong = (run, a0, a1, c, S, depthDir, color, label) => {
-      if (S.isI) return wAlong(run, a0, a1, c, S, depthDir, color, label);
+      if (S.isI && !S.g.mono) return wAlong(run, a0, a1, c, S, depthDir, color, label);
       const g3 = S.g, P = S.P, other = ["x", "y", "z"].find(k => k !== run && k !== depthDir);
       if (g3.k === "HC") {
         const sh = new THREE.Shape(); sh.absarc(0, 0, g3.D / 2, 0, 2 * Math.PI, false);
@@ -4756,10 +4895,10 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     // dimensions
     const dimH = (x0, x1, y, s) => `<path d="M${n1(x0)} ${n1(y)}H${n1(x1)}M${n1(x0)} ${n1(y - 4)}v8M${n1(x1)} ${n1(y - 4)}v8" stroke="var(--ink)" stroke-width="0.7"/>` + T((x0 + x1) / 2, y - 5, s, `text-anchor="middle" font-size="10"`);
     const dimV = (y0, y1, x, s) => `<path d="M${n1(x)} ${n1(y0)}V${n1(y1)}M${n1(x - 4)} ${n1(y0)}h8M${n1(x - 4)} ${n1(y1)}h8" stroke="var(--ink)" stroke-width="0.7"/>` + T(x - 6, (y0 + y1) / 2, s, `text-anchor="end" font-size="10" dominant-baseline="middle"`);
-    if (g.k === "HC") L.push(dimH(cx - g.D / 2 * sc, cx + g.D / 2 * sc, cy - g.D / 2 * sc - 14, `D ${fL(g.D)}, t ${fT(g.t)}`));
+    if (g.k === "HC") L.push(dimH(cx - g.D / 2 * sc, cx + g.D / 2 * sc, cy - g.D / 2 * sc - 14, g.solid ? `D ${fL(g.D)}` : `D ${fL(g.D)}, t ${fT(g.t)}`));
     else {
       L.push(dimH(X(P.xmin), X(P.xmax), Y(P.ymax) - 30, `${fL(P.xmax - P.xmin)}`), dimV(Y(P.ymax), Y(P.ymin), X(P.xmin) - 26, `${fL(P.ymax - P.ymin)}`));
-      const tt = g.k === "HR" ? `t ${fT(g.t)}` : g.k === "L" || g.k === "2L" ? `t ${fT(g.t)}` : `t ${fT(g.t)}, w ${fT(g.w)}`;
+      const tt = g.box ? `tf ${fT(g.tf)}, tw ${fT(g.tw)}` : g.k === "R" ? "" : g.b2 ? `tt ${fT(g.t)}, tb ${fT(g.t2)}, w ${fT(g.w)}` : g.k === "HR" ? `t ${fT(g.t)}` : g.k === "L" || g.k === "2L" ? `t ${fT(g.t)}` : `t ${fT(g.t)}, w ${fT(g.w)}`;
       L.push(T(cx, Y(P.ymin) + 26, tt, `text-anchor="middle" font-size="10" fill="var(--muted)"`));
     }
     L.push(T(cx, 22, g.name, `text-anchor="middle" font-size="12" font-weight="600"`));
@@ -5232,7 +5371,8 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     }
     if (TYPE === "sep") return prod({ epN: range(2, 8), epT: [6, 8, 10, 12], epD: [5, 6, 8] }).map(c => ({ c, cost: c.epN * 1000 + c.epT * 30 + c.epD * 20 }));
     if (TYPE === "hanger") { const mass = k => +k.split("x")[1]; return prod({ hgT: MB_KEYS.WT, hgR: ["1", "2", "3", "4"] }).map(c => ({ c, cost: mass(c.hgT) * +c.hgR * I.hgP / 100 + +c.hgR * 5 })); }
-    if (TYPE === "member") { const fm = I.mbFam, keys = MB_KEYS[fm] || [];
+    if (TYPE === "member") { const fm = I.mbFam; let keys = MB_KEYS[fm] || [];
+      if (fm === "CU" && keys.length > 1) keys = keys.filter(k => k !== "__cu"); // choose among the saved custom sections
       return keys.map(k => ({ c: { mbSec: k }, cost: mbProps(mbGeom(fm, k, I)).A })); }
     if (TYPE === "analysis") {
       const area = (fm, k) => anProps(fm, k, I).A;
@@ -5300,17 +5440,20 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
   function snapshot() {
     const vals = {};
     $("f").querySelectorAll("input, select").forEach(el => { if (!el.id || SKIP.has(el.id)) return; vals[el.id] = el.type === "checkbox" ? el.checked : el.value; });
-    return { type: TYPE, units: UNITS, vals, saved: new Date().toISOString() };
+    const used = new Set([$("mbFam").value === "CU" && $("mbSec").value, $("anFamB").value === "CU" && $("anSec").value, $("anFamC").value === "CU" && $("anCol").value]);
+    const custom = {}; Object.keys(CU_LIB).forEach(k => { if (used.has(k)) custom[k] = CU_LIB[k]; });
+    return { type: TYPE, units: UNITS, vals, ...(Object.keys(custom).length ? { custom } : {}), saved: new Date().toISOString() };
   }
   function restore(d) {
     TYPE = d.type; applyType();
+    if (d.custom) { let add = 0; Object.keys(d.custom).forEach(k => { if (!CU_LIB[k]) { CU_LIB[k] = d.custom[k]; add++; } }); if (add) cuStore(); }
     if (d.units && d.units !== UNITS) setUnits(d.units);
     const v = d.vals || {}, set = id => { const el = $(id); if (!el || !(id in v)) return; if (el.type === "checkbox") el.checked = v[id]; else el.value = v[id]; };
     ["face", "spk", "hfJ", "mbFam", "anFamB", "anFamC"].forEach(id => { set(id); $(id).dispatchEvent(new Event("input", { bubbles: true })); });
     Object.keys(v).forEach(id => { if (!["face", "spk", "hfJ", "mbFam", "anFamB", "anFamC"].includes(id)) set(id); });
     if ("col" in v) $("col").dispatchEvent(new Event("input", { bubbles: true }));
     RPT.forEach(id => { try { localStorage.setItem("cd-" + id, $(id).value); } catch (_) {} });
-    relabelSections(); run();
+    cuLabels(); relabelSections(); run();
   }
   function fillList(sel) {
     const names = Object.keys(loadAll()).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -5384,7 +5527,7 @@ footer.site .fbot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top:
     const cur = $("face").value;
     if (cur !== "flange" && !(allow[cur] || []).includes(TYPE)) { $("face").value = "flange"; fillSupport(); }
   }
-  const run = () => { document.querySelectorAll("[data-sp]").forEach(el => { const f = el.dataset.for ? el.dataset.for.split(" ") : ["splice"]; el.hidden = !f.includes(TYPE) || (TYPE === "splice" && $("spk").value !== "col"); }); const when = w => w.split(";").every(g => g.split("|").some(t => { const [id, vals] = t.split("="); return vals.split(",").includes($(id).value); })); document.querySelectorAll("[data-when]").forEach(el => { el.hidden = !when(el.dataset.when); }); if (TYPE === "hss") document.querySelectorAll("[data-hsswhen]").forEach(el => { el.hidden = !when(el.dataset.hsswhen); }); try { render(design(read())); } catch (e) { console.error(e); } };
+  const run = () => { try { cuSync(); cuPropsTable(); } catch (e) { console.error(e); } document.querySelectorAll("[data-sp]").forEach(el => { const f = el.dataset.for ? el.dataset.for.split(" ") : ["splice"]; el.hidden = !f.includes(TYPE) || (TYPE === "splice" && $("spk").value !== "col"); }); const when = w => w.split(";").every(g => g.split("|").some(t => { const [id, vals] = t.split("="); return vals.split(",").includes($(id).value); })); document.querySelectorAll("[data-when]").forEach(el => { el.hidden = !when(el.dataset.when); }); if (TYPE === "hss") document.querySelectorAll("[data-hsswhen]").forEach(el => { el.hidden = !when(el.dataset.hsswhen); }); try { render(design(read())); } catch (e) { console.error(e); } };
   $("types").addEventListener("click", e => {
     const b = e.target.closest("button[data-type]"); if (!b) return;
     if (b.dataset.kind && (b.dataset.kind === "portal") !== ($("anKind").value === "portal")) { $("anKind").value = b.dataset.kind; anDefaults(); }
